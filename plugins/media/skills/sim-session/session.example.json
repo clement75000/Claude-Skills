@@ -1,0 +1,11 @@
+{
+  "baseUrl": "http://127.0.0.1:4380",
+  "capture": {
+    "outputIdx": 0,
+    "crop": "auto",
+    "encoder": "h264_nvenc",
+    "audioDevice": "Speakers",
+    "appWindow": "-1660,40"
+  },
+  "watch": { "startPath": "/flight/map", "maxMinutes": 0 }
+}

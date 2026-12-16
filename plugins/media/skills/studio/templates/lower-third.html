@@ -1,0 +1,102 @@
+<!doctype html>
+<!-- Lower third / feature label, 3.7 s. Copy per use, change the two lines, then
+     node scripts/graphic.mjs <copy>.html <out>.mov
+     Safe margins at 1920x1080: 96 px from the left, 120 px from the bottom. Colours: brand/brand.md. -->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: transparent;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+      }
+      .lt {
+        position: absolute;
+        left: 96px;
+        bottom: 120px;
+        font-family: 'Segoe UI', sans-serif;
+      }
+      .bar {
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 8px;
+        background: #5cb2ff;
+        transform-origin: top;
+        animation:
+          grow 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both,
+          shrink 0.3s 3.4s both;
+      }
+      .box {
+        margin-left: 8px;
+        padding: 18px 34px 20px 28px;
+        background: linear-gradient(90deg, rgba(14, 20, 27, 0.94), rgba(22, 32, 42, 0.86));
+        clip-path: inset(0 100% 0 0);
+        animation:
+          wipe 0.55s 0.15s cubic-bezier(0.2, 0.8, 0.2, 1) both,
+          wipeout 0.35s 3.3s both;
+      }
+      .k {
+        color: #5cb2ff;
+        font-weight: 700;
+        font-size: 26px;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+      }
+      .t {
+        color: #eef3f7;
+        font-weight: 800;
+        font-size: 54px;
+        line-height: 1.05;
+        margin-top: 6px;
+      }
+      .k,
+      .t {
+        animation: rise 0.5s 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      }
+      @keyframes grow {
+        from {
+          transform: scaleY(0);
+        }
+      }
+      @keyframes shrink {
+        to {
+          transform: scaleY(0);
+        }
+      }
+      @keyframes wipe {
+        to {
+          clip-path: inset(0 0 0 0);
+        }
+      }
+      @keyframes wipeout {
+        from {
+          clip-path: inset(0 0 0 0);
+        }
+        to {
+          clip-path: inset(0 0 0 100%);
+        }
+      }
+      @keyframes rise {
+        from {
+          opacity: 0;
+          transform: translateY(14px);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="lt">
+      <div class="bar"></div>
+      <div class="box">
+        <div class="k">Any aircraft</div>
+        <div class="t">One move, scaled from a Cessna to a 747</div>
+      </div>
+    </div>
+  </body>
+</html>

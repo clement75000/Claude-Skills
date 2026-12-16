@@ -1,0 +1,96 @@
+# The output package: templates
+
+`<project>/package/`, one file per item. Keep each one short: the readers are the user deciding
+and you editing. Facts come from the footage, the logs and the repo, never invented.
+
+## 01-concept.md
+
+Format and target length · platform(s) · a one-sentence promise ("After this, you'll …") ·
+audience (simmers who film / screenshotters / streamers / add-on reviewers / existing users) ·
+features shown, each checked against the README and roadmap (✅) · aircraft, airport, time of day,
+weather · the hook (what the first 3 s show) · the emotional arc (curiosity → wow → "I want
+this") · the CTA.
+
+## 02-storyboard.md
+
+| # | t | Picture (sim / panel / split / graphic) | Voice (gist) | On-screen text | Transition in | Purpose (teach / impress / value) |
+Once the footage exists, add a frame grab per beat.
+
+## 03-recording-plan.md
+
+Passes in order. Per pass: the setup the user does (aircraft, airport, time, weather, FXAA, panel
+open or closed, the sim UI hidden), what you run (shot list, panel clicks), what the user does
+and when, and the expected length. After recording: ✓/✗ per shot, with the reason and the time
+in `raw/`.
+
+## 04-shot-director-plan.md
+
+The shot list JSON, plus a table: shot · preset or custom take · phase/condition · the beat it feeds ·
+role (hook / establishing / detail / hero / transition) · alternative.
+
+## 05-narration.md
+
+The script by beat with time targets, the total words and the estimated length at 140 wpm, the
+voice and rate. Pronunciations to check: "A32NX" ("A-thirty-two-N-X"), ICAO codes, "SD1"
+("S-D-one"). Then `narration.json` for narrate.py.
+
+## 06-editing-timeline.md
+
+| t in | t out | Source (file @ in–out) | Layer (base / split / inset / graphic) | Transition | Speed | Audio (sim / voice / music, duck) | Graphic | Purpose |
+
+## 07-motion-graphics.md
+
+Each graphic: id · type (intro sting / outro / lower third / feature label / chapter title /
+callout / transition graphic / version banner / release banner) · text · template · in/out ·
+position · file.
+
+## 08-thumbnails.md
+
+Five candidates (templates A–E): concept, frame used, headline, score table, recommendation,
+and the A/B set.
+
+## 09-titles.md: 10 variants, ≤ 100 characters, aim for ≤ 60
+
+Mix the patterns: benefit ("Cinematic Camera Moves for Any Aircraft in MSFS"), how-to ("How to
+Film Your Flights Like a Pro in MSFS 2024"), curiosity ("I Stopped Flying the Drone Camera"),
+showcase ("Shot Director: A Film Crew in Your Toolbar"), number ("20 Camera Moves, One Click"),
+release ("Shot Director 0.4: Share Your Moves"). Name "MSFS 2020 / 2024" where it helps search.
+No all-caps titles, no false claims. Mark the recommended one.
+
+## 10-description.md
+
+≤ 5000 characters. The first two lines carry the hook and the keywords (they show above "more").
+Then: download (the GitHub releases page of this repo, App-Installer, and the flightsim.to page
+once it's live: ask the user for its URL), what it does (from `docs/flightsim-to.md`), chapters
+(`0:00 …`, each ≥ 10 s, from the final cut), aircraft, livery and scenery credits (ask the user;
+never invent an author), "Free and open source (GPL-3.0)", the disclaimer ("Not affiliated with
+Microsoft or Asobo Studio"), then 3 hashtags at the end. Write links in full, with no trailing
+punctuation.
+
+## 11-seo-tags.md
+
+The YouTube tags field (≤ 500 characters, counting commas and quotes): the product, the feature,
+the sim (msfs 2020, msfs 2024, microsoft flight simulator), camera terms (cinematic camera, drone
+camera, flyby, replay, showcase camera), the aircraft, long-tail phrases. Plus 3–5 hashtags.
+
+## 12-shorts-plan.md
+
+2–4 Shorts from the same footage. For each: type, the hook (first 2 s), beats with times in the
+master, layout (full / stacked), on-screen text, the loop point, length, cover idea, title (≤ 100),
+caption, tags and hashtags per platform (YouTube Shorts, TikTok with 3–5 hashtags, Reels with up
+to 30, minding the 4:5 grid crop).
+
+## 13-social-teasers.md
+
+- X / Bluesky: 2 posts ≤ 280 characters (a hook + link; a 6–10 s clip with no link in the
+  body).
+- Reddit (r/flightsim, r/MicrosoftFlightSim): a title and a short, plain body. Present it as the
+  user's own project and follow each subreddit's self-promotion rules.
+- Discord: 2–3 lines + link. Instagram / Facebook: a caption.
+- A 6–10 s teaser clip spec (in/out from the master, vertical crop) and a 1200×630 link card
+  (the thumbnail template at `--size 1200x630`).
+
+## package/README.md
+
+Every file with one line each · the recommended title, thumbnail and Short · what the user must
+do (upload, schedule, choose) · what you could not verify.

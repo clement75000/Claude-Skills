@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "claude-skills",
+  "description": "Claude Code skills shared by clement75000's repositories: GitHub issue processing with an independent reviewer, media production for MSFS add-ons, and UI design review.",
+  "owner": { "name": "clement75000", "url": "https://github.com/clement75000" },
+  "plugins": [
+    {
+      "name": "issues",
+      "source": "./plugins/issues",
+      "description": "Process GitHub issues end to end (triage, root cause, failing test, fix, independent review, PR) in any repository.",
+      "category": "development",
+      "tags": ["github", "issues", "code-review"]
+    },
+    {
+      "name": "media",
+      "source": "./plugins/media",
+      "description": "Promotional media for MSFS add-ons: plan, film, narrate, edit, thumbnails and publish copy (studio), and recording sim sessions (sim-session).",
+      "category": "productivity",
+      "tags": ["video", "ffmpeg", "msfs", "youtube"]
+    },
+    {
+      "name": "ui",
+      "source": "./plugins/ui",
+      "description": "UI/UX review and redesign of a page at every screen size (design), and checking a UI change in a real browser (verify).",
+      "category": "development",
+      "tags": ["ux", "accessibility", "playwright"]
+    }
+  ]
+}

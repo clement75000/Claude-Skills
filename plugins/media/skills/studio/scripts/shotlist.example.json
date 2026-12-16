@@ -1,0 +1,17 @@
+{
+  "project": "out/media/example-showcase",
+  "outputIdx": 0,
+  "audioDevice": "Speakers",
+  "leadSec": 3,
+  "gapSec": 3,
+  "shots": [
+    { "name": "hook-crane", "take": "crane-reveal" },
+    { "name": "gate-orbit", "take": "gate-orbit" },
+    { "name": "apron-high", "take": "high-arc" },
+    { "name": "taxi-pass", "take": "taxi-roadside", "waitWhen": true, "maxWaitSec": 900 },
+    { "name": "roll", "take": "takeoff-chase", "waitWhen": true, "maxWaitSec": 900 },
+    { "name": "climb-flyby", "take": "air-flyby", "waitWhen": true, "maxWaitSec": 300 },
+    { "name": "climb-orbit", "take": "high-orbit" },
+    { "name": "hero-overtake", "take": "head-on-pass" }
+  ]
+}

@@ -1,0 +1,359 @@
+{
+  "logo": true,
+  "intro": {
+    "seg": "92-watch-departure",
+    "in": 0,
+    "out": 12,
+    "title": "PARIS – BORDEAUX",
+    "sub": "AIRFRANCE7755 · A320neo · flown from the Remote Cockpit tablet"
+  },
+  "phases": [
+    "Ground services",
+    "Cold & dark",
+    "Planning",
+    "Cockpit preparation",
+    "Before start",
+    "Pushback",
+    "Engine start",
+    "After start",
+    "Taxi",
+    "Before takeoff",
+    "Takeoff",
+    "After takeoff",
+    "Climb"
+  ],
+  "clips": [
+    {
+      "seg": "92-watch-departure",
+      "in": 48,
+      "out": 64,
+      "phase": "Ground services",
+      "sub": "Jet bridge, baggage and catering called from the tablet"
+    },
+    {
+      "seg": "92-watch-departure",
+      "in": 84,
+      "out": 127,
+      "phase": "Cold & dark",
+      "sub": "Batteries, external power, APU, crew oxygen, ADIRS, signs and lights",
+      "notes": [
+        {
+          "at": 99,
+          "text": "APU start: about a minute to AVAIL"
+        },
+        {
+          "at": 106,
+          "text": "ADIRS to NAV: the inertial references start aligning"
+        }
+      ]
+    },
+    {
+      "seg": "92-watch-departure",
+      "in": 134,
+      "out": 168,
+      "phase": "Planning",
+      "sub": "SimBrief flight plan · loadsheet sent to the aircraft",
+      "notes": [
+        {
+          "at": 158,
+          "text": "Loadsheet: 160 passengers, 4 890 kg of fuel"
+        }
+      ]
+    },
+    {
+      "seg": "92-watch-departure",
+      "in": 168,
+      "out": 186,
+      "still": {
+        "file": "assets/flight-plan.png"
+      },
+      "pip": "off"
+    },
+    {
+      "seg": "92-watch-departure",
+      "in": 228,
+      "out": 246,
+      "pip": "off",
+      "notes": [
+        {
+          "at": 229,
+          "text": "The pilot types the flight plan into the MCDU"
+        }
+      ]
+    },
+    {
+      "seg": "92-watch-departure",
+      "in": 246,
+      "out": 264,
+      "still": {
+        "file": "assets/sid-agopa.png"
+      },
+      "pip": "off",
+      "notes": [
+        {
+          "at": 247,
+          "text": "Departure: runway 09R, SID AGOPA 7G",
+          "for": 6
+        }
+      ]
+    },
+    {
+      "seg": "92-watch-departure",
+      "in": 290,
+      "out": 352,
+      "phase": "Cockpit preparation",
+      "sub": "Fuel pumps, FCU altitude, QNH 1038, seat belts",
+      "notes": [
+        {
+          "at": 338,
+          "text": "Pilot-confirmed checklist items ticked on the tablet"
+        }
+      ]
+    },
+    {
+      "seg": "92-watch-departure",
+      "in": 355,
+      "out": 382,
+      "phase": "Before start",
+      "sub": "Squawk, jet bridge away, tug, beacon, external power off",
+      "notes": [
+        {
+          "at": 363,
+          "text": "Transponder code set from the tablet"
+        }
+      ]
+    },
+    {
+      "seg": "92-watch-departure",
+      "in": 394,
+      "out": 424
+    },
+    {
+      "seg": "92-watch-departure",
+      "in": 455,
+      "out": 482,
+      "phase": "Pushback",
+      "sub": "Tug speed and steering from the tablet · engine 2 starts during the push",
+      "notes": [
+        {
+          "at": 469,
+          "text": "Engine 2 start"
+        }
+      ]
+    },
+    {
+      "seg": "92-watch-departure",
+      "in": 506,
+      "out": 526,
+      "notes": [
+        {
+          "at": 514,
+          "text": "Steering the tug toward the taxiway"
+        }
+      ]
+    },
+    {
+      "seg": "92-watch-departure",
+      "in": 540,
+      "out": 560
+    },
+    {
+      "seg": "92-watch-departure",
+      "in": 584,
+      "out": 600,
+      "phase": "Engine start",
+      "sub": "Engine 1 · tug released",
+      "notes": [
+        {
+          "at": 587,
+          "text": "Engine 1 start"
+        }
+      ]
+    },
+    {
+      "seg": "92-watch-departure",
+      "in": 616,
+      "out": 640
+    },
+    {
+      "seg": "92-watch-departure",
+      "in": 655,
+      "out": 668,
+      "notes": [
+        {
+          "at": 660,
+          "text": "Both engines running"
+        }
+      ]
+    },
+    {
+      "seg": "92-watch-departure",
+      "in": 674,
+      "out": 722,
+      "phase": "After start",
+      "sub": "APU off, spoilers armed, flaps, trim, taxi lights",
+      "notes": [
+        {
+          "at": 698,
+          "text": "Flaps and takeoff trim set"
+        }
+      ]
+    },
+    {
+      "seg": "92-watch-departure",
+      "in": 740,
+      "out": 786,
+      "notes": [
+        {
+          "at": 773,
+          "text": "T.O CONFIG test: the aircraft is ready for takeoff"
+        }
+      ]
+    },
+    {
+      "seg": "92-watch-departure",
+      "in": 786,
+      "out": 802,
+      "phase": "Taxi",
+      "sub": "To runway 09R · the pilot taxis, the tablet follows on the map",
+      "still": {
+        "file": "assets/cdg-chart.png",
+        "from": 4
+      },
+      "pip": "on"
+    },
+    {
+      "seg": "92-watch-departure",
+      "in": 802,
+      "out": 1050,
+      "speed": 6,
+      "pip": "on"
+    },
+    {
+      "seg": "92-watch-departure",
+      "in": 1050,
+      "out": 1066,
+      "pip": "on"
+    },
+    {
+      "seg": "92-watch-departure",
+      "in": 1070,
+      "out": 1112,
+      "phase": "Before takeoff",
+      "sub": "TCAS, transponder, strobe and landing lights · BEFORE TAKEOFF checklist"
+    },
+    {
+      "seg": "92-watch-departure",
+      "in": 1130,
+      "out": 1160,
+      "notes": [
+        {
+          "at": 1150,
+          "text": "Lining up on 09R"
+        }
+      ]
+    },
+    {
+      "seg": "92-watch-departure",
+      "in": 1196,
+      "out": 1270,
+      "phase": "Takeoff",
+      "sub": "Runway 09R · FLX thrust from the tablet · AP1 at 870 ft",
+      "notes": [
+        {
+          "at": 1206,
+          "text": "Thrust levers to FLX"
+        },
+        {
+          "at": 1240,
+          "text": "Rotate · 139 kt"
+        },
+        {
+          "at": 1251,
+          "text": "Gear up"
+        },
+        {
+          "at": 1257,
+          "text": "Autopilot 1 engaged"
+        }
+      ]
+    },
+    {
+      "seg": "92-watch-departure",
+      "in": 1288,
+      "out": 1350,
+      "phase": "After takeoff",
+      "sub": "Climb thrust, spoilers disarmed, flaps 0, lights",
+      "notes": [
+        {
+          "at": 1330,
+          "text": "Flaps up"
+        }
+      ]
+    },
+    {
+      "seg": "92-watch-departure",
+      "in": 1380,
+      "out": 1394,
+      "notes": [
+        {
+          "at": 1383,
+          "text": "Standard altimeter setting"
+        }
+      ]
+    },
+    {
+      "seg": "92-watch-departure",
+      "in": 1403,
+      "out": 1420,
+      "notes": [
+        {
+          "at": 1405,
+          "text": "AFTER TAKEOFF checklist"
+        }
+      ]
+    },
+    {
+      "seg": "92-watch-departure",
+      "in": 1452,
+      "out": 1498,
+      "phase": "Climb",
+      "sub": "Cleared to FL290 · seat belt signs off",
+      "notes": [
+        {
+          "at": 1461,
+          "text": "FCU altitude to FL290"
+        }
+      ]
+    },
+    {
+      "seg": "92-watch-departure",
+      "in": 1704,
+      "out": 1722,
+      "notes": [
+        {
+          "at": 1711,
+          "text": "Landing lights off"
+        }
+      ]
+    },
+    {
+      "seg": "92-watch-departure",
+      "in": 1820,
+      "out": 1842,
+      "notes": [
+        {
+          "at": 1830,
+          "text": "Drone camera, chosen from the tablet"
+        }
+      ]
+    }
+  ],
+  "outro": {
+    "seg": "92-watch-departure",
+    "in": 1990,
+    "out": 2030,
+    "title": "TOP OF CLIMB · FL290",
+    "sub": "Remote Cockpit · tablet companion for MSFS · FlyByWire A32NX"
+  }
+}

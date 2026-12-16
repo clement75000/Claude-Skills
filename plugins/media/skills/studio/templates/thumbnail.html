@@ -1,0 +1,101 @@
+<!doctype html>
+<!-- YouTube thumbnail, 1280x720 (template A: aircraft + product). Copy per candidate, set the
+     background frame, its framing (object-position / scale), the headline and the inset, then
+     node scripts/graphic.mjs <copy>.html <out>.png --size 1280x720
+     Layout: one 48 px margin; text block top-left; inset bottom-left; logo top-right; the
+     bottom-right corner stays clear (YouTube's duration badge). Rules: references/thumbnails.md. -->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        width: 1280px;
+        height: 720px;
+        overflow: hidden;
+        background: #0e141b;
+        font-family: 'Segoe UI', sans-serif;
+      }
+      .bg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        /* Move and zoom the frame so the aircraft sits centre-right, clear of the text. */
+        object-position: 50% 50%;
+        transform: scale(1.15);
+        transform-origin: 70% 50%;
+        filter: contrast(1.12) saturate(1.2);
+      }
+      .shade {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          90deg,
+          rgba(14, 20, 27, 0.92) 0%,
+          rgba(14, 20, 27, 0.6) 34%,
+          rgba(14, 20, 27, 0) 58%
+        );
+      }
+      .text {
+        position: absolute;
+        left: 48px;
+        top: 40px;
+        width: 720px;
+      }
+      h1 {
+        margin: 0;
+        font-weight: 900;
+        font-size: 80px;
+        line-height: 0.98;
+        text-transform: uppercase;
+        color: #eef3f7;
+        text-shadow: 0 4px 18px rgba(0, 0, 0, 0.7);
+      }
+      h1 .accent {
+        color: #5cb2ff;
+      }
+      .sub {
+        margin-top: 18px;
+        font-weight: 700;
+        font-size: 26px;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: #eef3f7;
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+      }
+      .logo {
+        position: absolute;
+        right: 48px;
+        top: 40px;
+        width: 132px;
+      }
+      .inset {
+        position: absolute;
+        left: 48px;
+        bottom: 48px;
+        width: 380px;
+        border: 4px solid #eef3f7;
+        border-radius: 10px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+        overflow: hidden;
+      }
+      .inset img {
+        display: block;
+        width: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <img class="bg" src="BACKGROUND.png" alt="" />
+    <div class="shade"></div>
+    <div class="text">
+      <h1>A FILM CREW<br /><span class="accent">IN YOUR TOOLBAR</span></h1>
+      <div class="sub">Shot Director · MSFS 2020 &amp; 2024</div>
+    </div>
+    <img class="logo" src="../products/shot-director/logo.svg" alt="Shot Director" />
+    <div class="inset"><img src="INSET.png" alt="" /></div>
+  </body>
+</html>

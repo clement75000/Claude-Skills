@@ -1,0 +1,9 @@
+{
+  "name": "ui",
+  "description": "UI/UX review and redesign of one page at every screen size, and checking a UI change in a real browser.",
+  "author": { "name": "clement75000", "url": "https://github.com/clement75000" },
+  "homepage": "https://github.com/clement75000/Claude-Skills",
+  "repository": "https://github.com/clement75000/Claude-Skills",
+  "license": "GPL-3.0-only",
+  "keywords": ["ux", "ui", "accessibility", "playwright", "design-review"]
+}

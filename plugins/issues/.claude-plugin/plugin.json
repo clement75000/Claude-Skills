@@ -1,0 +1,9 @@
+{
+  "name": "issues",
+  "description": "Process GitHub issues end to end in any repository: triage, root cause, failing test, fix, verification, an independent reviewer loop, and a pull request.",
+  "author": { "name": "clement75000", "url": "https://github.com/clement75000" },
+  "homepage": "https://github.com/clement75000/Claude-Skills",
+  "repository": "https://github.com/clement75000/Claude-Skills",
+  "license": "GPL-3.0-only",
+  "keywords": ["github", "issues", "review", "pull-request"]
+}
