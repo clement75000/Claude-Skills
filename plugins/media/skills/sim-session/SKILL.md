@@ -1,6 +1,6 @@
 ---
 name: sim-session
-description: Record the user flying MSFS (FlyByWire A32NX) while they use the Remote Cockpit app — game full screen with its sound, the app window filmed for a picture-in-picture, every app input and command logged with flight milestones, and the camera shots the pilot sets up from the CAM page logged as best takes to keep in the cut — as raw footage for the media studio skill (`media:studio`) and as evidence for the repo's flight-debug skill. The session only records; it never operates the aircraft, the app or the sim camera. Use when the user asks to record, film or capture a flight, a session or a demo of the app in the sim, to record themselves flying with the app, or reuses "the sim session workflow".
+description: Record the user flying MSFS (FlyByWire A32NX) while they use the Remote Cockpit app — game full screen with its sound, the app window filmed for a picture-in-picture, every app input and command logged with flight milestones, and the camera shots the pilot plays from the CAM page or the Shot Director add-on logged as best takes to keep in the cut — as raw footage for the media studio skill (`media:studio`) and as evidence for the repo's flight-debug skill. The session only records; it never operates the aircraft, the app or the sim camera. Use when the user asks to record, film or capture a flight, a session or a demo of the app in the sim, to record themselves flying with the app, or reuses "the sim session workflow".
 argument-hint: '[record | pair | stop]'
 ---
 
@@ -44,11 +44,12 @@ shared in `.data/sim-sessions/browser-profile/`.
 
 ## session.json
 
-| Key       | Meaning                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `baseUrl` | the app (default `http://127.0.0.1:4380`)                                                                                                                                                                                                                                                                                                                                                                                              |
-| `capture` | `outputIdx` (monitor), `crop` (`"auto"` default: the MSFS client area at record start, none when full screen; `"none"` = whole monitor; `"W:H:X:Y"` fixed), `encoder` (`h264_nvenc`; `libx264` without NVIDIA), `audioDevice`, `appWidth` (app video width, default 1080), `appWindow` (`"x,y"`: where the app window opens), `appViewport` (`"WxH"`, default `1180x820`), `drawMouse` (default `false`: no pointer in the game video) |
-| `watch`   | `startPath` (default `/flight/map`), `maxMinutes` (0 = until STOP or the window closes)                                                                                                                                                                                                                                                                                                                                                |
+| Key            | Meaning                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `baseUrl`      | the app (default `http://127.0.0.1:4380`)                                                                                                                                                                                                                                                                                                                                                                                              |
+| `capture`      | `outputIdx` (monitor), `crop` (`"auto"` default: the MSFS client area at record start, none when full screen; `"none"` = whole monitor; `"W:H:X:Y"` fixed), `encoder` (`h264_nvenc`; `libx264` without NVIDIA), `audioDevice`, `appWidth` (app video width, default 1080), `appWindow` (`"x,y"`: where the app window opens), `appViewport` (`"WxH"`, default `1180x820`), `drawMouse` (default `false`: no pointer in the game video) |
+| `watch`        | `startPath` (default `/flight/map`), `maxMinutes` (0 = until STOP or the window closes)                                                                                                                                                                                                                                                                                                                                                |
+| `shotDirector` | `log`: path of `shot-director.log` (default: found in the Steam, then the Microsoft Store work folder of MSFS 2020); `false` = don't read it                                                                                                                                                                                                                                                                                           |
 
 ## A take
 
@@ -78,8 +79,17 @@ from, onGround, ias, alt, ended}` that lasts until the camera changes again.
     page is unknown). It ends when the camera shows something else.
   - `keep: "follow"`: a view a deck card switched to (a camera shortcut, or Follow on a control).
     It is in the file but not reported.
+  - `kind: "shot-director"`: a take the pilot played from the **Shot Director** toolbar panel
+    (`shot-director.mjs`). Shot Director moves the camera inside the sim, so the app never sees
+    those moves: the take tails `shot-director.log` (every 250 ms, read only) and converts its
+    clock to take time (within ~0.2 s). `keep: "must"` when it played to the end (`finished`),
+    `"pick"` with the reason in `ended` otherwise (stopped, replaced, outOfRing, viewPicked…);
+    `preset` = its id. The log line at the start of the take says which file it reads, or that
+    none was found (set `shotDirector.log`). The module recreates the file when the sim restarts:
+    the take follows. A take that was already playing when the recording started is not logged.
 
   Log lines: `camera ★ MUST Gate orbit 812.4–836.4 s (24 s, plan over)`, `camera pick DRONE …`,
+  `camera ★ MUST Shot Director Air flyby 1411.5–1423.5 s (12 s, finished)`,
   and a `best takes:` summary when the watch ends.
 
 Before starting: the user confirms the aircraft is loaded and where MSFS is; tell them where the

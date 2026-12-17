@@ -37,7 +37,7 @@
 //     under 12 s stay visible, and windows near a cut join across it, so it never blinks.
 //     "pip": "on" keeps it (e.g. taxi with the app following on the map), "off" hides it.
 //   - Best takes (sim-session logs/<seg>.shots.jsonl, "keep": "must": the travelling plans the
-//     pilot played from CAM › VIEWS) stay in the cut whole, in real time, with the inset off (auto):
+//     pilot played from CAM › VIEWS, and Shot Director takes played to the end) stay in the cut whole, in real time, with the inset off (auto):
 //     a cut that drops or speeds one up is refused, unless the EDL lists it in
 //     "dropShots": ["<seg>@<t0>"] (the user agreed to lose it).
 //   - No shot under a second: clips are split at the simulator's camera changes (scene detection,
@@ -111,7 +111,7 @@ function appUse(seg) {
   return times;
 }
 
-// --- Best takes: the shots the pilot set up from CAM › VIEWS, in segment seconds -----------------
+// --- Best takes: the moves the pilot played (CAM › VIEWS, Shot Director), in segment seconds ------
 const bestTakes = [];
 const logsDir = join(session, 'logs');
 if (existsSync(logsDir))
@@ -497,7 +497,7 @@ for (const s of bestTakes) {
 }
 if (missing.length)
   throw new Error(
-    `best takes the pilot set up from CAM › VIEWS must be in the cut, whole and in real time:\n  ` +
+    `best takes the pilot played (CAM › VIEWS, Shot Director) must be in the cut, whole and in real time:\n  ` +
       `${missing.join('\n  ')}\nAdd a clip covering each one, or list its id in edl.dropShots if the ` +
       'user agrees to lose it.',
   );

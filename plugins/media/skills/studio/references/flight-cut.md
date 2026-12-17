@@ -44,7 +44,8 @@ Before writing an EDL, know the footage:
   times are take seconds like the log, so segment time ≈ `t0`/`t1` + the take's shift): list them
   before writing the EDL.
   - `"keep": "must"`: a travelling plan the pilot played from CAM › VIEWS (gate orbit, crane
-    reveal, flyby, tail chase…). They set it up for the film, so it goes in the final cut
+    reveal, flyby, tail chase…), or a Shot Director take they played to the end from its toolbar
+    panel (`"kind": "shot-director"`, `preset` = its id). They set it up for the film, so it goes in the final cut
     **whole, in real time**, with its own clip if needed. edit.mjs refuses a cut that drops one,
     cuts into it or speeds it up (even in taxi), and slides the inset out over it in `auto`.
     Only the user can let one go: list its id (`"<seg>@<t0>"`, printed by the error) in
@@ -52,7 +53,8 @@ Before writing an EDL, know the footage:
     short's `full` clips and the thumbnail background.
   - `"keep": "pick"`: a view the pilot chose on the CAM page (drone, an external quickview…).
     Prefer these over other footage for exterior shots. `cutShort` = a travelling plan they
-    stopped early: use it only if it looks good.
+    stopped early, and a Shot Director pick (`ended`: stopped, replaced, outOfRing…) one that
+    ended early: use it only if it looks good.
 - Facts for titles and copy: the app's OFP / briefing pages are in `app.mkv`: grab a frame
   (`frames.mjs`) to read the callsign, route, runway, SID, cruise level. Ask the user for
   anything not on screen (callsign wording, livery author and link, scenery add-ons; "no scenery"
