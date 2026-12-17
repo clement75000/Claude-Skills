@@ -10,7 +10,8 @@
 //   - logs flight milestones (brake, tug, engines, airborne, AP1) as cut points for media:studio;
 //   - logs the best takes: each camera action (CAM › VIEWS travelling plans and picked views) as a
 //     shot with its start and end, in logs/<take>.shots.jsonl, for media:studio to keep in the cut
-//     (camera-shots.mjs).
+//     (camera-shots.mjs), and each Shot Director take the pilot played from its toolbar panel, read
+//     from shot-director.log (shot-director.mjs; session.json "shotDirector": false turns it off).
 // Never moves the sim camera, never sends a command, never stops the tug.
 // Ends on <session>/STOP, when the pilot closes the window, or after MINUTES (env).
 // Inputs also go to logs/<take>.inputs.jsonl ({t, kind, …}, t = seconds into the take).
@@ -18,6 +19,7 @@ import { appendFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { shotTracker } from '../camera-shots.mjs';
 import { helpers } from '../lib.mjs';
+import { shotDirectorLog, watchShotDirector } from '../shot-director.mjs';
 
 export const watch = true;
 
@@ -150,6 +152,25 @@ export default async (ctx) => {
   const maxMs = Number(process.env.MINUTES ?? config.watch?.maxMinutes ?? 0) * 60_000;
   log(`watching: the pilot has the aircraft and the app${maxMs ? ` (${maxMs / 60_000} min)` : ''}`);
 
+  // Shot Director's takes: from its own log, since it moves the camera without the app.
+  const sdFile = shotDirectorLog(
+    config.shotDirector?.log ?? (config.shotDirector === false ? false : undefined),
+  );
+  const shotDirector = sdFile
+    ? watchShotDirector({
+        file: sdFile,
+        take: name,
+        add: shots.add,
+        t,
+        log,
+        aircraft: () => aircraft,
+      })
+    : null;
+  if (!sdFile && config.shotDirector !== false)
+    log(
+      'shot director: no shot-director.log found (set "shotDirector": { "log": "<path>" } in session.json)',
+    );
+
   while (!stopRequested() && !page.isClosed() && !(maxMs && Date.now() - startMs > maxMs)) {
     const r = await api('/commands').catch(() => null);
     for (const c of [...(r?.json?.recent ?? [])].reverse()) {
@@ -196,6 +217,7 @@ export default async (ctx) => {
     }
     await wait(2).catch(() => undefined); // throws once the pilot closed the window
   }
+  shotDirector?.stop();
   shots.end();
   log(
     stopRequested()

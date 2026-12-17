@@ -17,6 +17,8 @@
 // A view ends when the camera shows something else (the pilot changed it in the sim) or on the
 // next camera command. A travelling plan stopped or replaced before 75 % of its length is a pick
 // ("cutShort": true), not a must. The camera state is only read: this never moves the camera.
+// Shot Director's takes (played from its own toolbar panel, so the app never sees them) come in
+// through add(), from its log (shot-director.mjs): kind "shot-director", must when finished.
 import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
@@ -93,15 +95,23 @@ export function shotTracker({ jsonl, take, log, t }) {
       ended: why,
     };
     open = null;
+    keep(s);
+  };
+
+  /** Saves a closed shot (from the app, or from Shot Director) and logs a best take. */
+  const keep = (s) => {
     shots.push(s);
     appendFileSync(jsonl, `${JSON.stringify(s)}\n`);
     if (s.keep !== 'follow')
       log(
-        `camera ${s.keep === 'must' ? '★ MUST' : 'pick'} ${s.what} ${s.t0}–${s.t1} s (${s.dur} s, ${why}${s.cutShort ? ', cut short' : ''})`,
+        `camera ${s.keep === 'must' ? '★ MUST' : 'pick'} ${s.kind === 'shot-director' ? 'Shot Director ' : ''}${s.what} ${s.t0}–${s.t1} s (${s.dur} s, ${s.ended}${s.cutShort ? ', cut short' : ''})`,
       );
   };
 
   return {
+    /** A shot made elsewhere (Shot Director's log), already closed. */
+    add: keep,
+
     /** A camera command this window sent, from `path` (the app page). */
     request(type, path) {
       asked.push({ type, path, at: t() });
@@ -186,7 +196,7 @@ export function shotTracker({ jsonl, take, log, t }) {
       if (must.length || picks.length)
         log(
           `best takes: ${must.length} must keep (${must.map((s) => `${s.what} ${s.t0}–${s.t1}`).join(', ') || '—'}), ` +
-            `${picks.length} picked views → logs/${take}.shots.jsonl`,
+            `${picks.length} picks → logs/${take}.shots.jsonl`,
         );
       return shots;
     },
