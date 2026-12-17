@@ -7,26 +7,54 @@ the copy rules in its `product.md`.
 
 | File                                        | How                                                                                                                                                            |
 | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `thumbnail-1…N.png` 1280×720 (N ≥ 4)        | `card.mjs`, specs `specs/thumbnail-N.json`: a set of distinct, designed thumbnails (below)                                                                     |
-| `card-1200x630.png`                         | same spec, `"size": "1200x630"` (link previews, Discord, forums)                                                                                               |
-| `square-1080.png`                           | `"size": "1080x1080"` (X, Instagram, Reddit image post)                                                                                                        |
+| `thumbnail-1…N.png` + `.jpg` 1920×1080 (N ≥ 5) | `thumb.mjs`, specs `specs/thumbnail-N.json` (`"format": "thumbnail"`): a set of distinct, designed thumbnails (below). Upload the JPEG (≤ 2 MB) |
+| `card-1200x630.png`                         | `thumb.mjs`, `"format": "card"`: the main thumbnail's concept (link previews, Discord, forums)                                                                 |
+| `square-1080.png`                           | `thumb.mjs`, `"format": "square"`: the same concept stacked, no inset (X, Instagram, Reddit image post)                                                        |
 | `stills/`                                   | `frames.mjs`: 3–6 frames for the flightsim.to gallery                                                                                                          |
 | `youtube.md`                                | title, description (download link, chapters, flight, thanks, credits, disclaimer), tags                                                                        |
 | `reddit.md`, `social.md`, `flightsim-to.md` | from the templates                                                                                                                                             |
 | `shorts.md`                                 | title, caption (credits, disclaimer, full links), tags and hashtags for `short.mp4`                                                                            |
 | `highlight.md`                              | everything to post `highlight.mp4`: file facts and where it fits, a timeline, a YouTube title/description/chapters/tags, Reddit, X, Discord, LinkedIn/Facebook |
-| `highlight-thumbnail-1…N.png` (N ≥ 4)       | `card.mjs`, specs `specs/highlight-thumbnail-N.json`: the highlight's own set, other moments than the full flight's                                            |
-| `short-cover-1…4.png` 1080×1920             | `cover.mjs`, specs in `specs/short-cover-N.json`: four covers that showcase the product                                                                     |
+| `highlight-thumbnail-1…N.png` (N ≥ 4)       | `thumb.mjs`, specs `specs/highlight-thumbnail-N.json`: the highlight's own set, other moments than the full flight's                                           |
+| `short-cover-1…5.png` 1080×1920             | `thumb.mjs`, `"format": "cover"`, specs `specs/short-cover-N.json`: five covers, one per concept of the short                                                  |
 
-**Card layout** (`card.mjs` lays it out; don't fight it in the spec): one margin on all four
-sides (48 px at 1280); the headline, sub line and inset frame share the left edge; the logo's top
-is level with the headline's cap top, its right edge on the margin; the headline is sized to the
-room left of the logo (≤ 84 px: bigger runs into the aircraft); the inset sits bottom-left on the
-margin, ≤ 34 % of the width, under the text. What the spec controls is the picture: choose a
-background where the aircraft is centre-right, clear of the text and the inset, frame it with the
-background's `"crop"` window, and crop the inset to what matters (the inset's `"crop"`).
+**Every miniature comes from `thumb.mjs`** (all formats; its header documents the spec). It lays
+out the type by measured ink and checks it in pixels, so a set reads as a series and nothing is
+eyeballed:
 
-**Thumbnails: always a set of at least four, each one designed.** One thumbnail is never enough:
+- **Fixed rows.** Each format has one layout. Cover and square: lockup (logo + product name)
+  centred at the top of the safe band, the two headline lines (white, then the accent) at one
+  size, the sub line, the picture under them. Thumbnail and card: headline, sub and inset on the
+  left margin, the logo's top level with the headline's cap top. Same rows on every miniature of
+  a set; the headline shrinks only if a line would not fit, so keep lines short (≤ ~12 letters
+  on a cover, ≤ ~14 on a thumbnail). Write "TO", not "→" (Segoe UI Black falls back to a thin
+  arrow).
+- **The check is the gate.** After rendering, the script draws the type alone on black, measures
+  every row of ink and fails (exit 1, `FAULT` in its report) if a centred row is off centre by
+  more than 1 px, a left row is off the margin by more than 1 px, or any ink leaves the safe area
+  (cover: x 72–1008, y 240–1680, the band every Shorts grid shows). Fix the spec until every row
+  says `ok`, and keep the report. Then Read the PNG and its `-check.png` (feed size and 10 %).
+- **The picture is framed by its subject, in source pixels.** Run `thumb.mjs grid <video> <t>
+  --out <dir>` to get the frame with a 100 px grid, Read it, and write the aircraft's box
+  (wingtip to wingtip, fin to wheels) as `"subject": [x0, y0, x1, y1]`. The script scales the
+  frame so that box is `"width"` of the canvas (cover 0.88: never cut a wingtip) and centres it
+  where the layout wants it (`"at_xy"` to move it). Scale is capped (1.0 on covers, 1.1 on
+  thumbnails) because upscaled frames go soft: a "capped" note means pick a frame where the
+  aircraft is bigger. Read the raw game video (`video/<take>/game.mkv`), not the compressed
+  segment: it is sharper.
+- **Edges.** A frame smaller than the canvas is feathered into a blurred, dimmed copy of itself.
+  When that copy is the wrong colour behind the type (an orange sunset blur under white text),
+  point `"fill"` at a calm window of the frame (sky, sea). On thumbnails and cards the frame
+  covers the canvas when it can without moving the subject; a hard picture edge over the dark
+  backdrop looks pasted on, so if you see one, choose a frame where the aircraft is smaller and
+  further right, or force `"bleed": true` when the subject still sits clear of the type.
+- **Insets.** `"inset": { "file": app video, "at": t, "crop": [x, y, w, h] }`: a tablet on
+  covers, a flat frame on thumbnails (`"width"` 0.24–0.30). Crop to the part that reads at 10 %
+  (a map with the route, two or three big controls), never a whole dense page.
+- **A caption** (`"caption": { "label": "CAPTAIN", "lines": [...] }`) puts a quoted line in a
+  box at the bottom of a cover: use it when the short's spine is a voice (the captain's PA).
+
+**Thumbnails and covers: always a set of at least five, each one designed.** One thumbnail is never enough:
 the user picks (and can A/B test them on YouTube). Every one is a different concept, not the same
 picture with other words:
 
@@ -45,25 +73,23 @@ picture with other words:
   against sky or sea, the aircraft big and centre-right with a clear diagonal or leading line;
   no motion blur, no camera mid-move, no HUD or sim UI. Reject a frame where the text side is
   busy or bright.
-- **Position the aircraft, don't settle for the raw frame.** The layout is fixed (text block top
-  left, inset bottom left, logo top right), so the aircraft goes centre-right: in the right
-  ~60 % of the frame, its nose and fuselage clear of the headline, sub line and inset (a wingtip
-  or fin edge behind the gradient is acceptable), not cut by the frame edge except a wingtip.
-  Frame it with `"background": { …, "crop": [x0, y0, x1, y1] }` (fractions of the shot; keep
-  x1 − x0 = y1 − y0 so it stays 16:9): a window that starts at the left edge and ends before the
-  right one moves the aircraft right and makes it bigger (e.g. `[0, 0.04, 0.84, 0.88]`); a small
-  aircraft gets a tighter window around it (`[0.03, 0.18, 0.73, 0.88]`). Zoom no tighter than
-  ~0.65 (the picture softens). Render, Read, adjust the window, repeat until every element
-  sits right. An inset that doesn't read at small size (a dense grid, a thin strip) gets another
-  app page.
+- **Position the aircraft, don't settle for the raw frame.** The text block is top left, the
+  inset bottom left and the logo top right, so the aircraft goes centre-right on a thumbnail and
+  under the type on a cover: its nose and fuselage clear of every text row and of the inset, not
+  cut by the canvas edge. Measure the subject box on the grid, render, Read, adjust the box or
+  `"at_xy"`, and repeat until every element sits right. An inset that doesn't read at small size
+  (a dense grid, a thin strip) gets another app page.
 - **A different headline for the highlight set**: its thumbnails use other moments than the full
   flight's ("ATHENS → CORFU / IN 2 MINUTES", "ATHENS / RUNWAY 21L"), so the two videos
   look different side by side; files `highlight-thumbnail-N.png`, specs
   `specs/highlight-thumbnail-N.json`.
-- **Check at the size people see it**: scale each PNG to 320×180 (ffmpeg `scale=320:-1`) and Read
-  it: the headline must read, the aircraft must be recognisable, the inset must still say "app".
-  Redo any that fail.
+- **Check at the size people see it**: Read each `-check.png` (the miniature at feed size and at
+  10 %): the headline must read, the aircraft must be recognisable, the inset must still say
+  "app". Redo any that fail.
+- **Short covers** follow the short's own story: the hook's picture as cover 1, then one cover
+  per strong beat (the captain's PA with a caption, the takeoff, the arrival, the app at work).
+  The text sits in the band every Shorts grid shows; the picture under it.
 
-Hand them over side by side with one line each (concept, moment, why it works) and say which you
-recommend as the main one. The link card and square reuse the recommended concept's spec with
-`"size"`.
+Hand them over side by side with one line each (concept, moment, why it works) and a score out
+of 25 (`thumbnails.md`), and say which you recommend as the main one. The link card and square
+reuse the recommended concept's picture and headline in their own format.

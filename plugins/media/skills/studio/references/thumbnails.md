@@ -13,6 +13,12 @@ templates B–E) and render it with `node $K/scripts/graphic.mjs <page>.html <ou
 Put the candidates in `package/thumbnails/` with their HTML and frames next to them, so any one
 can be redone.
 
+**A photo with the product's UI as an inset and the logo** (the usual flight thumbnail, short
+cover, card or square) comes from `node $K/scripts/thumb.mjs <spec.json>` instead: it lays out the
+type by measured ink, places the aircraft by its measured box (`thumb.mjs grid`), and checks every
+row in pixels, so the set reads as a series. Specs, layout and framing rules:
+`flight-publish-kit.md`.
+
 ## Pick the frames first
 
 The picture makes the thumbnail. Pull 5–10 candidate frames per concept from the footage
@@ -57,8 +63,9 @@ Rules for every one:
 
 ## Scoring (a table per video in `08-thumbnails.md`)
 
-Read each PNG at full size, then at 10 % (`ffmpeg -i t.png -vf scale=128:-1 t-10.png`) and at feed size
-(`scale=320:-1`).
+Read each PNG at full size, then at 10 % and at feed size (`thumb.mjs` writes both into
+`<out>-check.png`; for a `graphic.mjs` page, `ffmpeg -i t.png -vf scale=128:-1 t-10.png` and
+`scale=320:-1`).
 
 | Criterion (0–5)      | What 5 means                                                                    |
 | -------------------- | ------------------------------------------------------------------------------- |

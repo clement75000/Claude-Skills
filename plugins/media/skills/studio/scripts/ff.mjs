@@ -83,6 +83,7 @@ export const BRAND = {
 export const FONTS = {
   black: 'C\\:/Windows/Fonts/seguibl.ttf',
   bold: 'C\\:/Windows/Fonts/segoeuib.ttf',
+  semi: 'C\\:/Windows/Fonts/seguisb.ttf',
   title: 'C\\:/Windows/Fonts/bahnschrift.ttf',
   text: 'C\\:/Windows/Fonts/segoeui.ttf',
 };

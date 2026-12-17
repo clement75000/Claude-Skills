@@ -166,7 +166,8 @@ Never pipe the render through `tail`/`head`: an ffmpeg error vanishes. Log to a 
 end (`… > render.log 2>&1; echo "exit $?" >> render.log`). Text in titles, captions and cards is
 written literally (`%` and `\` are escaped for drawtext). The video titles' font (Bahnschrift) has
 no arrow: "ATHENS → CORFU" prints a box, so write "ATHENS – CORFU" in edit.mjs titles and
-captions (card.mjs and cover.mjs use Segoe UI, where "→" is fine).
+captions. Miniatures (`thumb.mjs`) use Segoe UI Black, whose arrow is a thin fallback: write "TO"
+there too.
 
 - **A failed join loses the clips.** If the final's join fails and another cut was rendered
   since (the highlight, the short's parts live elsewhere), `edit/` holds that cut's clips: render
@@ -188,37 +189,53 @@ the travelling plans the pilot played (crane reveal, gate orbit, taxi follow, hi
 runway, air flyby, head-on pass…), cut next to that phase's app moment with the inset off. Pick
 the best 5 s of each plan on a 1 fps sheet. These are excerpts, so the plans stay in `dropShots`;
 shorten the app moments (8 s is enough) to make room rather than going past 120 s. A near-silent
-excerpt (crane, orbit) gets a `bed`. Then score it: a `music.py` bed under the game sound
-(`music.md`), with sections at the intro's end, the takeoff and the outro, and
-`music.py mix highlight.mp4 …` → `highlight-music.mp4`. The full cut gets music only when the user
+excerpt (crane, orbit) gets a `bed`. Then score it like the short (below): an `aerial.py` score,
+music-led, with the captain's announcements as inserts and captions (`music.md`) →
+`highlight-music.mp4`. The full cut gets music only when the user
 asks.
 
 **Vertical short** (YouTube Shorts, TikTok, Reels): `short.json` → `short.mjs` → `short.mp4`,
-1080×1920, 45–75 s, hard cuts, game sound, then a music bed (`driving` or `uplifting`, a hit
-on the hook's first cut and on the closing shot; `music.py mix short.mp4 …`, `music.md`). One clip
-per step, chronological:
+1080×1920, hard cuts. It must be **spectacular**: the first short of a flight that was mostly
+cockpit and app was turned down ("more external view, less cockpit/app view"). What worked, the
+user's rules after two rounds:
 
-- `"layout": "full"` for exterior shots (the hook first, ~4 s with the route as `title`; the
-  closing shot with "REMOTE COCKPIT", the tagline and "On flightsim.to"): the game is cropped to a
-  9:16 column centred on `"x"` (0–1); check a frame with a 10 % grid so the aircraft is inside.
-- `"layout": "split"` (default) where the app is used: a yellow `label` (phase · key fact) and one
-  or two white `text` lines (`"Gear up and AP1\nfrom the tablet"`), the game at 1080×640, the
-  full `app.mkv` below it at 920 px, the logo under it.
-- Text stays out of the platform overlays (top 130 px, bottom ~330 px, right-hand buttons).
+- **Exterior-led.** Nearly every clip is `"layout": "full"`: the best camera takes, golden light,
+  the aircraft whole in the 9:16 column (`"x"` centres it; check a frame). The app gets at most
+  two ~5 s `split` clips (the moments it is the story: the taxi route, ground services), and one
+  cockpit clip only where it carries sound (the real callouts on short final).
+- **4–6 s per shot, ~90 s.** 2–3 s cuts were "too short" (the user): each shot holds long enough
+  to see the movement. About 18–20 clips, one per step, chronological, never two from the same
+  take back to back.
+- **A hook in the first 2 s**: the most striking exterior (into the sun, a glint, a low pass)
+  with the route as `title` and one short `sub`. One-line titles only; a two-line title collided
+  with the sub. The closing shot is a calm exterior with "REMOTE COCKPIT" (the outro).
+- **The captain's voice is the spine** (`music.md`, Aerial): the welcome PA on the gate shots,
+  "arm doors and cross-check" on the push, "prepare for takeoff" on the lineup, the cruise PA over
+  the cruise, "prepare the cabin for arrival" on the descent, the "50, 40, 30, 20, retard"
+  callouts over the real touchdown (that clip's own sound, `--voice`). Find them with
+  `speech.mjs`, lay them with `aerial.py mix --insert`, mute the half-sentences other clips carry
+  (`--mute`), and burn them in with `captions.mjs` (label "CAPTAIN" or "A320 CALLOUTS", the exact
+  quote, on screen for the whole line). Plan the clip order so each voice falls on its phase's
+  picture.
+- **The score is `aerial.py`, music-led**, arranged on the voices: energy 1 under them, 3 on the
+  takeoff and the rollout, a hit on the hook's first cut, the rotation, the touchdown and the
+  outro. Give the user 2–3 candidates (seeds, a minor key).
+- **Check before handing over**: frames at 10 % and 90 % of every clip, `speech.mjs` on the
+  finished mix (every line readable, no stray PA fragment), no silence over 2 s.
+- `"layout": "split"` where the app is used: a yellow `label` (phase · key fact) and one or two
+  white `text` lines, the game at 1080×640, the full `app.mkv` below it at 920 px, the logo
+  under it.
+- Text stays out of the platform overlays (top 130 px, bottom ~330 px, right-hand buttons):
+  captions sit at y ~1300–1500.
 - Its copy goes in `publish/shorts.md`: title ≤ 100, caption with credits, then a **Tags**
   section: the YouTube tags field (≤ 500 characters, multi-word tags count their quotes), 5
   TikTok hashtags plus optional ones, up to 30 for Instagram Reels.
-- **Covers** (`cover.mjs`, one spec per cover in `publish/specs/short-cover-N.json` →
-  `publish/short-cover-N.png`): make 4, one per kind of moment, so the user picks. Every cover
-  **showcases Remote Cockpit**: the logo at the top, a yellow line, **REMOTE COCKPIT** as the
-  headline, the tagline. The yellow line says what the tablet does in that shot ("ATC TAXI ROUTE
-  ON THE AIRPORT MAP", "GROUND SERVICES FROM THE TABLET"), the route for a pure exterior shot, or
-  a branding line ("FREE FOR MSFS 2020 & 2024"). Layouts: `full` (exterior shot cropped to 9:16
-  around `x`), `card` (an app crop, e.g. the taxi map, framed over the blurred cockpit), `split`
-  (cockpit at full width over the whole app page, like a frame of the short). **Frame the
-  aircraft whole**, under the text block, not cut by the edges: a 9:16 column is only 576 px of
-  the 1920, so a wide aircraft (side view, wings) needs `"zoom"` < 1 in `full` (the wider shot
-  sits sharp in a band centred at `"y"`, ~0.64, over the same column blurred; e.g. `"x": 0.63,
-"zoom": 0.42`), and `split` takes a `"crop"` window like the thumbnails. Pick the frame where
-  the whole aircraft is in the shot (no jet bridge or vehicle cutting it). Text stays in the
-  centre band that YouTube's Shorts grid (~2:3, y 150–1770) and feeds (3:4, y 240–1680) crop to, logo included (at the top of the frame it is cut in half on YouTube); Read each PNG before handing over.
+- **Covers** (`thumb.mjs`, `"format": "cover"`, one spec per cover in
+  `publish/specs/short-cover-N.json` → `publish/short-cover-N.png`): make 5, one per strong beat
+  of the short, so the user picks: cover 1 is the hook's picture. Each shows the lockup (logo +
+  REMOTE COCKPIT), a two-line headline naming a place or a moment ("ATHENS TO / SKIATHOS",
+  "SUNSET / ARRIVAL", "CAPTAIN / SPEAKING" with the PA as a `caption`), a sub line, and the
+  aircraft whole under the type, measured with `thumb.mjs grid` (layout, check and framing
+  rules: `flight-publish-kit.md`). One cover may show the app as a tablet `inset` over a blurred
+  exterior (`"backdrop": true`). Everything stays in the band YouTube's Shorts grid
+  (~2:3, y 150–1770) and feeds (3:4, y 240–1680) keep; the script checks it.
