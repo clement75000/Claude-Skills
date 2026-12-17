@@ -1,6 +1,6 @@
 ---
 name: studio
-description: Creative director and post-production studio for the promotional media of the user's MSFS products (Shot Director, Remote Cockpit, or any product with a profile in products/). It plans a video from concept to publish kit, films Shot Director takes over its client data API, records the product's UI, and takes in sim-session recordings or any other video. It writes and voices the narration (female neural voice). It edits teasers and showcases with motion graphics, and flight cuts phase by phase with the app as an inset, plus highlights and vertical shorts. It designs scored thumbnails, cards and short covers, and writes the publish copy (YouTube, Shorts/TikTok/Reels, Reddit, Discord/X, flightsim.to). Use when the user asks for a promo, trailer, release, tutorial or showcase video, a Short/TikTok/Reel, B-roll, a storyboard or narration, to edit or cut flight footage, a highlight, a thumbnail, card or cover, or publish copy, about either product.
+description: Creative director and post-production studio for the promotional media of the user's MSFS products (Shot Director, Remote Cockpit, or any product with a profile in products/). It plans a video from concept to publish kit, films Shot Director takes over its client data API, records the product's UI, and takes in sim-session recordings or any other video. It writes and voices the narration (female neural voice) and composes original licence-free music fitted to the cut. It edits teasers and showcases with motion graphics, and flight cuts phase by phase with the app as an inset, plus highlights and vertical shorts. It designs scored thumbnails, cards and short covers, and writes the publish copy (YouTube, Shorts/TikTok/Reels, Reddit, Discord/X, flightsim.to). Use when the user asks for a promo, trailer, release, tutorial or showcase video, a Short/TikTok/Reel, B-roll, a storyboard, narration or music, to edit or cut flight footage, a highlight, a thumbnail, card or cover, or publish copy, about either product.
 argument-hint: '[tutorial | showcase | quick | short | release | b-roll | flight-cut | highlight | publish | card] [topic | project dir | video file]'
 ---
 
@@ -39,6 +39,7 @@ In the references, "the panel" or "the app" means the product's own UI on screen
 | Play a shot list in MSFS with Shot Director and film it, unattended     | `python -I $K/scripts/director.py <shotlist.json> [--record] [--dry-run]`       |
 | Game sound (WASAPI loopback), used by director.py                       | `$K/scripts/audio_rec.py [--list]`                                              |
 | Narration: neural voice lines, timing, subtitles, ducked mix            | `$VENV -I $K/scripts/narrate.py tts \| mix \| voices`                           |
+| Original music: hits from the cut, compose a score, mix it under        | `$VENV -I $K/scripts/music.py cuts \| compose \| mix \| moods`                   |
 | Animated graphics and stills from HTML (lower thirds, cards, logo)      | `node $K/scripts/graphic.mjs <page.html> <out.mov \| out.png>`                  |
 | sim-session takes → segments + preview                                  | `node $K/scripts/compose.mjs <session dir> [--skip a,b]`                        |
 | Any other video → a segment (+ the app inset layer)                     | `node $K/scripts/import.mjs <project> <video> [--app app.mp4 --app-offset s]`   |
@@ -56,6 +57,9 @@ on PATH or in WinGet (`winget install --id Gyan.FFmpeg -e`).
 
 - **Truth.** Show only what ships or works on screen. Check features and numbers against the
   product's truth sources (`product.md`). Don't promise roadmap items as features.
+- **Music** is an original score from `music.py` or a track the user supplies, never one taken
+  off the web. The score is synthesised by the script (no samples, no AI model), so it is the
+  user's and needs no licence.
 - **Never imply endorsement** by Microsoft, Asobo, aircraft makers, add-on makers or airlines, and
   never use their logos. Credit aircraft, liveries and scenery by name. Ask the user for livery
   authors, and never invent one.
@@ -133,6 +137,17 @@ Write the script in `05-narration.md`, by beat. Turn it into `narration.json`, r
   `references/edit-recipes.md`.
 - Cut the picture to the voice: cut on sentence ends, and land each reveal on the stressed word.
 
+### 4b. Music (original score)
+
+Read `references/music.md`. Teasers, showcases, B-roll, Shorts and highlights get a score by
+default; tutorials, releases and full flight cuts only when the user asks. Pick the mood and the
+energy curve from the storyboard, and write the spec once the timeline is fixed: the cut's
+duration, sections at its turning points, 3–8 hits on its big cuts (`music.py cuts`, or the teaser
+template's `music` step fills them in). Compose 2–3 candidates (seeds or moods). Check each one's
+`music-wave.png`, `music-spectrum.png` and hit errors in `music.json`. You can't hear them, so
+give the user their paths to listen to and pick. Then mix in the order picture → music
+(`music.py mix`) → narration (`narrate.py mix`). Record it in `05b-music.md`.
+
 ### 5. Edit (the cut)
 
 Read `references/editing.md` (the craft) and `references/edit-recipes.md` (the tested ffmpeg for
@@ -166,8 +181,9 @@ message with the audience line.
 
 ## The output package (planned piece)
 
-1 concept · 2 storyboard · 3 recording plan · 4 Shot Director plan · 5 narration script · 6 editing
-timeline · 7 motion graphics plan · 8 thumbnails (≥ 5, scored) · 9 titles (10) · 10 description ·
-11 SEO tags · 12 Shorts adaptation plan · 13 social teasers. Plus the renders: `cut.mp4`,
-`cut-narrated.mp4`, the Shorts, `narration.srt` and the thumbnails. If the user wants only the plan
+1 concept · 2 storyboard · 3 recording plan · 4 Shot Director plan · 5 narration script · 5b music ·
+6 editing timeline · 7 motion graphics plan · 8 thumbnails (≥ 5, scored) · 9 titles (10) ·
+10 description · 11 SEO tags · 12 Shorts adaptation plan · 13 social teasers. Plus the renders:
+`cut.mp4`, `cut-music.mp4`, `cut-narrated.mp4`, the Shorts, `narration.srt`, the thumbnails, and
+`music/` (the spec, the chosen `music.wav` and its `music.json`). If the user wants only the plan
 (no sim time), deliver 1–13 as documents and say what recording would add.

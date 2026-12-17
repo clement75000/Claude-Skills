@@ -1,6 +1,8 @@
 # Formats, structures and pacing
 
-Durations are targets. Cut to the content. Long form is 16:9 1920×1080 at 30 fps (record at the
+Durations are targets. Cut to the content. Music by default (an original score from `music.py`,
+`music.md`): teasers, showcases, B-roll, Shorts and highlights. Tutorials, releases and full flight
+cuts get none unless the user asks. Long form is 16:9 1920×1080 at 30 fps (record at the
 monitor's native size; 1440p or 4K gives room for crop-zooms). Shorts, TikTok and Reels are 9:16
 1080×1920.
 
@@ -46,7 +48,8 @@ the release's changelog or merged PRs only.
 
 ### B-roll reel: 1–3 min, no voice
 
-Pure cinematics across aircraft and phases, cut to music, with the logo sting at the end. Doubles
+Pure cinematics across aircraft and phases, cut to music (a music-led score, `music.py mix
+--lead`), with the logo sting at the end. Doubles
 as a stock library for the other formats.
 
 ## Shorts, TikTok, Reels: 15–60 s, vertical

@@ -152,8 +152,10 @@ two transitions back to back; a transition on every cut.
   encoder padding, so copied joins leave tiny gaps and clicks ("Non-monotonic DTS" in the log).
   `join_av()` in `templates/teaser-build.py` copies the picture and concatenates the sound with
   the `concat` filter.
-- Music only from the user. When there is music, cut on its beats (find them with
-  `ffmpeg -af "ebur128"` peaks or by ear from a waveform) and let the transitions land on hits.
+- Music is either the user's own track or an original score from `music.py` (`music.md`), never
+  one picked off the web. Cut on its beats and let the transitions land on hits: a score lists
+  them in its `music.json`. For a user's track, find them from `ffmpeg -af "ebur128"` peaks or a
+  waveform.
 - **Level each shot, then master with one fixed gain.** Game sound varies by 30 dB between shots
   (a high-altitude exterior near −55 dB, a take-off near −20). Give each beat a fixed gain to
   about −16 LUFS (`seg_gain()`, clamped to −8..+24 dB), carry the neighbouring shot's gain under a

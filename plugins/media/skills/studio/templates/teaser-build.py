@@ -2,7 +2,7 @@
 
 Copy to out/media/<project>/<cut>/build.py, edit RAW, BEATS, NAMES, TEXTS and the cards, then from
 the repo root, with MEDIA_STUDIO set to the studio skill's folder:
-  MEDIA_STUDIO=<skill dir> python -I out/media/<project>/<cut>/build.py [gfx|beats|join|all]
+  MEDIA_STUDIO=<skill dir> python -I out/media/<project>/<cut>/build.py [gfx|beats|join|music|all]
 
 gfx: titles (transparent .mov), intro and outro cards (animated part as PNGs, held and faded).
 beats: one file per beat (crop the Dev Mode bar or punch in on the panel, blur the airline name,
@@ -10,6 +10,11 @@ the take label, a fixed per-shot gain, 40 ms audio fades), plus the intro (0:00)
 the neighbouring shot's sound, unbroken across the cut and kept inside that shot's take.
 join: picture copied, sound decoded and joined, titles overlaid, one fixed master gain to -14 LUFS
 plus a limiter, NVENC -> <project>/<cut>.mp4 and <cut>/timeline.json.
+music (when MUSIC names a spec, references/music.md): its duration and, unless it lists its own, its
+hits (the intro's end, each text's beat, the outro card) come from the timeline, and a section's
+"at" may be "intro" (the end of the intro card) or "outro" (the outro card); music.py composes
+<cut>/music/music.wav and lays it under the cut -> <project>/<cut>-music.mp4. Run it with the venv's
+python (numpy), or set MEDIA_PYTHON to it.
 This is the build of the 2026-12-14 showcase teaser (A32NX), kept as the worked example.
 """
 import json
@@ -64,6 +69,7 @@ BEATS = [
     ("T", 23.0, 8.0, "full"),    # high orbit, day (T2 18.3-38.3)
 ]
 STING = 6.0   # outro card
+MUSIC = None  # e.g. os.path.join(T, "music-spec.json"): mood, sections, key (references/music.md)
 INTRO = 5.0   # intro card
 TEXT_DUR = 3.6
 
@@ -269,15 +275,21 @@ def join_av(files, pic, log):
          "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "pcm_s16le", pic], log)
 
 
+def timeline():
+    """Each beat's start in the cut, and the outro card's start."""
+    starts, t = [], INTRO
+    for (_, _, d, _) in BEATS:
+        starts.append(t)
+        t += d
+    return starts, t
+
+
 def join():
     b = os.path.join(T, "beats")
     files = [os.path.join(b, "00-intro.mp4")] + [os.path.join(b, f"{i:02}.mp4") for i in range(len(BEATS))] + [os.path.join(b, "99-sting.mp4")]
     pic = os.path.join(T, "picture.mov")
     join_av(files, pic, os.path.join(T, "join.log"))
-    starts, t = [], INTRO
-    for (_, _, d, _) in BEATS:
-        starts.append(t)
-        t += d
+    starts, t = timeline()
     inputs, chain, last = ["-i", pic], [], "0:v"
     for i, (bi, off, _, _) in enumerate(TEXTS):
         inputs += ["-itsoffset", f"{starts[bi] + off:.3f}", "-i", os.path.join(T, "gfx", f"text{i}.mov")]
@@ -288,9 +300,30 @@ def join():
          "-preset", "p5", "-cq", "19", "-bf", "2", "-c:a", "aac", "-b:a", "192k", OUT],
         os.path.join(T, "final.log"))
     json.dump({"beats": [{"i": i, "src": s, "in": a, "dur": d, "kind": k, "at": round(starts[i], 2)}
-                         for i, (s, a, d, k) in enumerate(BEATS)], "stingAt": round(t, 2)},
+                         for i, (s, a, d, k) in enumerate(BEATS)], "stingAt": round(t, 2), "end": round(t + STING, 2)},
               open(os.path.join(T, "timeline.json"), "w"), indent=1)
     print(OUT, round(t + STING, 2), "s")
+
+
+def music():
+    """An original score fitted to this cut (music.py), laid under it."""
+    if not MUSIC:
+        sys.exit("set MUSIC to a music spec first (references/music.md)")
+    starts, sting = timeline()
+    spec = json.load(open(MUSIC, encoding="utf-8"))
+    spec["duration"] = round(sting + STING, 3)
+    for s in spec.get("sections", []):  # "at": "intro" / "outro": the end of the intro card / the outro card
+        s["at"] = {"intro": INTRO, "outro": round(sting, 3)}.get(s["at"], s["at"])
+    spec.setdefault("hits", [INTRO] + sorted({round(starts[bi], 3) for bi, *_ in TEXTS}) + [round(sting, 3)])
+    m = os.path.join(T, "music")
+    os.makedirs(m, exist_ok=True)
+    json.dump(spec, open(os.path.join(m, "spec.json"), "w", encoding="utf-8"), indent=1)
+    py = os.environ.get("MEDIA_PYTHON", sys.executable)
+    tool = os.path.join(K, "scripts", "music.py")
+    run([py, "-I", tool, "compose", os.path.join(m, "spec.json"), "--out", m], os.path.join(m, "compose.log"))
+    print(open(os.path.join(m, "compose.log"), encoding="utf-8").read())
+    run([py, "-I", tool, "mix", OUT, os.path.join(m, "music.wav")], os.path.join(m, "mix.log"))
+    print(open(os.path.join(m, "mix.log"), encoding="utf-8").read())
 
 
 if __name__ == "__main__":
@@ -301,3 +334,5 @@ if __name__ == "__main__":
         beats()
     if step in ("join", "all"):
         join()
+    if step == "music" or (step == "all" and MUSIC):
+        music()

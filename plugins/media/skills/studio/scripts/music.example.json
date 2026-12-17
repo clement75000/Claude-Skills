@@ -1,0 +1,15 @@
+{
+  "duration": 62.0,
+  "mood": "cinematic",
+  "key": "D minor",
+  "bpm": [84, 100],
+  "sections": [
+    { "name": "intro", "at": 0, "energy": 1 },
+    { "name": "build", "at": 5, "energy": 2 },
+    { "name": "hero", "at": 29.5, "energy": 3 },
+    { "name": "outro", "at": 56, "energy": 0 }
+  ],
+  "hits": [5.0, 29.5, { "at": 41.2, "soft": true }, 56.0],
+  "end": "ring",
+  "seed": 1
+}

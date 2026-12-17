@@ -34,6 +34,12 @@ The script by beat with time targets, the total words and the estimated length a
 voice and rate. Pronunciations to check: "A32NX" ("A-thirty-two-N-X"), ICAO codes, "SD1"
 ("S-D-one"). Then `narration.json` for narrate.py.
 
+## 05b-music.md
+
+The mood and why, the sections and hits with their times in the cut (and the moment each one
+marks), the candidates rendered (`music/<a|b|c>/`: spec, seed, `music.json`'s bpm and hit errors),
+which one the user picked, and the mix (`--under` / `--lead`). See `music.md`.
+
 ## 06-editing-timeline.md
 
 | t in | t out | Source (file @ in–out) | Layer (base / split / inset / graphic) | Transition | Speed | Audio (sim / voice / music, duck) | Graphic | Purpose |
@@ -93,4 +99,6 @@ to 30, minding the 4:5 grid crop).
 ## package/README.md
 
 Every file with one line each · the recommended title, thumbnail and Short · what the user must
-do (upload, schedule, choose) · what you could not verify.
+do (upload, schedule, choose, listen to the music candidates) · what you could not verify · how
+the music was made (an original score from `music.py`: mood, seed, spec; no licence needed), or
+the user's track and its terms.
