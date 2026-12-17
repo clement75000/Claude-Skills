@@ -16,8 +16,9 @@ recording.
    picture only; the sound decoded and joined with the `concat` filter (copied AAC leaves padding
    gaps at every join), as `join_av()` in the template does. Transitions with xfade between
    neighbours.
-4. **Logo**, then **narration** (`narrate.py mix`), then the **music** bed (only tracks the user
-   supplies or names as licensed or royalty-free; never pick one off the web yourself).
+4. **Logo**, then the **music** (`music.py mix`: an original score composed for the cut, see
+   `music.md`, or a track the user supplies; never pick one off the web yourself), then the
+   **narration** (`narrate.py mix`, which ducks the music and the game together under the voice).
 5. **Check** (end of this file).
 
 In and out points come from the timeline, `logs/<pass>.shots.jsonl` and the contact sheets,
@@ -221,7 +222,8 @@ Templates in `templates/`. Copy one per use, change the text, keep the brand (`p
   to check a join: the level just before and just after the cut should match.
 - Silences: `ffmpeg -i cut.mp4 -af silencedetect=noise=-45dB:d=2 -f null -`. A near-silent
   exterior (high orbit, crane) gets a bed: a few seconds of steady engine or wind from the same
-  recording, looped with crossfades, ~10 dB under the normal level. Or music.
+  recording, looped with crossfades, ~10 dB under the normal level. Or a music bed
+  (`music.py mix`).
 - Offline voice: Piper (`pip install piper-tts`, voices `en_US-hfc_female-medium`,
   `en_GB-cori-high`). It sounds less natural, so tell the user about the trade-off.
 

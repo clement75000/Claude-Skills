@@ -186,10 +186,15 @@ the travelling plans the pilot played (crane reveal, gate orbit, taxi follow, hi
 runway, air flyby, head-on pass…), cut next to that phase's app moment with the inset off. Pick
 the best 5 s of each plan on a 1 fps sheet. These are excerpts, so the plans stay in `dropShots`;
 shorten the app moments (8 s is enough) to make room rather than going past 120 s. A near-silent
-excerpt (crane, orbit) gets a `bed`.
+excerpt (crane, orbit) gets a `bed`. Then score it: a `music.py` bed under the game sound
+(`music.md`), with sections at the intro's end, the takeoff and the outro, and
+`music.py mix highlight.mp4 …` → `highlight-music.mp4`. The full cut gets music only when the user
+asks.
 
 **Vertical short** (YouTube Shorts, TikTok, Reels): `short.json` → `short.mjs` → `short.mp4`,
-1080×1920, 45–75 s, hard cuts, game sound. One clip per step, chronological:
+1080×1920, 45–75 s, hard cuts, game sound, then a music bed (`driving` or `uplifting`, a hit
+on the hook's first cut and on the closing shot; `music.py mix short.mp4 …`, `music.md`). One clip
+per step, chronological:
 
 - `"layout": "full"` for exterior shots (the hook first, ~4 s with the route as `title`; the
   closing shot with "REMOTE COCKPIT", the tagline and "On flightsim.to"): the game is cropped to a
