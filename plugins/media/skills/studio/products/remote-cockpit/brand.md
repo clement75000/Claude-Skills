@@ -3,7 +3,7 @@
 ## Logo
 
 - `logo-1024.png` (this folder): the master, 1024 × 1024, for cards, thumbnails and the video
-  watermark (`card.mjs`, `edit.mjs` with `"logo": true`).
+  watermark (`thumb.mjs`, `edit.mjs` with `"logo": true`).
 - `apps/web/src/shared/branding/logo.png` (288 px) and `apps/web/public/icon-*.png`: the app's own
   copies. Same design.
 - The design: a tablet (light frame, dark screen) on a blue rounded square; on the screen a runway,
@@ -30,7 +30,7 @@ White text with a black shadow over photos. Yellow for one accent line at most.
 
 ## Type
 
-- Headlines: Segoe UI Black, upper case (`card.mjs`).
+- Headlines: Segoe UI Black, upper case (`thumb.mjs`). Write "TO", not "→" (the font falls back to a thin arrow).
 - Sub lines and labels: Segoe UI Bold, upper case, separated by `·`.
 - Video titles: Bahnschrift; captions: Segoe UI (`edit.mjs`).
 

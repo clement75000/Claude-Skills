@@ -39,15 +39,18 @@ In the references, "the panel" or "the app" means the product's own UI on screen
 | Play a shot list in MSFS with Shot Director and film it, unattended     | `python -I $K/scripts/director.py <shotlist.json> [--record] [--dry-run]`       |
 | Game sound (WASAPI loopback), used by director.py                       | `$K/scripts/audio_rec.py [--list]`                                              |
 | Narration: neural voice lines, timing, subtitles, ducked mix            | `$VENV -I $K/scripts/narrate.py tts \| mix \| voices`                           |
-| Original music: hits from the cut, compose a score, mix it under        | `$VENV -I $K/scripts/music.py cuts \| compose \| mix \| moods`                   |
+| Original music: the aerial score (default), music-led mix with voices   | `$VENV -I $K/scripts/aerial.py compose \| mix`                                   |
+| Older moods; hits from a cut                                            | `$VENV -I $K/scripts/music.py cuts \| compose \| mix \| moods`                   |
+| Spoken lines in the game sound (captain's PA, callouts), offline        | `node $K/scripts/speech.mjs <video> --out <file.srt> [--from s --to s]`          |
+| Burned-in quote captions (the captain's lines)                          | `node $K/scripts/captions.mjs <video> <captions.json> --out <file>`              |
 | Animated graphics and stills from HTML (lower thirds, cards, logo)      | `node $K/scripts/graphic.mjs <page.html> <out.mov \| out.png>`                  |
 | sim-session takes → segments + preview                                  | `node $K/scripts/compose.mjs <session dir> [--skip a,b]`                        |
 | Any other video → a segment (+ the app inset layer)                     | `node $K/scripts/import.mjs <project> <video> [--app app.mp4 --app-offset s]`   |
 | Contact sheets / full-size stills                                       | `node $K/scripts/sheet.mjs <video> [--every 30]` · `frames.mjs <video> <t> …`   |
 | Sound dropouts per take (compose fixes them)                            | `node $K/scripts/dropouts.mjs <session dir \| game.wav> [--fix]`                |
 | The flight cut from an EDL (+ chapters)                                 | `node $K/scripts/edit.mjs <project> <edl.json> [--out final.mp4] [--plan]`      |
-| Vertical 1080×1920 short / its cover                                    | `node $K/scripts/short.mjs <project> <short.json>` · `cover.mjs <spec.json>`    |
-| Thumbnail / card with the product's logo                                | `node $K/scripts/card.mjs <spec.json>`                                          |
+| Vertical 1080×1920 short                                                | `node $K/scripts/short.mjs <project> <short.json>`                              |
+| Every miniature: thumbnail, short cover, card, square (laid out, checked) | `node $K/scripts/thumb.mjs <spec.json> …` · `thumb.mjs grid <video> <t>`       |
 
 Templates are in `$K/templates/`: `teaser-build.py` (a teaser built from a list of beats; run it with
 `MEDIA_STUDIO=$K`), `lower-third.html`, `thumbnail.html`, `edl.example.json`. The scripts find ffmpeg
@@ -57,14 +60,15 @@ on PATH or in WinGet (`winget install --id Gyan.FFmpeg -e`).
 
 - **Truth.** Show only what ships or works on screen. Check features and numbers against the
   product's truth sources (`product.md`). Don't promise roadmap items as features.
-- **Music** is an original score from `music.py` or a track the user supplies, never one taken
-  off the web. The score is synthesised by the script (no samples, no AI model), so it is the
+- **Music** is an original score from `aerial.py` (or `music.py`) or a track the user supplies, never one taken
+  off the web. The score is synthesised by the scripts (no samples, no AI model), so it is the
   user's and needs no licence.
 - **Never imply endorsement** by Microsoft, Asobo, aircraft makers, add-on makers or airlines, and
   never use their logos. Credit aircraft, liveries and scenery by name. Ask the user for livery
   authors, and never invent one.
 - **Pacing.** No static shot (a picture that doesn't move) over 5 s. Shorts change the picture every
-  1.5–3 s. Hook in the first 2 s (Shorts) or 8 s (long form). **Every video has an intro and an
+  1.5–3 s in a teaser montage, but a flight short holds each exterior shot 4–6 s (the user found
+  2–3 s too short to see the movement). Hook in the first 2 s (Shorts) or 8 s (long form). **Every video has an intro and an
   outro**, Shorts included: the intro opens the video at 0:00, and the outro card with the CTA
   closes it. See `references/editing.md` for shot lengths, cuts, montage and transitions.
 - **Who does what.** You plan, drive the product, record, edit and design. The user does what tools
@@ -140,13 +144,14 @@ Write the script in `05-narration.md`, by beat. Turn it into `narration.json`, r
 ### 4b. Music (original score)
 
 Read `references/music.md`. Teasers, showcases, B-roll, Shorts and highlights get a score by
-default; tutorials, releases and full flight cuts only when the user asks. Pick the mood and the
-energy curve from the storyboard, and write the spec once the timeline is fixed: the cut's
+default; tutorials, releases and full flight cuts only when the user asks. Use `aerial.py` (the `music.py`
+moods sound dated) and pick the energy curve from the storyboard, and write the spec once the timeline is fixed: the cut's
 duration, sections at its turning points, 3–8 hits on its big cuts (`music.py cuts`, or the teaser
 template's `music` step fills them in). Compose 2–3 candidates (seeds or moods). Check each one's
 `music-wave.png`, `music-spectrum.png` and hit errors in `music.json`. You can't hear them, so
 give the user their paths to listen to and pick. Then mix in the order picture → music
-(`music.py mix`) → narration (`narrate.py mix`). Record it in `05b-music.md`.
+(`aerial.py mix`: music-led, the game sound 7 LU under, up for the captain's voice) → narration
+(`narrate.py mix`). Record it in `05b-music.md`.
 
 ### 5. Edit (the cut)
 
@@ -168,8 +173,9 @@ yourself**:
 
 Read `references/thumbnails.md` (templates A–E, the 10 % size test, scoring) and make **at least
 five** distinct, scored thumbnails, each a different concept. Use `thumbnail.html` through
-`graphic.mjs` for designed graphics, or `card.mjs` for a photo with a UI inset and the logo (layout
-and framing rules in `references/flight-publish-kit.md`). Check each one at 320×180. Then read
+`graphic.mjs` for designed graphics, or `thumb.mjs` for a photo with a UI inset and the logo (layout
+and framing rules in `references/flight-publish-kit.md`). Every miniature must pass `thumb.mjs`'s pixel check (each row on centre or on the margin to
+±1 px, inside the safe area); Read each one and its `-check.png` at feed size. Then read
 `references/output-package.md` (items 8–13, with the limits: title ≤ 100, description ≤ 5000, tags ≤
 500 characters) and the product's `publish.md` and copy rules.
 
