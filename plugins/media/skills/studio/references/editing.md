@@ -89,15 +89,20 @@ shot this lands near 2:30–3:00; at 2–3 s per shot near 1:15.
 
 ## Transitions: which, when
 
-The hard cut is the default: 90 % of joins. Everything else is punctuation and needs a reason.
+**No raw cuts.** Every join gets a soft transition. The user asked for "smooth transitions, no raw
+transition" (2026-12 tutorial): hard cuts between UI shots and cards read as jumps. The default is
+a short dissolve, `fade` over 0.4–0.5 s, with the sound crossfading over the same time. Join with
+`scripts/xfade_join.py`. Each beat and card is rendered `handle` seconds past its timeline length,
+and the next one fades in over that tail, so every item still starts at its planned time and the
+voice cues stay put. Anything other than the dissolve is punctuation and needs a reason.
 
 | Join                                         | Use                                                                                                                                                                        |
 | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Hard cut                                     | Almost everything. Add a 40 ms audio fade at each side so it doesn't click.                                                                                                |
+| Soft cut (`fade`, 0.4–0.5 s, sound crossfaded) | Every join by default (`xfade_join.py`). Short enough to keep the pace, long enough that nothing jumps.                                                                     |
 | Match cut / cut on motion                    | Between two takes with the same screen direction or framing.                                                                                                               |
 | Whip (`hblur`, 0.2–0.3 s)                    | Energy between two fast exterior shots moving the same way. Never on the panel.                                                                                            |
 | Fade through white (`fadewhite`, 0.1–0.15 s) | A "flash" on a hard music hit, or into the hook's first shot. Once or twice per film.                                                                                      |
-| Fade through black (`fadeblack`, 0.4–0.6 s)  | Between chapters, or day → night.                                                                                                                                          |
+| Fade through black (`fadeblack`, 0.4–0.6 s)  | Into the outro card, between chapters, or day → night.                                                                                                                     |
 | Zoom (`zoomin`, ≤ 0.3 s)                     | From the panel's ▶ into the move it starts. It dives into the centre of shot A, so the ▶ must be central (punch in on it first). Longer than 0.3 s it shows a flat colour. |
 | Dissolve (`dissolve` / `fade`, 0.5–1 s)      | Time passing (taxi → hold short), or a calm ending. Never in a hook.                                                                                                       |
 | Directional slide (`smoothleft` etc.)        | Matching the camera's motion when no match cut exists.                                                                                                                     |
@@ -123,8 +128,15 @@ two transitions back to back; a transition on every cut.
   panel. Keep each take real-time at least once.
 - **Freeze frame + title**: hold the last frame 1–1.5 s under a chapter title.
 - **Ken Burns** (slow zoom on a still) for a thumbnail frame or an end card background.
-- **Punch-in**: a 6-frame 1.15× zoom on a hit. On the panel, a static crop (1.29× around the panel)
-  makes its text readable; blur private details (the airline and registration in the status line).
+- **Punch-in**: a 6-frame 1.15× zoom on a hit, on sim footage only.
+- **The product's own windows (the panel, App-Installer, any app) are never cropped or zoomed.**
+  The user found close zooms on them unnecessary (2026-12 tutorial). Show the whole frame and lead
+  the eye instead. Soften and dim everything around the window (`gblur=sigma=7`, brightness −0.16
+  to −0.2, saturation 0.7–0.75), keep the window sharp, and draw a thin accent outline around it
+  (2 px #5CB2FF plus a 5 px glow at 18 %). The recipe is "Window focus" in `edit-recipes.md`. This
+  also mutes airline liveries parked behind the jet. Blur any personal detail in a window (a
+  user name in a path, an email, an account): check every path the window prints, letter by
+  letter, on a full-size frame.
 
 ## Text on screen
 
@@ -150,8 +162,7 @@ two transitions back to back; a transition on every cut.
   only the far side fades. No fade on the shot's side of that cut.
 - Join the sound **decoded**, not by copying AAC with the concat demuxer: each AAC file carries
   encoder padding, so copied joins leave tiny gaps and clicks ("Non-monotonic DTS" in the log).
-  `join_av()` in `templates/teaser-build.py` copies the picture and concatenates the sound with
-  the `concat` filter.
+  `scripts/xfade_join.py` decodes every beat's PCM sound and crossfades it at each join.
 - Music is either the user's own track or an original score from `music.py` (`music.md`), never
   one picked off the web. Cut on its beats and let the transitions land on hits: a score lists
   them in its `music.json`. For a user's track, find them from `ffmpeg -af "ebur128"` peaks or a
