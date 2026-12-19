@@ -65,7 +65,9 @@ python -I $K/scripts/director.py out/media/<p>/shotlist.json --record    # run_i
 
 ## Edit and publish
 
-The teaser/showcase pipeline: `$K/templates/teaser-build.py` (the 2026-12-14 showcase teaser, kept
-as the worked example; run it with `MEDIA_STUDIO=$K`), graphics from `$K/templates/` with
+The teaser/showcase pipeline: `$K/templates/teaser-build.py` (a showcase teaser, kept as the worked
+example; run it with `MEDIA_STUDIO=$K`), graphics from `$K/templates/` with
 `graphic.mjs`, thumbnails from `$K/templates/thumbnail.html`. Publish copy follows
-`references/output-package.md`; the page is flightsim.to (`docs/flightsim-to.md` in the checkout).
+`references/output-package.md`; the page is flightsim.to. Its text lives in a project's `publish/flightsim-to.md`, not in the repo:
+take the newest one under the project folders (`ls -t out/media/*/publish/flightsim-to.md`), and
+check it against the truth sources before reusing it.

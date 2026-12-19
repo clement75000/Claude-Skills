@@ -68,7 +68,11 @@ and copy it again after a rebuild.
 
 Templates are in `$K/templates/`: `teaser-build.py` (a teaser built from a list of beats; run it with
 `MEDIA_STUDIO=$K`), `lower-third.html`, `thumbnail.html`, `edl.example.json`. The scripts find ffmpeg
-on PATH or in WinGet (`winget install --id Gyan.FFmpeg -e`).
+on PATH or in WinGet (`winget install --id Gyan.FFmpeg -e`). They find Edge and the SDK's
+`SimConnect.dll` in their usual install folders; set `EDGE_PATH`, `SIMCONNECT_DLL` (or `MSFS_SDK`) or
+`MEDIA_VENV_PY` when they're elsewhere. Never write a machine path or a dated project folder into
+this skill: name files by their role in the project tree (`publish/flightsim-to.md`), not by where
+one copy happens to be.
 
 ## Ground rules
 

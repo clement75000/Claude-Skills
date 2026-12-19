@@ -4,9 +4,8 @@
 
 - **Shot Director**: two words, both capitalised, never "ShotDirector" in prose (that spelling is
   the code identifier). Use "the panel" for the toolbar panel and "a take" for a camera move.
-- Tagline: **"A film crew in your toolbar."** (from the flightsim.to listing,
-  `docs/flightsim-to.md`).
-- The facts line: **Free · MSFS 2020 and 2024 · in-game toolbar · any aircraft · open source
+- Tagline: **"A film crew in your toolbar."** (from the flightsim.to page text).
+- The facts line: **Free · MSFS 2020 · in-game toolbar · any aircraft · open source
   (GPL-3.0)**.
 - The disclaimer: "Not affiliated with Microsoft or Asobo Studio." Aircraft and add-on makers
   (FlyByWire, Working Title, PMDG, Asobo…) appear only as credits or compatibility ("filmed on the

@@ -22,7 +22,14 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const EDGE = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
+// Edge: EDGE_PATH, else its usual install folders.
+const EDGE =
+  process.env.EDGE_PATH ||
+  [process.env['ProgramFiles(x86)'], process.env.ProgramFiles, process.env.LOCALAPPDATA]
+    .filter(Boolean)
+    .map((d) => join(d, 'Microsoft', 'Edge', 'Application', 'msedge.exe'))
+    .find((p) => existsSync(p)) ||
+  'msedge.exe';
 
 // Frames of a PNG sequence that jump away from both neighbours: d[k] is the mean luma difference
 // between frames k and k+1; frame i is bad when d[i-1] and d[i] both dwarf the motion around them.
@@ -76,7 +83,7 @@ if (!html || !out) {
   );
   process.exit(2);
 }
-if (!existsSync(EDGE)) throw new Error(`Microsoft Edge not found at ${EDGE}`);
+if (!existsSync(EDGE)) throw new Error('Microsoft Edge not found: set EDGE_PATH to msedge.exe');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // Headless Edge now and then never answers one call (a frame wait or a screenshot): the render then

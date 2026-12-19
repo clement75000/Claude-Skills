@@ -61,8 +61,10 @@ files; `package/` keeps only the plans and the scoring.
   This is item 12.
 - **`social.md`**: the X/Bluesky, Reddit, Discord and Instagram/Facebook posts, the clips to cut
   for them (in/out in `videos/…`) and the link card (item 13).
-- **`flightsim-to.md`**: the page's text, or where it lives (Shot Director: `docs/flightsim-to.md`
-  in the repo); the page video; the cover; the gallery screenshots in upload order.
+- **`flightsim-to.md`**: the upload notes (the file to upload, the page video, the cover, the
+  gallery screenshots in upload order, the search keywords), then the page text to paste, whole.
+  It's the only copy of that text: don't point to a file in the product repo. A later piece copies
+  the newest one forward and updates it.
 - A flight cut also has **`highlight-<slug>.md`** (see `flight-publish-kit.md`).
 
 Placeholders the user fills in are written `[FLIGHTSIM.TO LINK]`, `[LIVERY CREDITS]` and so on, in

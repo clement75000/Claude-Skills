@@ -72,7 +72,7 @@ No all-caps titles, no false claims. Mark the recommended one.
 
 ≤ 5000 characters. The first two lines carry the hook and the keywords (they show above "more").
 Then: download (the GitHub releases page of this repo, App-Installer, and the flightsim.to page
-once it's live: ask the user for its URL), what it does (from `docs/flightsim-to.md`), chapters
+once it's live: ask the user for its URL), what it does (from the product page's text: see `product.md`), chapters
 (`0:00 …`, each ≥ 10 s, from the final cut), aircraft, livery and scenery credits (ask the user;
 never invent an author), "Free and open source (GPL-3.0)", the disclaimer ("Not affiliated with
 Microsoft or Asobo Studio"), then 3 hashtags at the end. Write links in full, with no trailing
