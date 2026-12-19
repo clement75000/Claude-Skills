@@ -8,7 +8,8 @@ product's own UI shown as an inset (Remote Cockpit's tablet app).
 A **project** is a folder: a sim-session folder (`.data/sim-sessions/<date>/`, gitignored) or a new
 one under the product's media folder (`products/<product>/product.md`). Everything made goes in it:
 `segments/`, `edit/`, `assets/` (the user's charts, OFP screenshots), `edl.json`, `final.mp4`,
-`highlight.mp4`, `publish/`.
+`highlight.mp4`, `package/`, and `publish/`: only what gets posted, in the tree of
+`publish-layout.md`. The finals are copied there as `videos/<slug>.mp4`.
 
 Never run `compose`/`edit` (NVENC) while sim-session is recording.
 
@@ -174,7 +175,7 @@ there too.
   the final again in full, to `final-v2.mp4` if `final.mp4` is still open. Render cuts one after
   another, each to its end, and check each log's `exit` line.
 - **Every re-render moves the chapters.** After any change to the final (a cut, a shot removed),
-  copy the new `<out>.chapters.txt` times into `youtube.md` and check the other copy files for the
+  copy the new `<out>.chapters.txt` times into `youtube-<slug>.md` and check the other copy files for the
   old length; the copy names the file to upload when it is not `final.mp4`.
 - **Size is expected.** The cut is H.264 at constant quality (NVENC `-cq 21`), about 8–9 Mbps at
   1080p30, so ~1.9 GB for 30 min: the right master for YouTube (which recommends ~8 Mbps and
@@ -227,11 +228,11 @@ user's rules after two rounds:
   under it.
 - Text stays out of the platform overlays (top 130 px, bottom ~330 px, right-hand buttons):
   captions sit at y ~1300–1500.
-- Its copy goes in `publish/shorts.md`: title ≤ 100, caption with credits, then a **Tags**
+- Its copy goes in `publish/short-<slug>.md`: title ≤ 100, caption with credits, then a **Tags**
   section: the YouTube tags field (≤ 500 characters, multi-word tags count their quotes), 5
   TikTok hashtags plus optional ones, up to 30 for Instagram Reels.
 - **Covers** (`thumb.mjs`, `"format": "cover"`, one spec per cover in
-  `publish/specs/short-cover-N.json` → `publish/short-cover-N.png`): make 5, one per strong beat
+  `package/thumbnails/specs/short-cover-N.json`, copied to `publish/miniatures/short-<slug>-cover-N-<concept>.png`): make 5, one per strong beat
   of the short, so the user picks: cover 1 is the hook's picture. Each shows the lockup (logo +
   REMOTE COCKPIT), a two-line headline naming a place or a moment ("ATHENS TO / SKIATHOS",
   "SUNSET / ARRIVAL", "CAPTAIN / SPEAKING" with the PA as a `caption`), a sub line, and the

@@ -31,6 +31,18 @@ for the logo, and fill it in from the product's README and docs.
 
 In the references, "the panel" or "the app" means the product's own UI on screen.
 
+## Project layout
+
+Every project has the same tree (`references/publish-layout.md`). **`publish/` holds only what the
+user posts**:
+- `videos/`, `miniatures/` and `screenshots/`;
+- one copy file per media (`youtube-<slug>.md`, `short-<slug>.md`, `social.md`, `flightsim-to.md`);
+- `README.md`, the index.
+
+`package/` is the making-of: the plans, the scoring and the miniatures' sources. Start a project with
+`node $K/scripts/publish.mjs <project> --init`. Copy each final into `publish/` once it's approved,
+and copy it again after a rebuild.
+
 ## Tools
 
 | Job                                                                     | Tool (`node`/`python` from the repo root)                                       |
@@ -46,6 +58,7 @@ In the references, "the panel" or "the app" means the product's own UI on screen
 | Animated graphics and stills from HTML (lower thirds, cards, logo)      | `node $K/scripts/graphic.mjs <page.html> <out.mov \| out.png>`                  |
 | sim-session takes → segments + preview                                  | `node $K/scripts/compose.mjs <session dir> [--skip a,b]`                        |
 | Any other video → a segment (+ the app inset layer)                     | `node $K/scripts/import.mjs <project> <video> [--app app.mp4 --app-offset s]`   |
+| The publish tree: make it, check it before hand-over                    | `node $K/scripts/publish.mjs <project> [--init]`                                |
 | Contact sheets / full-size stills                                       | `node $K/scripts/sheet.mjs <video> [--every 30]` · `frames.mjs <video> <t> …`   |
 | Sound dropouts per take (compose fixes them)                            | `node $K/scripts/dropouts.mjs <session dir \| game.wav> [--fix]`                |
 | Join beats with a soft transition at every join, timeline kept exact    | `python -I $K/scripts/xfade_join.py <joins.json> <out.mkv>`                      |
@@ -181,19 +194,34 @@ five** distinct, scored thumbnails, each a different concept. Use `thumbnail.htm
 and framing rules in `references/flight-publish-kit.md`). Every miniature must pass `thumb.mjs`'s pixel check (each row on centre or on the margin to
 ±1 px, inside the safe area); Read each one and its `-check.png` at feed size. Then read
 `references/output-package.md` (items 8–13, with the limits: title ≤ 100, description ≤ 5000, tags ≤
-500 characters) and the product's `publish.md` and copy rules.
+500 characters) and the product's `publish.md` and copy rules. Write the copy straight into
+`publish/`, one file per media (`references/publish-layout.md`). Copy the chosen miniatures (the
+thumbnails as `.jpg`) into `publish/miniatures/` under their slug names.
 
 ### 7. Hand-over
 
-Write `package/README.md`: every file with one line each, the recommended title, thumbnail and
-Short, what the user must do (upload, schedule, choose), and what you couldn't verify. Start the
-message with the audience line.
+Copy the finals into `publish/videos/`, and any store-page stills into `publish/screenshots/`.
+Then write `publish/README.md`, the index:
+- one row per media: its video, miniatures and copy file, with the picks;
+- what the user must do before posting (placeholders, credits, licence limits);
+- the posting order;
+- what you couldn't verify.
+
+Write `package/README.md` as the making-of index. Run `node $K/scripts/publish.mjs <project>`: it
+must say `ok`. Report the TODOs it lists. Start the message with the audience line.
 
 ## The output package (planned piece)
 
 1 concept · 2 storyboard · 3 recording plan · 4 Shot Director plan · 5 narration script · 5b music ·
 6 editing timeline · 7 motion graphics plan · 8 thumbnails (≥ 5, scored) · 9 titles (10) ·
-10 description · 11 SEO tags · 12 Shorts adaptation plan · 13 social teasers. Plus the renders:
-`cut.mp4`, `cut-music.mp4`, `cut-narrated.mp4`, the Shorts, `narration.srt`, the thumbnails, and
-`music/` (the spec, the chosen `music.wav` and its `music.json`). If the user wants only the plan
+10 description · 11 SEO tags · 12 Shorts adaptation plan · 13 social teasers. Items 1–8 and 12's
+plan go in `package/`. Items 9–13 are the copy and go in `publish/`: `youtube-<slug>.md`,
+`short-<slug>.md` and `social.md`.
+
+The renders stay in the project:
+- `cut.mp4`, `cut-music.mp4` and `cut-narrated.mp4`;
+- the Shorts and `narration.srt`;
+- `music/` (the spec, the chosen `music.wav` and its `music.json`).
+
+The finals are copied to `publish/videos/`, and the chosen miniatures to `publish/miniatures/`. If the user wants only the plan
 (no sim time), deliver 1–13 as documents and say what recording would add.

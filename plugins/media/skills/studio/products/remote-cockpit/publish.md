@@ -1,7 +1,7 @@
 # Publishing templates
 
 Fill every `<…>` from the project's facts (logs, OFP, the cut's chapters). Write each file into
-`<project>/publish/`. Facts only: never claim something the video does not show.
+`<project>/publish/`, one copy file per media (`references/publish-layout.md`). Facts only: never claim something the video does not show.
 
 Common to every post:
 
@@ -14,7 +14,7 @@ Common to every post:
   Simulations, Airbus, <airline>, Navigraph or Microsoft. For flight simulation only, not for
   real-world navigation."
 
-## youtube.md
+## youtube-<slug>.md
 
 ```
 TITLE (≤ 100 characters; app name first; < 70 is safer on mobile)
@@ -57,7 +57,7 @@ Thumbnails: a set of at least five designed ones (`thumb.mjs`, 1920×1080; see `
 FULL FLIGHT", "ATHENS / GATE B7"), never a flight phase and never a claim about what the tablet does; the app is identified by its name in
 the sub line and the logo.
 
-## highlight.md (the highlight cut, `highlight.mp4`)
+## highlight-<slug>.md (the highlight cut, `videos/highlight-<slug>.mp4`)
 
 One file with everything to post the 60–120 s cut on its own:
 
@@ -66,11 +66,11 @@ One file with everything to post the 60–120 s cut on its own:
   YouTube video. It is landscape: Shorts, TikTok and Reels get `short.mp4`.
 - A timeline: `<highlight>.chapters.txt` with what the app does and which camera take follows.
 - YouTube: title (≤ 100), description with the full-flight link, the download link, chapters,
-  flight line, thanks, credits, disclaimer; tags; which `highlight-thumbnail-N.png` is the main one.
+  flight line, thanks, credits, disclaimer; tags; which `miniatures/highlight-<slug>-thumb-N-<concept>.jpg` is the main one.
 - Reddit title + first comment, X post (≤ 280, links count 23), Discord/forum text,
   LinkedIn/Facebook text: each with the download link, thanks and the disclaimer.
 
-## reddit.md
+## social.md: Reddit
 
 Reddit hosts videos up to 15 min and 1 GB: post the **highlight cut** (`highlight.mp4`, 60–120 s),
 and link the full video in a comment.
@@ -90,20 +90,20 @@ Download: <download link>
 Happy to answer questions / take feedback.
 ```
 
-## social.md (Discord, X, forums)
+## social.md: Discord, X, forums
 
 ```
 DISCORD / FORUM (≤ 2000 characters)
 <1 line hook> · <what is shown> · <download link> · <YouTube link> · <thanks>
-Attach: card-1200x630.png or the highlight clip.
+Attach: `miniatures/card-1200x630.png` or the highlight clip.
 
 X (≤ 280 characters including links, which count as 23)
 <hook>. <route>, flown with Remote Cockpit, free tablet companion for the @FlyByWireSim A32NX.
 <YouTube link>  #MSFS #A32NX
-Attach: square-1080.png or the highlight clip.
+Attach: `miniatures/square-1080.png` or the highlight clip.
 ```
 
 ## flightsim-to.md (the add-on page)
 
-- New gallery images: 3–6 stills (`frames.mjs`), 1920×1080, app screen visible where it matters.
+- New gallery images: 3–6 stills (`frames.mjs`) in `screenshots/`, 1920×1080, app screen visible where it matters.
 - "What's new" / description addition: one paragraph pointing to the video, the YouTube link.

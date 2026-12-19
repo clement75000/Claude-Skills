@@ -1,22 +1,30 @@
 # Publish kit for a flight cut: cards, thumbnails, covers, copy files
 
-From the studio skill (`$K` = its folder). Files go in `<project>/publish/`.
+From the studio skill (`$K` = its folder). Everything to post goes in `<project>/publish/`, laid out
+as in `publish-layout.md`:
+- miniatures in `publish/miniatures/`, under the slug of the piece they belong to;
+- stills in `publish/screenshots/`;
+- the final cut, highlight and short in `publish/videos/`;
+- one copy file per media in `publish/`.
+
+Specs and `-check.png` files stay in `package/thumbnails/`. Render there, then copy the finals.
+The names in the table below are the ones to give the files in `publish/`.
 
 Make every piece; the user picks what to post. Follow the product's `publish.md` (copy templates) and `brand.md` in `products/<product>/`, and
 the copy rules in its `product.md`.
 
 | File                                        | How                                                                                                                                                            |
 | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `thumbnail-1…N.png` + `.jpg` 1920×1080 (N ≥ 5) | `thumb.mjs`, specs `specs/thumbnail-N.json` (`"format": "thumbnail"`): a set of distinct, designed thumbnails (below). Upload the JPEG (≤ 2 MB) |
-| `card-1200x630.png`                         | `thumb.mjs`, `"format": "card"`: the main thumbnail's concept (link previews, Discord, forums)                                                                 |
-| `square-1080.png`                           | `thumb.mjs`, `"format": "square"`: the same concept stacked, no inset (X, Instagram, Reddit image post)                                                        |
-| `stills/`                                   | `frames.mjs`: 3–6 frames for the flightsim.to gallery                                                                                                          |
-| `youtube.md`                                | title, description (download link, chapters, flight, thanks, credits, disclaimer), tags                                                                        |
-| `reddit.md`, `social.md`, `flightsim-to.md` | from the templates                                                                                                                                             |
-| `shorts.md`                                 | title, caption (credits, disclaimer, full links), tags and hashtags for `short.mp4`                                                                            |
-| `highlight.md`                              | everything to post `highlight.mp4`: file facts and where it fits, a timeline, a YouTube title/description/chapters/tags, Reddit, X, Discord, LinkedIn/Facebook |
-| `highlight-thumbnail-1…N.png` (N ≥ 4)       | `thumb.mjs`, specs `specs/highlight-thumbnail-N.json`: the highlight's own set, other moments than the full flight's                                           |
-| `short-cover-1…5.png` 1080×1920             | `thumb.mjs`, `"format": "cover"`, specs `specs/short-cover-N.json`: five covers, one per concept of the short                                                  |
+| `miniatures/<slug>-thumb-1…N-<concept>.jpg` 1920×1080 (N ≥ 5) | `thumb.mjs`, specs `specs/thumbnail-N.json` (`"format": "thumbnail"`): a set of distinct, designed thumbnails (below). Upload the JPEG (≤ 2 MB) |
+| `miniatures/card-1200x630.png`              | `thumb.mjs`, `"format": "card"`: the main thumbnail's concept (link previews, Discord, forums)                                                                 |
+| `miniatures/square-1080.png`                | `thumb.mjs`, `"format": "square"`: the same concept stacked, no inset (X, Instagram, Reddit image post)                                                        |
+| `screenshots/N-<what>.png`                  | `frames.mjs`: 3–6 frames for the flightsim.to gallery                                                                                                          |
+| `youtube-<slug>.md`                         | title, description (download link, chapters, flight, thanks, credits, disclaimer), tags                                                                        |
+| `social.md` (Reddit included), `flightsim-to.md` | from the templates                                                                                                                                             |
+| `short-<slug>.md`                           | title, caption (credits, disclaimer, full links), tags and hashtags for `videos/short-<slug>.mp4`                                                                            |
+| `highlight-<slug>.md`                       | everything to post `videos/highlight-<slug>.mp4`: file facts and where it fits, a timeline, a YouTube title/description/chapters/tags, Reddit, X, Discord, LinkedIn/Facebook |
+| `miniatures/highlight-<slug>-thumb-1…N-<concept>.jpg` (N ≥ 4) | `thumb.mjs`, specs `specs/highlight-thumbnail-N.json`: the highlight's own set, other moments than the full flight's                                           |
+| `miniatures/short-<slug>-cover-1…5-<concept>.png` 1080×1920 | `thumb.mjs`, `"format": "cover"`, specs `specs/short-cover-N.json`: five covers, one per concept of the short                                                  |
 
 **Every miniature comes from `thumb.mjs`** (all formats; its header documents the spec). It lays
 out the type by measured ink and checks it in pixels, so a set reads as a series and nothing is
@@ -81,7 +89,7 @@ picture with other words:
   (a dense grid, a thin strip) gets another app page.
 - **A different headline for the highlight set**: its thumbnails use other moments than the full
   flight's ("ATHENS → CORFU / IN 2 MINUTES", "ATHENS / RUNWAY 21L"), so the two videos
-  look different side by side; files `highlight-thumbnail-N.png`, specs
+  look different side by side; files `highlight-<slug>-thumb-N-<concept>.jpg` in `publish/miniatures/`, specs
   `specs/highlight-thumbnail-N.json`.
 - **Check at the size people see it**: Read each `-check.png` (the miniature at feed size and at
   10 %): the headline must read, the aircraft must be recognisable, the inset must still say
