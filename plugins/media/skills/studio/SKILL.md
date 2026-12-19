@@ -48,6 +48,7 @@ In the references, "the panel" or "the app" means the product's own UI on screen
 | Any other video → a segment (+ the app inset layer)                     | `node $K/scripts/import.mjs <project> <video> [--app app.mp4 --app-offset s]`   |
 | Contact sheets / full-size stills                                       | `node $K/scripts/sheet.mjs <video> [--every 30]` · `frames.mjs <video> <t> …`   |
 | Sound dropouts per take (compose fixes them)                            | `node $K/scripts/dropouts.mjs <session dir \| game.wav> [--fix]`                |
+| Join beats with a soft transition at every join, timeline kept exact    | `python -I $K/scripts/xfade_join.py <joins.json> <out.mkv>`                      |
 | The flight cut from an EDL (+ chapters)                                 | `node $K/scripts/edit.mjs <project> <edl.json> [--out final.mp4] [--plan]`      |
 | Vertical 1080×1920 short                                                | `node $K/scripts/short.mjs <project> <short.json>`                              |
 | Every miniature: thumbnail, short cover, card, square (laid out, checked) | `node $K/scripts/thumb.mjs <spec.json> …` · `thumb.mjs grid <video> <t>`       |
@@ -70,7 +71,10 @@ on PATH or in WinGet (`winget install --id Gyan.FFmpeg -e`).
   1.5–3 s in a teaser montage, but a flight short holds each exterior shot 4–6 s (the user found
   2–3 s too short to see the movement). Hook in the first 2 s (Shorts) or 8 s (long form). **Every video has an intro and an
   outro**, Shorts included: the intro opens the video at 0:00, and the outro card with the CTA
-  closes it. See `references/editing.md` for shot lengths, cuts, montage and transitions.
+  closes it. **No raw cuts**: every join is a short dissolve with the sound crossfaded
+  (`scripts/xfade_join.py`). **The product's own windows are shown whole**, never cropped or
+  zoomed, with the surroundings dimmed and the window outlined. See `references/editing.md` for
+  shot lengths, cuts, montage and transitions.
 - **Who does what.** You plan, drive the product, record, edit and design. The user does what tools
   can't: load a flight, set time and weather in the sim menus, fly or taxi, press keys, open the
   toolbar, play camera plans, restart the sim. Ask for exactly those actions, and record while they

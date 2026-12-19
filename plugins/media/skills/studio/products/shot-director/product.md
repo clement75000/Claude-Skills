@@ -32,8 +32,8 @@ merged PRs.
   light and weather, across videos and within one. Two videos in a row shouldn't open on the same
   aircraft and scene.
 - **Cause, then effect.** A feature beat shows the action in the panel (the click on ▶, a slider in
-  Shape, a pasted code), then the camera result in the sim: split screen, or a punch-in on the panel
-  → cut to the move. No panel-only shot for more than ~5 s.
+  Shape, a pasted code), then the camera result in the sim: the whole frame with the panel in
+  focus (never a crop or zoom on the panel, `editing.md`), then a soft cut to the move. No panel-only shot for more than ~5 s.
 - **Long-form takes play 4–10 s** (the user found 1.3 s hook cuts far too fast).
 - **Never imply endorsement** by Microsoft, Asobo, FlyByWire, Working Title, PMDG, Boeing, Airbus or
   any airline, and never use their logos. Credit aircraft and liveries by name (ask for livery

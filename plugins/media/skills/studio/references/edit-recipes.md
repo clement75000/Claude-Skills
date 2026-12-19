@@ -12,10 +12,15 @@ recording.
    `-vf "scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=0x0E141B,fps=30,format=yuv420p,setsar=1" -af "aresample=48000,aformat=channel_layouts=stereo"`.
    A clip without sound gets one: `-f lavfi -i anullsrc=r=48000:cl=stereo -shortest`.
 2. Cut each **beat** to its own file (`beats/NN-name.mp4`) with its zooms and graphics baked in.
-3. **Join**: hard cuts with the concat demuxer (`-f concat -safe 0 -i list.txt -c copy`) for the
-   picture only; the sound decoded and joined with the `concat` filter (copied AAC leaves padding
-   gaps at every join), as `join_av()` in the template does. Transitions with xfade between
-   neighbours.
+3. **Join with a soft transition at every join** (no raw cuts, `editing.md`):
+   `python -I $K/scripts/xfade_join.py joins.json picture.mkv`. In `joins.json`, give each beat
+   its file, its timeline `dur` and the `transition` into it (`fade`, or `fadeblack` into the
+   outro), plus one `handle` (0.5 s). Render every beat and card `handle` seconds **past** its `dur`:
+   the next one crossfades in over that tail, picture (`xfade`) and sound (`acrossfade`,
+   equal-power). Beat k still starts at the sum of the `dur`s before it, so titles and voice cues
+   placed on the timeline stay right. The script joins in chunks of 12, because one graph decoding
+   ~100 1080p files runs out of memory. Don't put fades inside the beats: only a fade up from black
+   at 0:00 and down to black at the very end.
 4. **Logo**, then the **music** (`music.py mix`: an original score composed for the cut, see
    `music.md`, or a track the user supplies; never pick one off the web yourself), then the
    **narration** (`narrate.py mix`, which ducks the music and the game together under the voice).
@@ -27,9 +32,21 @@ switches there. Which cut, how long and why: `editing.md`.
 
 `templates/teaser-build.py` does all of this from one list of beats (source, in, length, framing,
 take label), plus titles, an intro and an outro card: copy it into the project and edit the lists.
-Per beat it crops the Dev Mode bar (`crop=1880:1058:20:22,scale=1920:1080`), punches in on the
-panel (`crop=1493:840:407:162` for a panel docked right at 1080p), blurs the status line's airline
-name, draws the take label, and puts a 40 ms audio fade at both ends so hard cuts don't click.
+Per beat it crops the Dev Mode bar (`crop=1880:1058:20:22,scale=1920:1080`), puts the focus on the
+panel without cropping it ("Window focus" below), blurs the status line's airline name, draws the
+take label, and renders `HANDLE` seconds past the beat for the crossfade join.
+
+## Window focus (the panel, App-Installer: whole, never zoomed)
+
+Box = the window's x, y, w, h on the frame (read it off a full-size frame). Everything else is
+softened and dimmed, the window stays sharp, and it gets an accent outline:
+
+```sh
+-vf "split[m][s];[s]gblur=sigma=7,eq=brightness=-0.16:saturation=0.75[sb];[m]crop=W:H:X:Y[w];[sb][w]overlay=X:Y,drawbox=x=X-5:y=Y-5:w=W+10:h=H+10:color=0x5CB2FF@0.18:t=5,drawbox=x=X-1:y=Y-1:w=W+2:h=H+2:color=0x5CB2FF@0.9:t=2"
+```
+
+Shot Director docked right at 1080p: X 1347, Y 9, W 564, H 1060. Blur personal details first (the
+user name in a path), before the split, with the `boxblur` recipe above.
 
 ## Transitions
 
@@ -220,9 +237,8 @@ Templates in `templates/`. Copy one per use, change the text, keep the brand (`p
   `loudnorm` on game-sound cuts: with a wide range it switches to dynamic mode and rides the level.
 - Silence before a sound (a lead-in under a card): generate it as samples
   (`anullsrc=r=48000:cl=stereo:d=<s>` + `concat`), not with `adelay`: adelay left a timestamp gap
-  that the decoded join collapsed, so the whole soundtrack after it played 3.6 s early. The
-  template's `join_av()` also runs each file through `aresample=async=1:first_pts=0` so a gap
-  becomes silence.
+  that the decoded join collapsed, so the whole soundtrack after it played 3.6 s early.
+  `xfade_join.py` trims and re-times every file's sound (`atrim`, `asetpts`) before the crossfade.
 - Measuring short windows: `astats` prints nothing for pure digital silence, so its list starts
   late and misleads. Use `volumedetect` on explicit ranges (`-ss <t> -t <d> … -af volumedetect`)
   to check a join: the level just before and just after the cut should match.

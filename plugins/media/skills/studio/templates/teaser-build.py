@@ -5,11 +5,13 @@ the repo root, with MEDIA_STUDIO set to the studio skill's folder:
   MEDIA_STUDIO=<skill dir> python -I out/media/<project>/<cut>/build.py [gfx|beats|join|music|all]
 
 gfx: titles (transparent .mov), intro and outro cards (animated part as PNGs, held and faded).
-beats: one file per beat (crop the Dev Mode bar or punch in on the panel, blur the airline name,
-the take label, a fixed per-shot gain, 40 ms audio fades), plus the intro (0:00) and the outro with
-the neighbouring shot's sound, unbroken across the cut and kept inside that shot's take.
-join: picture copied, sound decoded and joined, titles overlaid, one fixed master gain to -14 LUFS
-plus a limiter, NVENC -> <project>/<cut>.mp4 and <cut>/timeline.json.
+beats: one file per beat (crop the Dev Mode bar, or the whole frame with the panel in focus: never
+a crop or zoom on the product's window; blur the airline name, the take label, a fixed per-shot
+gain), each HANDLE seconds past its length, plus the intro (0:00) and the outro with the
+neighbouring shot's sound, kept inside that shot's take.
+join: a soft transition at every join (scripts/xfade_join.py: dissolve + sound crossfade over the
+HANDLE tail, no raw cuts, every beat still at its timeline time), titles overlaid, one fixed master
+gain to -14 LUFS plus a limiter, NVENC -> <project>/<cut>.mp4 and <cut>/timeline.json.
 music (when MUSIC names a spec, references/music.md): its duration and, unless it lists its own, its
 hits (the intro's end, each text's beat, the outro card) come from the timeline, and a section's
 "at" may be "intro" (the end of the intro card) or "outro" (the outro card); music.py composes
@@ -33,8 +35,9 @@ RAW = {k: os.path.join(P, "raw", v) for k, v in {
     "A": "shotlist-A-parked.mp4", "P": "panel-A.mp4", "B": "shotlist-B-departure.mp4",
     "W": "shotlist-W-windows.mp4", "X": "shotlist-X-extcams.mp4", "T": "shotlist-T-travelling-day.mp4"}.items()}
 
-# (source, in, duration, framing). full: crop the Dev Mode bar; panel: punch-in on the panel (1.29x);
-# pfull: the whole frame with the panel (airline name blurred).
+# (source, in, duration, framing). full: crop the Dev Mode bar; panel: the whole frame with the panel
+# in focus (the sim softened and dimmed, the panel sharp and outlined; never cropped or zoomed);
+# pfull: the whole frame with the panel as is (airline name blurred).
 BEATS = [
     # hook montage (each within its take's own start and end: logs/*.shots.jsonl)
     ("T", 99.0, 9.0, "full"),    # gear belly, day (T7 98.2-110.2)
@@ -72,6 +75,7 @@ STING = 6.0   # outro card
 MUSIC = None  # e.g. os.path.join(T, "music-spec.json"): mood, sections, key (references/music.md)
 INTRO = 5.0   # intro card
 TEXT_DUR = 3.6
+HANDLE = 0.5  # every join dissolves over this; each beat runs this far past its length (editing.md)
 
 # the take on screen, per beat (None: a panel shot). Names are the presets' titles.
 NAMES = ["Gear and belly", "Head-on pass", "Exterior cams", "Take-off", "Low hang",
@@ -103,7 +107,10 @@ TEXTS = [
 BLUR = "[0:v]split[m][c];[c]crop=96:26:1458:223,boxblur=luma_radius=8:luma_power=2:chroma_radius=5:chroma_power=2[b];[m][b]overlay=1458:223"
 FRAME = {
     "full": "crop=1880:1058:20:22,scale=1920:1080",
-    "panel": "crop=1493:840:407:162,scale=1920:1080",
+    # window focus (edit-recipes.md): box of the panel docked right at 1080p
+    "panel": "split[pm][ps];[ps]gblur=sigma=7,eq=brightness=-0.16:saturation=0.75[pb];[pm]crop=564:1060:1347:9[pw];"
+             "[pb][pw]overlay=1347:9,drawbox=x=1342:y=4:w=574:h=1070:color=0x5CB2FF@0.18:t=5,"
+             "drawbox=x=1346:y=8:w=566:h=1062:color=0x5CB2FF@0.9:t=2",
     "pfull": "crop=1880:1058:20:22,scale=1920:1080",
 }
 
@@ -221,21 +228,14 @@ def beats():
     os.makedirs(b, exist_ok=True)
     for i, (src, t_in, dur, kind) in enumerate(BEATS):
         pre = BLUR + "," if src == "P" else "[0:v]"
-        last = i == len(BEATS) - 1
-        # 40 ms fades so hard cuts don't click; the last shot's sound runs on unbroken into the outro
-        # (and the first shot's sound continues the intro card's, so it has no fade-in either)
-        fade = ",".join(([] if i == 0 else ["afade=t=in:d=0.04"]) + ([] if last else [f"afade=t=out:st={dur - 0.04:.2f}:d=0.04"]))
-        fade = fade or "anull"
+        # no fades inside a beat: it runs HANDLE past its length and the join dissolves over that
+        # tail (the last beat into the outro through black, xfade_join.py)
         lab = label(NAMES[i], dur) if NAMES[i] else ""
-        # the last shot fades to black and the outro fades up from it (a hard cut to the card's bare
-        # background, before its elements fade in, reads as a glitch)
-        out = f",fade=t=out:st={dur - 0.4:.2f}:d=0.4" if last else ""
-        out = (",fade=t=in:d=0.3" if i == 0 else "") + out      # up from the intro card's black
-        vf = (f"{pre}{FRAME[kind]}{lab}{out},fps=30,format=yuv420p,setsar=1[v];"
-              f"[0:a]volume={seg_gain(src, t_in, dur):.2f}dB,aresample=48000,aformat=channel_layouts=stereo,{fade}[a]")
-        run(["ffmpeg", "-y", "-ss", f"{t_in}", "-t", f"{dur}", "-i", RAW[src], "-filter_complex", vf,
+        vf = (f"{pre}{FRAME[kind]}{lab},fps=30,format=yuv420p,setsar=1[v];"
+              f"[0:a]volume={seg_gain(src, t_in, dur):.2f}dB,aresample=48000,aformat=channel_layouts=stereo[a]")
+        run(["ffmpeg", "-y", "-ss", f"{t_in}", "-t", f"{dur + HANDLE}", "-i", RAW[src], "-filter_complex", vf,
              "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
-             "-c:a", "aac", "-b:a", "192k", os.path.join(b, f"{i:02}.mp4")], os.path.join(b, f"{i:02}.log"))
+             "-c:a", "pcm_s16le", os.path.join(b, f"{i:02}.mkv")], os.path.join(b, f"{i:02}.log"))
     # the intro card (0:00, up from black): the first shot's lead-in engines fade up under it and run on
     # unbroken into the shot, at the shot's gain. The lead-in starts after the last camera switch before
     # the shot (the sound jumps there); before it, silence as real samples (adelay leaves a timestamp
@@ -243,36 +243,23 @@ def beats():
     src, t_in, dur0, _ = BEATS[0]
     lead_from = max([t_in - INTRO] + [x + 0.1 for x in switches(src) if x < t_in])
     lead = t_in - lead_from
-    run(["ffmpeg", "-y", "-i", os.path.join(T, "gfx", "intro.mp4"), "-ss", f"{lead_from}", "-t", f"{lead}", "-i", RAW[src],
-         "-filter_complex", f"[0:v]fade=t=in:d=0.4,fps=30,format=yuv420p,setsar=1[v];anullsrc=r=48000:cl=stereo:d={INTRO - lead:.3f}[sil];"
+    run(["ffmpeg", "-y", "-i", os.path.join(T, "gfx", "intro.mp4"), "-ss", f"{lead_from}", "-t", f"{lead + HANDLE}", "-i", RAW[src],
+         "-filter_complex", f"[0:v]tpad=stop_mode=clone:stop_duration={HANDLE},fade=t=in:d=0.4,fps=30,format=yuv420p,setsar=1[v];"
+                            f"anullsrc=r=48000:cl=stereo:d={INTRO - lead:.3f}[sil];"
                             f"[1:a]volume={seg_gain(src, t_in, dur0):.2f}dB,aresample=48000,aformat=channel_layouts=stereo,"
                             f"afade=t=in:d={min(lead, 2.0):.2f}[ld];[sil][ld]concat=n=2:v=0:a=1[a]",
-         "-map", "[v]", "-map", "[a]", "-t", f"{INTRO}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
-         "-c:a", "aac", "-b:a", "192k", os.path.join(b, "00-intro.mp4")], os.path.join(b, "00-intro.log"))
+         "-map", "[v]", "-map", "[a]", "-t", f"{INTRO + HANDLE}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
+         "-c:a", "pcm_s16le", os.path.join(b, "00-intro.mkv")], os.path.join(b, "00-intro.log"))
     # the sting: up from the last shot's black; the shot's sound runs on at its gain and fades out
     # before the take's own camera switch
     src, t_in, dur, _ = BEATS[-1]
     tail = min([STING] + [x - (t_in + dur) - 0.05 for x in switches(src) if x > t_in + dur])
     run(["ffmpeg", "-y", "-i", os.path.join(T, "gfx", "sting.mp4"), "-ss", f"{t_in + dur}", "-t", f"{STING}", "-i", RAW[src],
-         "-filter_complex", f"[0:v]fade=t=in:d=0.5,fps=30,format=yuv420p,setsar=1[v];[1:a]volume={seg_gain(src, t_in, dur):.2f}dB,"
-                            f"aresample=48000,aformat=channel_layouts=stereo,afade=t=out:st=0.6:d={tail - 0.6:.2f},apad=whole_dur={STING}[a]",
+         "-filter_complex", f"[0:v]fade=t=out:st={STING - 0.6:.2f}:d=0.6,fps=30,format=yuv420p,setsar=1[v];"
+                            f"[1:a]volume={seg_gain(src, t_in, dur):.2f}dB,"
+                            f"aresample=48000,aformat=channel_layouts=stereo,afade=t=out:st=0.6:d={max(0.3, tail - 0.6):.2f},apad=whole_dur={STING}[a]",
          "-map", "[v]", "-map", "[a]", "-t", f"{STING}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
-         "-c:a", "aac", "-b:a", "192k", os.path.join(b, "99-sting.mp4")], os.path.join(b, "99.log"))
-
-
-def join_av(files, pic, log):
-    """Picture: concat demuxer, stream copy. Sound: decoded and joined with the concat filter, sample-exact
-    (copying AAC leaves encoder padding at every join: tiny gaps and clicks)."""
-    lst = pic + ".txt"
-    open(lst, "w").write("".join(f"file '{f.replace(os.sep, '/')}'\n" for f in files))
-    ins = []
-    for f in files:
-        ins += ["-i", f]
-    # each file's sound to its own clock first, so a timestamp gap becomes silence instead of vanishing
-    fc = "".join(f"[{k + 1}:a]aresample=48000:async=1:first_pts=0[a{k}];" for k in range(len(files)))
-    fc += "".join(f"[a{k}]" for k in range(len(files))) + f"concat=n={len(files)}:v=0:a=1[a]"
-    run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", lst, *ins, "-filter_complex", fc,
-         "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "pcm_s16le", pic], log)
+         "-c:a", "pcm_s16le", os.path.join(b, "99-sting.mkv")], os.path.join(b, "99.log"))
 
 
 def timeline():
@@ -286,9 +273,15 @@ def timeline():
 
 def join():
     b = os.path.join(T, "beats")
-    files = [os.path.join(b, "00-intro.mp4")] + [os.path.join(b, f"{i:02}.mp4") for i in range(len(BEATS))] + [os.path.join(b, "99-sting.mp4")]
-    pic = os.path.join(T, "picture.mov")
-    join_av(files, pic, os.path.join(T, "join.log"))
+    # a soft transition at every join: dissolve + sound crossfade over each file's HANDLE tail, into
+    # the outro through black; every beat still starts at its timeline time (xfade_join.py)
+    items = ([{"file": os.path.join(b, "00-intro.mkv"), "dur": INTRO}]
+             + [{"file": os.path.join(b, f"{i:02}.mkv"), "dur": d, "transition": "fade"} for i, (_, _, d, _) in enumerate(BEATS)]
+             + [{"file": os.path.join(b, "99-sting.mkv"), "dur": STING, "transition": "fadeblack"}])
+    jf = os.path.join(T, "joins.json")
+    json.dump({"handle": HANDLE, "items": items}, open(jf, "w"), indent=1)
+    pic = os.path.join(T, "picture.mkv")
+    run([sys.executable, "-I", os.path.join(K, "scripts", "xfade_join.py"), jf, pic], os.path.join(T, "join.log"))
     starts, t = timeline()
     inputs, chain, last = ["-i", pic], [], "0:v"
     for i, (bi, off, _, _) in enumerate(TEXTS):
