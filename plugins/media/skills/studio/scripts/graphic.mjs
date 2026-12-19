@@ -11,7 +11,8 @@
 // paused and seeked to t), so timing is frame-accurate on any machine. --dur defaults to the
 // longest animation. Each frame is kept only once two captures in a row agree, and the finished
 // sequence is scanned for frames that jump away from both neighbours (a blank or half-drawn capture),
-// which are shot again: the output is checked, not just captured. A .mov is QuickTime PNG with alpha; overlay it with
+// which are shot again: the output is checked, not just captured. A call Edge never answers (it
+// happens) times out after 20 s and relaunches Edge on the same frame, so a render never hangs. A .mov is QuickTime PNG with alpha; overlay it with
 //   ffmpeg -i cut.mp4 -itsoffset <t> -i out.mov -filter_complex "[0][1]overlay=eof_action=pass" …
 // A .png output is the frame at --at seconds (default: the end of the animations, i.e. the settled
 // layout), transparent where the page is.
@@ -77,111 +78,186 @@ if (!html || !out) {
 }
 if (!existsSync(EDGE)) throw new Error(`Microsoft Edge not found at ${EDGE}`);
 
-// Edge, headless, on a free port it writes into the profile folder.
-const profile = mkdtempSync(join(tmpdir(), 'sd-graphic-'));
-const edge = spawn(EDGE, [
-  '--headless=new',
-  '--remote-debugging-port=0',
-  `--user-data-dir=${profile}`,
-  '--hide-scrollbars',
-  '--force-device-scale-factor=1',
-  '--no-first-run',
-  'about:blank',
-]);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-let port;
-for (let i = 0; i < 100 && !port; i++) {
-  await sleep(100);
-  const f = join(profile, 'DevToolsActivePort');
-  if (existsSync(f)) port = readFileSync(f, 'utf8').split('\n')[0].trim();
-}
-if (!port) throw new Error('Edge did not open its debugging port');
-let pageWs;
-for (let i = 0; i < 50 && !pageWs; i++) {
-  const list = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
-  pageWs = list.find((t) => t.type === 'page')?.webSocketDebuggerUrl;
-  if (!pageWs) await sleep(100);
+// Headless Edge now and then never answers one call (a frame wait or a screenshot): the render then
+// stalls for good mid-sequence (2026-12 tutorial: a chapter card stuck at frame 46 of 57, again at 51
+// on a retry, fine on the third run at ~0.55 s a frame). So every call has a deadline, the frame
+// wait has a timer fallback, Edge is told not to throttle a page it thinks is hidden, and a call
+// that misses its deadline relaunches Edge and re-shoots the same frame.
+const CALL_MS = 20000;
+const RELAUNCHES = 4;
+
+class Stalled extends Error {}
+
+// Edge, headless, on a free port it writes into its profile folder, with the page loaded and every
+// animation paused at 0.
+async function launch() {
+  const profile = mkdtempSync(join(tmpdir(), 'sd-graphic-'));
+  const edge = spawn(EDGE, [
+    '--headless=new',
+    '--remote-debugging-port=0',
+    `--user-data-dir=${profile}`,
+    '--hide-scrollbars',
+    '--force-device-scale-factor=1',
+    '--no-first-run',
+    '--disable-background-timer-throttling',
+    '--disable-renderer-backgrounding',
+    '--disable-backgrounding-occluded-windows',
+    'about:blank',
+  ]);
+  const b = { profile, edge, socket: null };
+  try {
+    let port;
+    for (let i = 0; i < 100 && !port; i++) {
+      await sleep(100);
+      const f = join(profile, 'DevToolsActivePort');
+      if (existsSync(f)) port = readFileSync(f, 'utf8').split('\n')[0].trim();
+    }
+    if (!port) throw new Stalled('Edge did not open its debugging port');
+    let pageWs;
+    for (let i = 0; i < 50 && !pageWs; i++) {
+      const list = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
+      pageWs = list.find((t) => t.type === 'page')?.webSocketDebuggerUrl;
+      if (!pageWs) await sleep(100);
+    }
+    if (!pageWs) throw new Stalled('Edge opened no page');
+    const socket = new WebSocket(pageWs);
+    b.socket = socket;
+    await new Promise((ok, fail) => {
+      socket.addEventListener('open', ok);
+      socket.addEventListener('error', () => fail(new Stalled('CDP connection failed')));
+    });
+    let next = 0;
+    const waiting = new Map();
+    socket.addEventListener('message', (e) => {
+      const m = JSON.parse(String(e.data));
+      if (m.id && waiting.has(m.id)) {
+        waiting.get(m.id)(m);
+        waiting.delete(m.id);
+      }
+    });
+    b.send = (method, params = {}) =>
+      new Promise((ok, fail) => {
+        const id = ++next;
+        const timer = setTimeout(() => {
+          waiting.delete(id);
+          fail(new Stalled(`${method}: no answer from Edge in ${CALL_MS / 1000} s`));
+        }, CALL_MS);
+        waiting.set(id, (m) => {
+          clearTimeout(timer);
+          if (m.error) fail(new Error(`${method}: ${m.error.message}`));
+          else ok(m.result);
+        });
+        socket.send(JSON.stringify({ id, method, params }));
+      });
+    b.evaluate = async (expression) =>
+      (await b.send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }))
+        .result.value;
+    await b.send('Emulation.setDeviceMetricsOverride', {
+      width: w,
+      height: h,
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
+    await b.send('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } });
+    await b.send('Page.navigate', { url: pathToFileURL(resolve(html)).href });
+    for (let i = 0; i < 100; i++) {
+      if ((await b.evaluate('document.readyState')) === 'complete') break;
+      await sleep(100);
+    }
+    await b.evaluate('document.fonts.ready.then(() => true)');
+    // Pause everything at 0 and find the longest animation.
+    b.longest = await b.evaluate(`Math.max(0, ...document.getAnimations().map((a) => {
+      a.pause(); a.currentTime = 0;
+      const t = a.effect.getComputedTiming();
+      return Number.isFinite(t.endTime) ? t.endTime / 1000 : 0;
+    }))`);
+    return b;
+  } catch (e) {
+    await close(b);
+    throw e;
+  }
 }
 
-const socket = new WebSocket(pageWs);
-await new Promise((ok, fail) => {
-  socket.addEventListener('open', ok);
-  socket.addEventListener('error', () => fail(new Error('CDP connection failed')));
-});
-let next = 0;
-const waiting = new Map();
-socket.addEventListener('message', (e) => {
-  const m = JSON.parse(String(e.data));
-  if (m.id && waiting.has(m.id)) {
-    waiting.get(m.id)(m);
-    waiting.delete(m.id);
+async function close(b) {
+  try {
+    b.socket?.close();
+  } catch {
+    // already gone
   }
-});
-const send = (method, params = {}) =>
-  new Promise((ok, fail) => {
-    const id = ++next;
-    waiting.set(id, (m) =>
-      m.error ? fail(new Error(`${method}: ${m.error.message}`)) : ok(m.result),
-    );
-    socket.send(JSON.stringify({ id, method, params }));
+  b.edge.kill();
+  await sleep(300);
+  // Edge can hold its profile a moment after exit: cleaning the temp folder is best-effort.
+  try {
+    rmSync(b.profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+  } catch {
+    // left for the OS to clear
+  }
+}
+
+let b = null;
+let relaunches = 0;
+// Runs one step against the browser; a stall relaunches Edge and runs the step again.
+async function step(fn) {
+  for (;;) {
+    try {
+      if (!b) b = await launch();
+      return await fn(b);
+    } catch (e) {
+      if (!(e instanceof Stalled)) throw e;
+      if (relaunches >= RELAUNCHES) throw new Error(`${e.message}; gave up after ${RELAUNCHES} relaunches`);
+      relaunches++;
+      console.log(`${e.message}: relaunching Edge (${relaunches}/${RELAUNCHES})`);
+      if (b) await close(b);
+      b = null;
+    }
+  }
+}
+
+// Seek every animation to t, then wait for two painted frames; the timer is the fallback when the
+// page gets no animation frames (headless Edge can stop sending them to a page it thinks is hidden).
+const seek = (br, sec) =>
+  br.evaluate(`(() => { for (const a of document.getAnimations()) { a.pause(); a.currentTime = ${sec * 1000}; }
+    return new Promise((r) => { const t = setTimeout(() => r(true), 500);
+      requestAnimationFrame(() => requestAnimationFrame(() => { clearTimeout(t); r(true); })); }); })()`);
+// Headless Edge sometimes hands back a frame the compositor hasn't finished painting (blank, or
+// drawn in tiles): one such frame blinks a title or glitches a card. Keep a capture only when the
+// next one is identical, i.e. the frame has settled.
+let retakes = 0;
+const shoot = async (br, file) => {
+  let { data } = await br.send('Page.captureScreenshot', { format: 'png' });
+  for (let k = 0; k < 8; k++) {
+    const again = (await br.send('Page.captureScreenshot', { format: 'png' })).data;
+    if (again === data) break;
+    data = again;
+    retakes++;
+  }
+  writeFileSync(file, Buffer.from(data, 'base64'));
+};
+const frameAt = (sec, file, settle = 0) =>
+  step(async (br) => {
+    await seek(br, sec);
+    if (settle) {
+      await sleep(settle);
+      await seek(br, sec);
+    }
+    await shoot(br, file);
   });
-const evaluate = async (expression) =>
-  (await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })).result
-    .value;
 
 try {
-  await send('Emulation.setDeviceMetricsOverride', {
-    width: w,
-    height: h,
-    deviceScaleFactor: 1,
-    mobile: false,
-  });
-  await send('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } });
-  await send('Page.navigate', { url: pathToFileURL(resolve(html)).href });
-  for (let i = 0; i < 100; i++) {
-    if ((await evaluate('document.readyState')) === 'complete') break;
-    await sleep(100);
-  }
-  await evaluate('document.fonts.ready.then(() => true)');
-  // Pause everything at 0 and find the longest animation.
-  const longest = await evaluate(`Math.max(0, ...document.getAnimations().map((a) => {
-    a.pause(); a.currentTime = 0;
-    const t = a.effect.getComputedTiming();
-    return Number.isFinite(t.endTime) ? t.endTime / 1000 : 0;
-  }))`);
-  const seek = (sec) =>
-    evaluate(`(() => { for (const a of document.getAnimations()) { a.pause(); a.currentTime = ${sec * 1000}; }
-      return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))); })()`);
-  // Headless Edge sometimes hands back a frame the compositor hasn't finished painting (blank, or
-  // drawn in tiles): one such frame blinks a title or glitches a card. Keep a capture only when the
-  // next one is identical, i.e. the frame has settled.
-  let retakes = 0;
-  const shoot = async (file) => {
-    let { data } = await send('Page.captureScreenshot', { format: 'png' });
-    for (let k = 0; k < 8; k++) {
-      const again = (await send('Page.captureScreenshot', { format: 'png' })).data;
-      if (again === data) break;
-      data = again;
-      retakes++;
-    }
-    writeFileSync(file, Buffer.from(data, 'base64'));
-  };
-
+  const longest = await step(async (br) => br.longest);
   if (still) {
-    await seek(atArg != null ? Number(atArg) : longest);
     mkdirSync(dirname(resolve(out)), { recursive: true });
-    await shoot(out);
+    await frameAt(atArg != null ? Number(atArg) : longest, out);
     console.log(`${out}: ${w}x${h} at ${atArg ?? longest} s`);
   } else {
     const dur = durArg ? Number(durArg) : longest || 3;
     const frames = Math.round(dur * fps);
-    const dir = keepPng ? out.replace(/\.[^.]+$/, '') : join(profile, 'frames');
+    const work = mkdtempSync(join(tmpdir(), 'sd-frames-'));
+    const dir = keepPng ? out.replace(/\.[^.]+$/, '') : work;
     mkdirSync(dir, { recursive: true });
     const frameFile = (i) => join(dir, `f${String(i).padStart(5, '0')}.png`);
-    for (let i = 0; i < frames; i++) {
-      await seek(i / fps);
-      await shoot(frameFile(i));
-    }
+    for (let i = 0; i < frames; i++) await frameAt(i / fps, frameFile(i));
     // Verify: a frame that jumps away from both neighbours while they agree is a bad capture (a
     // blank or half-drawn frame can come back identical twice, so the settle check misses it).
     // Shoot those frames again until the sequence is clean.
@@ -191,10 +267,7 @@ try {
       if (!bad.length) break;
       if (pass === 3) throw new Error(`frames still bad after 3 re-takes: ${bad.join(', ')}`);
       for (const i of bad) {
-        await seek(i / fps);
-        await sleep(150);
-        await seek(i / fps);
-        await shoot(frameFile(i));
+        await frameAt(i / fps, frameFile(i), 150);
         repaired++;
       }
     }
@@ -221,18 +294,12 @@ try {
       );
       if (r.status !== 0) throw new Error('ffmpeg failed');
     }
+    rmSync(work, { recursive: true, force: true });
     console.log(
-      `${keepPng ? dir : out}: ${frames} frames, ${dur.toFixed(2)} s, ${w}x${h} @ ${fps}, ${retakes} unsettled captures retaken`,
+      `${keepPng ? dir : out}: ${frames} frames, ${dur.toFixed(2)} s, ${w}x${h} @ ${fps}, ${retakes} unsettled captures retaken` +
+        (relaunches ? `, Edge relaunched ${relaunches}x` : ''),
     );
   }
 } finally {
-  socket.close();
-  edge.kill();
-  await sleep(300);
-  // Edge can hold its profile a moment after exit: cleaning the temp folder is best-effort.
-  try {
-    rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
-  } catch {
-    // left for the OS to clear
-  }
+  if (b) await close(b);
 }
