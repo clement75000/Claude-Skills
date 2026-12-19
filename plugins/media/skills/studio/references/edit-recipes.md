@@ -184,9 +184,15 @@ Templates in `templates/`. Copy one per use, change the text, keep the brand (`p
   game capture repeats frames, which the scan also flags):
   `ffmpeg -i g.mov -vf "format=gray,tblend=all_mode=difference,signalstats,metadata=print:key=lavfi.signalstats.YAVG:file=-" -f null -`
   then look for two large values in a row (in and out of one frame) between small ones.
-- **Renderer speed**: each frame's capture gets slower as the frame count grows. A 2.6 s
-  transparent title (78 frames) renders in seconds; a 6 s opaque full-frame card took over 5
-  minutes. Render a card's animated part only (`--dur 2.1 --png`), then hold its last frame and
+- **Stalls**: headless Edge now and then never answers one call (a frame wait or a screenshot).
+  Before the fix, the render then hung for good mid-sequence: a 2026-12 chapter card stopped at frame
+  46 of 57, and again at 51 on a retry. An earlier "6 s card took over 5 minutes" was very likely the
+  same thing. A full-frame card takes a steady ~0.55 s a frame. `graphic.mjs` now gives every call
+  20 s, and the frame wait has a timer fallback. On a stall it prints `no answer from Edge …:
+  relaunching Edge`, then re-shoots the same frame, up to 4 times. So a render that stays silent for
+  minutes is not just slow: look at it. Wrap long batches in a timeout anyway.
+- **Renderer speed**: a full-frame card is about 0.55 s a frame, plus re-takes. Render a card's
+  animated part only (`--dur 2.1 --png`), then hold its last frame and
   fade it in ffmpeg: `-framerate 30 -i card/f%05d.png -vf "tpad=stop_mode=clone:stop_duration=<s>,fade=t=out:st=<s-0.45>:d=0.45,format=yuv420p"`.
   An opaque card needs no alpha: encode it to H.264, not to a PNG `.mov`.
 - Embed images in a page as `data:` URIs when in doubt; `file:` paths work too.
