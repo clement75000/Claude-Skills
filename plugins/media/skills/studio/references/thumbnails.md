@@ -7,11 +7,11 @@ in ffmpeg (`eq` contrast/saturation, `colorbalance`, `unsharp=5:5:0.55`), then l
 type, shading, insets and the logo. Don't zoom a 1080p frame past ~1.1×: the 2026-12 set zoomed
 1.2–1.35× on a 1280 canvas and went soft. For a vertical cover, place a 1080-wide cut of the frame
 at 1:1 in the middle band, fade it into the background, with the headline above it, rather than
-upscaling a 9:16 crop 1.8×. The worked example is
-`out/media/2026-12-14-showcase/package/thumbnails/hq/make_hq.py`. Make each one from `templates/thumbnail.html` (or a copy reworked for
+upscaling a 9:16 crop 1.8×. `thumb.mjs` does this layout for you. Make each one from `templates/thumbnail.html` (or a copy reworked for
 templates B–E) and render it with `node $K/scripts/graphic.mjs <page>.html <out>.png --size 1280x720`.
 Put the candidates in `package/thumbnails/` with their HTML and frames next to them, so any one
-can be redone.
+can be redone. Copy the chosen set (JPEG for thumbnails) into `publish/miniatures/` as
+`<slug>-thumb-N-<concept>.jpg` (`publish-layout.md`).
 
 **A photo with the product's UI as an inset and the logo** (the usual flight thumbnail, short
 cover, card or square) comes from `node $K/scripts/thumb.mjs <spec.json>` instead: it lays out the

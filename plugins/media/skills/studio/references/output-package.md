@@ -1,7 +1,12 @@
 # The output package: templates
 
-`<project>/package/`, one file per item. Keep each one short: the readers are the user deciding
-and you editing. Facts come from the footage, the logs and the repo, never invented.
+One file per item. Items 01–08 and 12's plan go in `<project>/package/`, the making-of. The copy
+(items 09–13) goes in `<project>/publish/`, one file per media (`publish-layout.md`):
+- 09–11 go in `youtube-<slug>.md`;
+- 12's per-platform copy goes in `short-<slug>.md`;
+- 13 goes in `social.md`.
+
+Keep each one short: the readers are the user deciding and you editing. Facts come from the footage, the logs and the repo, never invented.
 
 ## 01-concept.md
 
@@ -55,7 +60,7 @@ position · file.
 Five candidates (templates A–E): concept, frame used, headline, score table, recommendation,
 and the A/B set.
 
-## 09-titles.md: 10 variants, ≤ 100 characters, aim for ≤ 60
+## 09 · titles (in `youtube-<slug>.md`): 10 variants, ≤ 100 characters, aim for ≤ 60
 
 Mix the patterns: benefit ("Cinematic Camera Moves for Any Aircraft in MSFS"), how-to ("How to
 Film Your Flights Like a Pro in MSFS 2024"), curiosity ("I Stopped Flying the Drone Camera"),
@@ -63,17 +68,17 @@ showcase ("Shot Director: A Film Crew in Your Toolbar"), number ("20 Camera Move
 release ("Shot Director 0.4: Share Your Moves"). Name "MSFS 2020 / 2024" where it helps search.
 No all-caps titles, no false claims. Mark the recommended one.
 
-## 10-description.md
+## 10 · description (in `youtube-<slug>.md`)
 
 ≤ 5000 characters. The first two lines carry the hook and the keywords (they show above "more").
 Then: download (the GitHub releases page of this repo, App-Installer, and the flightsim.to page
-once it's live: ask the user for its URL), what it does (from `docs/flightsim-to.md`), chapters
+once it's live: ask the user for its URL), what it does (from the product page's text: see `product.md`), chapters
 (`0:00 …`, each ≥ 10 s, from the final cut), aircraft, livery and scenery credits (ask the user;
 never invent an author), "Free and open source (GPL-3.0)", the disclaimer ("Not affiliated with
 Microsoft or Asobo Studio"), then 3 hashtags at the end. Write links in full, with no trailing
 punctuation.
 
-## 11-seo-tags.md
+## 11 · SEO tags (in `youtube-<slug>.md`)
 
 The YouTube tags field (≤ 500 characters, counting commas and quotes): the product, the feature,
 the sim (msfs 2020, msfs 2024, microsoft flight simulator), camera terms (cinematic camera, drone
@@ -86,7 +91,7 @@ master, layout (full / stacked), on-screen text, the loop point, length, cover i
 caption, tags and hashtags per platform (YouTube Shorts, TikTok with 3–5 hashtags, Reels with up
 to 30, minding the 4:5 grid crop).
 
-## 13-social-teasers.md
+## 13 · social teasers (`social.md`)
 
 - X / Bluesky: 2 posts ≤ 280 characters (a hook + link; a 6–10 s clip with no link in the
   body).
@@ -96,9 +101,12 @@ to 30, minding the 4:5 grid crop).
 - A 6–10 s teaser clip spec (in/out from the master, vertical crop) and a 1200×630 link card
   (the thumbnail template at `--size 1200x630`).
 
-## package/README.md
+## publish/README.md and package/README.md
 
-Every file with one line each · the recommended title, thumbnail and Short · what the user must
+`publish/README.md` is the index; its template is in `publish-layout.md`. `package/README.md` is the making-of: every plan file with one line each, the builders, and the
+renders left in the project.
+
+Between them they cover: the recommended title, thumbnail and Short · what the user must
 do (upload, schedule, choose, listen to the music candidates) · what you could not verify · how
 the music was made (an original score from `music.py`: mood, seed, spec; no licence needed), or
 the user's track and its terms.

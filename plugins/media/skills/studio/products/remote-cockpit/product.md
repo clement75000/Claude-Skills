@@ -25,7 +25,7 @@ assistant, cockpit controls), FlyByWire A32NX first (github.com/clement75000/Rem
   to each livery author (with the livery's link: ask the user; never invent an author's name; if
   the user says to leave the livery out, it is mentioned nowhere: no credit, no airline tags),
   the credits for charts and flight planning, and the non-affiliation disclaimer. In **every**
-  copy file, `flightsim-to.md` and `shorts.md` included (grep them for the author's name before
+  copy file, `flightsim-to.md` and the `short-<slug>.md` files included (grep them for the author's name before
   handing over); write links in full, with no trailing punctuation.
 - Facts come from the logs and the app's screens; a number you cannot check is left out.
 - Check the limits: YouTube title ≤ 100 characters, description ≤ 5000, tags ≤ 500; Reddit video

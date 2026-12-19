@@ -40,10 +40,22 @@ import sys
 import threading
 import time
 
-SIMCONNECT = r"C:\MSFS SDK\SimConnect SDK\lib\SimConnect.dll"
+def find_simconnect():
+    """SimConnect.dll: SIMCONNECT_DLL, else under MSFS_SDK, else the SDK's default install folders."""
+    if os.environ.get("SIMCONNECT_DLL"):
+        return os.environ["SIMCONNECT_DLL"]
+    roots = [os.environ.get("MSFS_SDK"), os.environ.get("MSFS2024_SDK")]
+    roots += [os.path.join(d + "\\", n) for d in ("C:", "D:") for n in ("MSFS SDK", "MSFS 2024 SDK")]
+    for root in filter(None, roots):
+        p = os.path.join(root, "SimConnect SDK", "lib", "SimConnect.dll")
+        if os.path.isfile(p):
+            return p
+    sys.exit("SimConnect.dll not found: set SIMCONNECT_DLL, or MSFS_SDK to the SDK folder.")
+
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.environ.get("MEDIA_REPO") or os.getcwd()  # run from the Shot Director checkout
-AUDIO_PY = os.path.join(REPO, "out", "media", ".venv", "Scripts", "python.exe")
+AUDIO_PY = os.environ.get("MEDIA_VENV_PY") or os.path.join(REPO, "out", "media", ".venv", "Scripts", "python.exe")
 AREA = 8192
 CD_COMMAND, CD_STATUS, DEF_AREA, REQ_STATUS = 1, 2, 10, 3
 
@@ -83,7 +95,7 @@ if DRY:
         print(s["name"], t["id"], sum(x["durationSec"] for x in t["shots"]), "s", json.dumps(t["when"]))
     sys.exit(0)
 
-dll = C.WinDLL(SIMCONNECT)
+dll = C.WinDLL(find_simconnect())
 h = C.c_void_p()
 if dll.SimConnect_Open(C.byref(h), b"Media director", None, 0, None, 0) != 0:
     sys.exit("SimConnect_Open failed: is MSFS running?")
