@@ -12,11 +12,13 @@ neighbouring shot's sound, kept inside that shot's take.
 join: a soft transition at every join (scripts/xfade_join.py: dissolve + sound crossfade over the
 HANDLE tail, no raw cuts, every beat still at its timeline time), titles overlaid, one fixed master
 gain to -14 LUFS plus a limiter, NVENC -> <project>/<cut>.mp4 and <cut>/timeline.json.
-music (when MUSIC names a spec, references/music.md): its duration and, unless it lists its own, its
+music (when MUSIC names a spec, the music skill's SKILL.md): its duration and, unless it lists its own, its
 hits (the intro's end, each text's beat, the outro card) come from the timeline, and a section's
-"at" may be "intro" (the end of the intro card) or "outro" (the outro card); music.py composes
-<cut>/music/music.wav and lays it under the cut -> <project>/<cut>-music.mp4. Run it with the venv's
-python (numpy), or set MEDIA_PYTHON to it.
+"at" may be "intro" (the end of the intro card) or "outro" (the outro card); the music skill composes
+<cut>/music/music.wav from the sample the user approved (the spec's "approved": the
+approved.json that `score.py approve` wrote; no full track without it) and lays it under the cut -> <project>/<cut>-music.mp4. Run it with the venv's
+python (numpy), or set MEDIA_PYTHON to it. The music skill is found beside the studio skill
+(<skill dir>/../music), or set MEDIA_MUSIC to its folder.
 This is the build of the 2026-12-14 showcase teaser (A32NX), kept as the worked example.
 """
 import json
@@ -72,7 +74,7 @@ BEATS = [
     ("T", 23.0, 8.0, "full"),    # high orbit, day (T2 18.3-38.3)
 ]
 STING = 6.0   # outro card
-MUSIC = None  # e.g. os.path.join(T, "music-spec.json"): mood, sections, key (references/music.md)
+MUSIC = None  # e.g. os.path.join(T, "music-spec.json"): sections and "approved" (the music skill)
 INTRO = 5.0   # intro card
 TEXT_DUR = 3.6
 HANDLE = 0.5  # every join dissolves over this; each beat runs this far past its length (editing.md)
@@ -299,9 +301,9 @@ def join():
 
 
 def music():
-    """An original score fitted to this cut (music.py), laid under it."""
+    """An original score fitted to this cut (the music skill), laid under it."""
     if not MUSIC:
-        sys.exit("set MUSIC to a music spec first (references/music.md)")
+        sys.exit("set MUSIC to a music spec first (the music skill)")
     starts, sting = timeline()
     spec = json.load(open(MUSIC, encoding="utf-8"))
     spec["duration"] = round(sting + STING, 3)
@@ -312,8 +314,12 @@ def music():
     os.makedirs(m, exist_ok=True)
     json.dump(spec, open(os.path.join(m, "spec.json"), "w", encoding="utf-8"), indent=1)
     py = os.environ.get("MEDIA_PYTHON", sys.executable)
-    tool = os.path.join(K, "scripts", "music.py")
-    run([py, "-I", tool, "compose", os.path.join(m, "spec.json"), "--out", m], os.path.join(m, "compose.log"))
+    mk = os.environ.get("MEDIA_MUSIC") or os.path.join(os.path.dirname(os.path.abspath(K)), "music")
+    tool = os.path.join(mk, "scripts", "music.py")
+    if not spec.get("approved"):
+        sys.exit("the music spec needs \"approved\": samples first, the user picks one (the music skill)")
+    run([py, "-I", os.path.join(mk, "scripts", "score.py"), "compose", os.path.join(m, "spec.json"), "--out", m],
+        os.path.join(m, "compose.log"))
     print(open(os.path.join(m, "compose.log"), encoding="utf-8").read())
     run([py, "-I", tool, "mix", OUT, os.path.join(m, "music.wav")], os.path.join(m, "mix.log"))
     print(open(os.path.join(m, "mix.log"), encoding="utf-8").read())

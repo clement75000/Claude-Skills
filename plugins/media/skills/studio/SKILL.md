@@ -1,6 +1,6 @@
 ---
 name: studio
-description: Creative director and post-production studio for the promotional media of the user's MSFS products (Shot Director, Remote Cockpit, or any product with a profile in products/). It plans a video from concept to publish kit, films Shot Director takes over its client data API, records the product's UI, and takes in sim-session recordings or any other video. It writes and voices the narration (female neural voice) and composes original licence-free music fitted to the cut. It edits teasers and showcases with motion graphics, and flight cuts phase by phase with the app as an inset, plus highlights and vertical shorts. It designs scored thumbnails, cards and short covers, and writes the publish copy (YouTube, Shorts/TikTok/Reels, Reddit, Discord/X, flightsim.to). Use when the user asks for a promo, trailer, release, tutorial or showcase video, a Short/TikTok/Reel, B-roll, a storyboard, narration or music, to edit or cut flight footage, a highlight, a thumbnail, card or cover, or publish copy, about either product.
+description: Creative director and post-production studio for the promotional media of the user's MSFS products (Shot Director, Remote Cockpit, or any product with a profile in products/). It plans a video from concept to publish kit, films Shot Director takes over its client data API, records the product's UI, and takes in sim-session recordings or any other video. It writes and voices the narration (female neural voice) and scores the cut with the music skill. It edits teasers and showcases with motion graphics, and flight cuts phase by phase with the app as an inset, plus highlights and vertical shorts. It designs scored thumbnails, cards and short covers, and writes the publish copy (YouTube, Shorts/TikTok/Reels, Reddit, Discord/X, flightsim.to). Use when the user asks for a promo, trailer, release, tutorial or showcase video, a Short/TikTok/Reel, B-roll, a storyboard, narration or music, to edit or cut flight footage, a highlight, a thumbnail, card or cover, or publish copy, about either product.
 argument-hint: '[tutorial | showcase | quick | short | release | b-roll | flight-cut | highlight | publish | card] [topic | project dir | video file]'
 ---
 
@@ -51,8 +51,7 @@ and copy it again after a rebuild.
 | Play a shot list in MSFS with Shot Director and film it, unattended     | `python -I $K/scripts/director.py <shotlist.json> [--record] [--dry-run]`       |
 | Game sound (WASAPI loopback), used by director.py                       | `$K/scripts/audio_rec.py [--list]`                                              |
 | Narration: neural voice lines, timing, subtitles, ducked mix            | `$VENV -I $K/scripts/narrate.py tts \| mix \| voices`                           |
-| Original music: the aerial score (default), music-led mix with voices   | `$VENV -I $K/scripts/aerial.py compose \| mix`                                   |
-| Older moods; hits from a cut                                            | `$VENV -I $K/scripts/music.py cuts \| compose \| mix \| moods`                   |
+| Original music: compose, mix, hits from a cut                           | the **music** skill (`/media:music`), `${CLAUDE_PLUGIN_ROOT}/skills/music/`     |
 | Spoken lines in the game sound (captain's PA, callouts), offline        | `node $K/scripts/speech.mjs <video> --out <file.srt> [--from s --to s]`          |
 | Burned-in quote captions (the captain's lines)                          | `node $K/scripts/captions.mjs <video> <captions.json> --out <file>`              |
 | Animated graphics and stills from HTML (lower thirds, cards, logo)      | `node $K/scripts/graphic.mjs <page.html> <out.mov \| out.png>`                  |
@@ -78,8 +77,8 @@ one copy happens to be.
 
 - **Truth.** Show only what ships or works on screen. Check features and numbers against the
   product's truth sources (`product.md`). Don't promise roadmap items as features.
-- **Music** is an original score from `aerial.py` (or `music.py`) or a track the user supplies, never one taken
-  off the web. The score is synthesised by the scripts (no samples, no AI model), so it is the
+- **Music** is an original score from the music skill (samples first, a full track only from the
+  one the user picked) or a track the user supplies, never one taken off the web. The score is synthesised by its scripts (no samples, no AI model), so it is the
   user's and needs no licence.
 - **Never imply endorsement** by Microsoft, Asobo, aircraft makers, add-on makers or airlines, and
   never use their logos. Credit aircraft, liveries and scenery by name. Ask the user for livery
@@ -164,15 +163,14 @@ Write the script in `05-narration.md`, by beat. Turn it into `narration.json`, r
 
 ### 4b. Music (original score)
 
-Read `references/music.md`. Teasers, showcases, B-roll, Shorts and highlights get a score by
-default; tutorials, releases and full flight cuts only when the user asks. Use `aerial.py` (the `music.py`
-moods sound dated) and pick the energy curve from the storyboard, and write the spec once the timeline is fixed: the cut's
-duration, sections at its turning points, 3–8 hits on its big cuts (`music.py cuts`, or the teaser
-template's `music` step fills them in). Compose 2–3 candidates (seeds or moods). Check each one's
-`music-wave.png`, `music-spectrum.png` and hit errors in `music.json`. You can't hear them, so
-give the user their paths to listen to and pick. Then mix in the order picture → music
-(`aerial.py mix`: music-led, the game sound 7 LU under, up for the captain's voice) → narration
-(`narrate.py mix`). Record it in `05b-music.md`.
+Load the **music** skill (`/media:music`, its files in `${CLAUDE_PLUGIN_ROOT}/skills/music/`) and
+follow it. Teasers, showcases, B-roll, Shorts and highlights get a score by default; tutorials,
+releases and full flight cuts only when the user asks. **Samples first**: render 3–4 short samples
+in contrasting styles, give the user their paths, and compose the full track only from the one
+they pick (`score.py approve`; `compose` refuses without it). Write the spec once the timeline is
+fixed (the teaser template's `music` step fills in the duration and hits). Mix in the order
+picture → music (`aerial.py mix`: music-led, the game sound 7 LU under, up for the captain's voice)
+→ narration (`narrate.py mix`). Record it in `05b-music.md`.
 
 ### 5. Edit (the cut)
 

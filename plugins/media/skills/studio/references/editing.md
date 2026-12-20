@@ -163,7 +163,7 @@ two transitions back to back; a transition on every cut.
 - Join the sound **decoded**, not by copying AAC with the concat demuxer: each AAC file carries
   encoder padding, so copied joins leave tiny gaps and clicks ("Non-monotonic DTS" in the log).
   `scripts/xfade_join.py` decodes every beat's PCM sound and crossfades it at each join.
-- Music is either the user's own track or an original score from `music.py` (`music.md`), never
+- Music is either the user's own track or an original score from the music skill, never
   one picked off the web. Cut on its beats and let the transitions land on hits: a score lists
   them in its `music.json`. For a user's track, find them from `ffmpeg -af "ebur128"` peaks or a
   waveform.
