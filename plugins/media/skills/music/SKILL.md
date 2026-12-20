@@ -12,8 +12,9 @@ command from the repository the user is in: paths are relative to the current fo
 The scripts compose and synthesise everything: `instruments.py` (the sound sources), `styles.py`
 (the recipes), `score.py` (the composer); `acoustic.py` holds the natural instruments and the hall. Nothing is sampled, downloaded or made by an AI model,
 so the track is original and the user's. It needs no licence, and Content ID has no catalogue
-recording to match. **The only other music allowed is a track the user supplies. Never pick one
-off the web.**
+recording to match. **The only other music allowed is a track the user supplies, such as one
+they downloaded from the YouTube Audio Library (below). Never download or pick one off the web
+yourself.**
 
 ## The rule: no full track before an approved sample
 
@@ -66,6 +67,8 @@ out/media/.venv/Scripts/python -m pip install numpy      # bin/python outside Wi
 | A short sample (e.g. 5 s: the full groove, then the ending)     | `… score.py sample --out <dir> --styles rock --seconds 5`                              |
 | Record the user's pick                                          | `$VENV -I $M/scripts/score.py approve <dir>/<style>-s<seed>`                           |
 | The full track, from the approved sample                        | `$VENV -I $M/scripts/score.py compose <spec.json> --approved <dir>/approved.json`      |
+| A track the user downloaded: tempo, beats, bars                 | `$VENV -I $M/scripts/library.py analyse <track.mp3>`                                   |
+| …fitted to the cut's length, with its licence and credit        | `$VENV -I $M/scripts/library.py fit <track.mp3> <spec.json> --out <dir> --licence …`   |
 | Candidate hits from a video (scene cuts) or a timeline          | `$VENV -I $M/scripts/music.py cuts <video \| timeline.json> [--min 0.8]`               |
 | Mix: music-led with voice ducking, inserts, mutes               | `$VENV -I $M/scripts/aerial.py mix <cut> <music.wav> --out <file> …`                   |
 | Mix: bed under the cut's sound, or `--lead`                     | `$VENV -I $M/scripts/music.py mix <cut> <music.wav> [--under 8] [--duck 4] [--lead]`   |
@@ -234,8 +237,45 @@ cut's sound and ducks `--duck` dB more under it; `--lead` makes it music-led wit
 Finding spoken lines, checking them after the mix and captioning them belong to the studio
 (`speech.mjs`, `captions.mjs`, its `flight-cut.md`).
 
+## A track from the YouTube Audio Library
+
+The Audio Library (YouTube Studio > Audio Library, signed in to the user's channel) has no API:
+neither this skill nor a script can browse or download it, and you must not try to automate the
+user's signed-in YouTube session. What the skill does is help the user choose, then use what they
+download:
+
+1. **Help them search.** From the video's brief, suggest the Studio filters to try: genre (Cinematic,
+   Ambient, Classical, Country & Folk…), mood (Inspirational, Calm, Happy, Dramatic…), a duration at
+   least the cut's length, and the licence. Default to natural, acoustic tracks (see above).
+2. **They listen and download**, in Studio. Picking a track there is their approval of it: the
+   sample-first rule is met by their listening, so fit and mix it directly.
+3. **Licence.** Ask what Studio shows for it and pass it to `fit`:
+   - `standard` (YouTube Audio Library licence, no attribution): for videos on YouTube. Using it
+     elsewhere (TikTok, Reels, X, Discord, flightsim.to) may not be allowed: tell the user, and
+     for those platforms prefer a CC BY track or an original score.
+   - `cc-by` (Creative Commons Attribution): any platform, with the credit Studio gives ("Copy
+     attribution") in the description of every video that uses it. `fit` requires `--credit` and
+     writes `credit.txt`; put it in the publish copy.
+   - `own`: a track the user owns or licensed elsewhere. Note the terms in the package.
+   Terms can change: the licence shown in Studio for that track, at download, is the one that
+   counts. Never tell the user a track is cleared on your own judgement.
+4. **Fit** it to the cut: `library.py fit <track> <spec.json> --out <project>/music/full --licence …`.
+   A longer track loses one stretch from its middle and keeps its own intro and ending; a shorter
+   one repeats a stretch of its middle. Each edit lands where the groove and the sound match best,
+   with a crossfade, and reports its rhythm match: **under 0.6, warn the user and have them listen
+   to the edit**, or use `--end fade` (no edit, a fade-out) or another `--start`. Tempo detection
+   is reliable on music with a beat and can be wrong on free-flowing music; the edits do not
+   depend on it.
+5. **Mix** it like a score (`aerial.py mix` or `music.py mix`). Cut the picture on its bars
+   (`music.json` lists them). Hits cannot be placed in a track: move the cuts onto its strong beats
+   instead.
+
+Audio Library tracks are known to Content ID as library music; a claim on one is usually released.
+If a claim appears, the user disputes it in Studio with the licence.
+
 ## Credit
 
-The track is the user's own, so no credit is needed. The package says how it was made (style,
+An original score is the user's own, so no credit is needed (a library track: see its licence
+above). The package says how it was made (style,
 seed, key, override, spec) so it can be made again. If the user wants a line in a description:
 "Music: original score made for this video."
