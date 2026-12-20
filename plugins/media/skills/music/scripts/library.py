@@ -1,11 +1,12 @@
 """Library: music the skill did not compose, fitted to the cut, its licence and credit recorded.
-Two sources: tracks it finds through public APIs, offered as samples first: Openverse (Creative
-Commons music from Jamendo, Freesound, ccMixter, Wikimedia) and the Internet Archive (its netlabel
-releases; with --community, also anyone's uploads, whose licences are often wrong); and a track the user downloaded themselves (YouTube Audio Library, or any
+Two sources: tracks it finds through free public APIs, offered as samples first: Openverse (Creative
+Commons music from Jamendo, Freesound, ccMixter, Wikimedia), the Internet Archive (its netlabel
+releases; with --community, also anyone's uploads, whose licences are often wrong), Wikimedia
+Commons, and Jamendo (with the user's free client ID in JAMENDO_CLIENT_ID); and a track the user downloaded themselves (YouTube Audio Library, or any
 track they hold the rights to).
 
     <venv python> -I library.py search "<words>" --out <dir> [spec.json | --duration S] [--n 4]
-                                       [--seconds 20] [--pick 1,3] [--from openverse,archive] [--community]
+                                       [--seconds 20] [--pick 1,3] [--from openverse,archive,commons,jamendo] [--community]
     <venv python> -I library.py approve <dir>/<track folder>
     <venv python> -I library.py fit <dir>/<track folder> (<spec.json> | --duration S) --out <dir> [--start S] [--end fade]
     <venv python> -I library.py fit <track.mp3|wav> (<spec.json> | --duration S) --out <dir>
@@ -13,7 +14,7 @@ track they hold the rights to).
                                     [--start S] [--end fade|natural]
     <venv python> -I library.py analyse <track.mp3|wav>
 
-search: music, from both sources (--from narrows it), whose licence lets a video use it, edited and on any platform, commercial
+search: music, from every provider (--from narrows it), whose licence lets a video use it, edited and on any platform, commercial
   included: CC BY, CC0 and public domain only (no NC, ND or SA). Tracks shorter than about half the
   cut are skipped; one track a creator. Each track is downloaded into <dir>/<n>-<title>/ with
   track.<ext>, meta.json (title, creator, licence, links, the attribution) and sample.wav, an
@@ -265,7 +266,8 @@ def fit(path, dur, out_dir, licence, credit, source, start, end, meta=None):
 
 API = "https://api.openverse.org/v1/audio/"
 OK_LICENCES = ("by", "cc0", "pdm")  # usable in an edited video, commercial use included, without share-alike
-UA = {"User-Agent": "media-music-skill/1.0 (Claude Code skill)"}
+UA = {"User-Agent": os.environ.get("MUSIC_SKILL_UA") or
+      "media-music-skill/1.0 (Claude Code music skill; https://www.mediawiki.org/wiki/API:Etiquette)"}
 
 
 def get(url, timeout=60, headers=None, data=None):
@@ -400,17 +402,107 @@ def slug(s):
     return re.sub(r"[^a-z0-9]+", "-", (s or "track").lower()).strip("-")[:40] or "track"
 
 
+# --- Wikimedia Commons ------------------------------------------------------------------------------------------
+
+COMMONS = "https://commons.wikimedia.org/w/api.php"
+
+
+def strip_html(s):
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", s or "")).strip()
+
+
+def commons_search(words, dur):
+    """Audio files of Wikimedia Commons (no key) under CC BY, CC0 or the public domain, 30 s or longer."""
+    params = {"action": "query", "format": "json", "generator": "search", "gsrsearch": f"{words} filetype:audio",
+              "gsrnamespace": 6, "gsrlimit": 30, "prop": "imageinfo", "iiprop": "url|size|mime|extmetadata",
+              "iiextmetadatafilter": "LicenseShortName|LicenseUrl|Artist|ObjectName|Categories"}
+    try:
+        d = json.loads(get(f"{COMMONS}?{urllib.parse.urlencode(params)}"))
+    except Exception as e:  # noqa: BLE001
+        print(f"  Wikimedia Commons search failed ({e})")
+        return [], 0
+    pages = sorted((d.get("query") or {}).get("pages", {}).values(), key=lambda p: p.get("index", 0))
+    out = []
+    for pg in pages:
+        ii = (pg.get("imageinfo") or [{}])[0]
+        m = {k: (v or {}).get("value") for k, v in (ii.get("extmetadata") or {}).items()}
+        lic, ver = ia_licence(m.get("LicenseUrl"))
+        short = (m.get("LicenseShortName") or "").lower()
+        if not lic and short in ("public domain", "pd"):
+            lic, ver = "pdm", None
+        if not lic and short == "cc0":
+            lic, ver = "cc0", "1.0"
+        L = float(ii.get("duration") or 0)
+        if not lic or L < 30 or not ii.get("url"):
+            continue
+        name = re.sub(r"^File:", "", pg.get("title", ""))
+        out.append({"id": f"commons:{name}", "title": m.get("ObjectName") or os.path.splitext(name)[0],
+                    "creator": strip_html(m.get("Artist")) or "unknown", "license": lic, "license_version": ver,
+                    "license_url": m.get("LicenseUrl") or "https://commons.wikimedia.org/wiki/Commons:Licensing",
+                    "foreign_landing_url": ii.get("descriptionurl"), "url": ii["url"],
+                    "filetype": os.path.splitext(ii["url"])[1].lstrip(".").lower() or "ogg", "duration": L * 1000,
+                    "source": "wikimedia commons", "genres": [c for c in (m.get("Categories") or "").split("|") if c][:3]})
+    return out, len(pages)
+
+
+# --- Jamendo ----------------------------------------------------------------------------------------------------
+
+JAMENDO = "https://api.jamendo.com/v3.0/tracks/"
+
+
+def jamendo_search(words, dur):
+    """Jamendo tracks under CC BY whose artist allows downloads. Needs the user's free Jamendo client
+    ID (devportal.jamendo.com) in JAMENDO_CLIENT_ID; skipped without one."""
+    cid = os.environ.get("JAMENDO_CLIENT_ID")
+    if not cid:
+        print("  Jamendo: skipped (no JAMENDO_CLIENT_ID; the user can create one for free at devportal.jamendo.com)")
+        return [], 0
+    params = {"client_id": cid, "format": "json", "limit": 30, "search": words, "ccsa": "false", "ccnd": "false",
+              "ccnc": "false", "audioformat": "mp32", "audiodlformat": "mp32", "include": "musicinfo",
+              "order": "popularity_total"}
+    if dur:
+        params["durationbetween"] = f"{int(0.5 * dur)}_600"
+    try:
+        d = json.loads(get(f"{JAMENDO}?{urllib.parse.urlencode(params)}"))
+    except Exception as e:  # noqa: BLE001
+        print(f"  Jamendo search failed ({e})")
+        return [], 0
+    h = d.get("headers", {})
+    if h.get("status") != "success":
+        print(f"  Jamendo search failed: {h.get('error_message')}")
+        return [], 0
+    out = []
+    for r in d.get("results", []):
+        lic, ver = ia_licence(r.get("license_ccurl"))
+        if lic != "by" or not r.get("audiodownload_allowed") or not r.get("audiodownload"):
+            continue
+        tags = ((r.get("musicinfo") or {}).get("tags") or {})
+        out.append({"id": f"jamendo:{r['id']}", "title": r.get("name"), "creator": r.get("artist_name"),
+                    "license": lic, "license_version": ver, "license_url": r.get("license_ccurl"),
+                    "foreign_landing_url": r.get("shareurl"), "url": r["audiodownload"], "filetype": "mp3",
+                    "duration": float(r.get("duration") or 0) * 1000, "source": "jamendo",
+                    "genres": (tags.get("genres") or [])[:3]})
+    return out, h.get("results_count", len(out))
+
+
+PROVIDERS = ("openverse", "archive", "commons", "jamendo")
+
+
 def cmd_search(words, out_dir, dur, n, seconds, picks, sources, community=False):
     lists, count = [], 0
-    if "openverse" in sources:
-        r, c = search(words)
+    for src in sources:
+        if src == "openverse":
+            r, c = search(words)
+        elif src == "archive":
+            r, c = archive_search(words, dur, community)
+        elif src == "commons":
+            r, c = commons_search(words, dur)
+        else:
+            r, c = jamendo_search(words, dur)
         lists.append(r)
         count += c
-    if "archive" in sources:
-        r, c = archive_search(words, dur, community)
-        lists.append(r)
-        count += c
-    res = [r for group in zip(*[lst + [None] * (20 - len(lst)) for lst in lists]) for r in group if r]
+    width = max([len(lst) for lst in lists] + [0])
+    res = [r for group in zip(*[lst + [None] * (width - len(lst)) for lst in lists]) for r in group if r]
     good = []
     seen = set()
     for r in res:
@@ -531,9 +623,9 @@ if __name__ == "__main__":
         if not out:
             sys.exit("--out <dir>")
         picks = [int(v) for v in M.opt("--pick", "").split(",") if v]
-        sources = M.opt("--from", "openverse,archive").split(",")
-        if not set(sources) <= {"openverse", "archive"}:
-            sys.exit("--from openverse,archive (one or both)")
+        sources = M.opt("--from", ",".join(PROVIDERS)).split(",")
+        if not set(sources) <= set(PROVIDERS):
+            sys.exit(f"--from: some of {','.join(PROVIDERS)}")
         cmd_search(pos[1], out, cut_length(False), int(M.opt("--n", "4")), float(M.opt("--seconds", "20")), picks, sources,
                    M.flag("--community"))
     elif cmd == "approve" and len(pos) == 2:

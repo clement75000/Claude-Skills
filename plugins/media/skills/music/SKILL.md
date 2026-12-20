@@ -1,6 +1,6 @@
 ---
 name: music
-description: Composes original, licence-free music fitted to a video cut, or finds Creative Commons tracks on Openverse and the Internet Archive (or fits one the user downloaded) and edits them to the cut with their credit. A score is synthesised by its scripts (no samples, no AI model), so it is the user's. By default it is natural, acoustic music meant to carry the listener: a modelled grand piano, strings, harp, guitars, flute, horn and soft percussion in a concert hall, played with human timing and phrasing (piano-strings, pastoral, fingerstyle, celtic, soaring, folk, jazz, waltz). Electronic and band styles (lo-fi, house, rock, funk…) only on request. It always offers short samples first, in contrasting styles, and makes a full track only from the one the user picked: the cut's exact length, sections, hits on its big cuts, a ringing end, then a mix with voice ducking. Use when the user asks for music, a score, a soundtrack or a bed for a video, a teaser, a Short or a highlight, or to change its style.
+description: Composes original, licence-free music fitted to a video cut, or finds Creative Commons tracks through free APIs (Openverse, Internet Archive, Commons, Jamendo) or the user and edits them to the cut with their credit. A score is synthesised by its scripts (no samples, no AI model), so it is the user's. By default it is natural, acoustic music meant to carry the listener: a modelled grand piano, strings, harp, guitars, flute, horn and soft percussion in a concert hall, played with human timing and phrasing (piano-strings, pastoral, fingerstyle, celtic, soaring, folk, jazz, waltz). Electronic and band styles (lo-fi, house, rock, funk…) only on request. It always offers short samples first and makes a full track only from the one the user picked: the cut's exact length, sections, hits on its big cuts, a ringing end, then a mix with voice ducking. Use when the user asks for music, a score, a soundtrack or a bed for a video, a teaser, a Short or a highlight, or to change its style.
 argument-hint: '[sample | approve | compose | search | fit | mix | styles] [spec.json | folder | video | words]'
 ---
 
@@ -265,7 +265,7 @@ Finding spoken lines, checking them after the mix and captioning them belong to 
 
 ## A library track
 
-`library.py search` asks two public APIs, both free and without a key:
+`library.py search` asks four free public APIs and mixes their results:
 
 - **Openverse** (openverse.org, WordPress's search of openly licensed media), which indexes Creative
   Commons music from Jamendo, Freesound, ccMixter and Wikimedia;
@@ -275,8 +275,18 @@ Finding spoken lines, checking them after the mix and captioning them belong to 
   album was among the first results of a test). Use it only when the user asks, and for each such
   track (marked `COMMUNITY UPLOAD`), open its landing page with them: the uploader must be the
   artist or their label, and a known commercial record is never cleared.
+- **Wikimedia Commons** (no key): audio files of 30 s or more, often classical recordings, public
+  domain or CC BY. Its API also limits heavy use; set `MUSIC_SKILL_UA` to a user agent with the
+  user's contact if Wikimedia asks for one (never put their address in without their say).
+- **Jamendo** (independent artists, a large catalogue): only with the user's own free client ID
+  (devportal.jamendo.com) in `JAMENDO_CLIENT_ID`, else skipped. Only CC BY tracks whose artist
+  allows downloads; most of Jamendo is NC, so expect few.
 
-`--from openverse` or `--from archive` narrows it. Both keep only music whose licence lets an edited video use it on any platform, commercial use included: **CC BY,
+Left out on purpose: Freesound's API (free for non-commercial use only; Openverse covers its music),
+ccMixter's (its server times out; Openverse covers it too), Pixabay (no music API), the Free Music
+Archive (no public API).
+
+`--from openverse,commons` (any of `openverse`, `archive`, `commons`, `jamendo`) narrows it. All keep only music whose licence lets an edited video use it on any platform, commercial use included: **CC BY,
 CC0 and public domain only**. It leaves out NC (the user's videos promote add-ons), ND (cutting a
 track to a cut and syncing it to a picture is an adaptation) and SA (the video would have to be
 under CC BY-SA).
@@ -292,12 +302,14 @@ under CC BY-SA).
 4. **Credit.** CC BY: `credit.txt` (title, creator, link, licence) goes in the description of every
    video that uses it, on every platform. CC0 and public domain need none.
 
-Both sources list what the uploaders declare. If the user doubts a track, open its `landing` page
+Every provider lists what the uploaders declare. If the user doubts a track, open its `landing` page
 from `meta.json` with them. Anonymous searches are limited to about 10 a day; with the user's own
 Openverse API credentials (registered by them, at api.openverse.org, `/v1/auth_tokens/register/`)
-in `OPENVERSE_CLIENT_ID` and `OPENVERSE_CLIENT_SECRET`, far more. Never register for them. The files
-come from the providers' hosts (Jamendo's storage, Freesound's CDN, the Internet Archive's data
-servers `*.archive.org`, where its downloads redirect), which must be reachable too.
+in `OPENVERSE_CLIENT_ID` and `OPENVERSE_CLIENT_SECRET`, far more. Never register for them on any
+provider. The files
+come from the providers' hosts (Jamendo's storage, Freesound's CDN, upload.wikimedia.org, the
+Internet Archive's data servers `*.archive.org`, where its downloads redirect), which must be
+reachable too. When one provider fails or is rate-limited, the search goes on with the others.
 
 **A track the user downloaded** (the YouTube Audio Library in YouTube Studio, which has no API and
 needs their sign-in, so you cannot browse it; or any track they hold the rights to): their picking
