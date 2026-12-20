@@ -19,7 +19,6 @@ compose: the full track, refused without an approval: the style, seed, key and o
   plus, in a sample spec, "style", "key", "seed" and "override": any style field to change, e.g.
   {"override": {"kit": "808", "swing": 0.2, "lead": {"inst": "flute", "min": 2, "oct": 5, "rhythm": "long"}}}
 
-The legacy engines are styles here too: "aerial" (aerial.py) and "mood:<name>" (music.py moods).
 Nothing is sampled or downloaded: instruments.py synthesises every sound.
 """
 import copy
@@ -35,7 +34,7 @@ import acoustic as A  # noqa: E402
 import instruments as I  # noqa: E402
 import music as M  # noqa: E402
 import numpy as np  # noqa: E402
-from styles import LEGACY, STYLES  # noqa: E402
+from styles import STYLES  # noqa: E402
 
 SR = M.SR
 
@@ -118,11 +117,9 @@ def merge(a, b):
 def resolve(spec):
     name = spec.get("style")
     if not name:
-        sys.exit(f"style? one of: {', '.join(list(STYLES) + list(LEGACY))}")
-    if name in LEGACY:
-        return name, None
+        sys.exit(f"style? one of: {', '.join(STYLES)}")
     if name not in STYLES:
-        sys.exit(f"style {name!r}? one of: {', '.join(list(STYLES) + list(LEGACY))}")
+        sys.exit(f"style {name!r}? one of: {', '.join(STYLES)}")
     return name, merge(STYLES[name], spec.get("override"))
 
 
@@ -758,33 +755,6 @@ def distance(a, b):
     return float(np.sqrt(sum(v * v for v in d)))
 
 
-# --- The legacy engines, as styles ---------------------------------------------------------------------------
-
-def render_legacy(name, spec, seed, out_dir, stem):
-    import shutil
-    tmp = out_dir if stem == "music" else os.path.join(out_dir, ".legacy")
-    if isinstance(spec.get("bpm"), (int, float)):
-        spec = dict(spec, bpm=[spec["bpm"], spec["bpm"]])
-    if name == "aerial":
-        import aerial
-        aerial.compose(spec, tmp, seed)
-    else:
-        M.compose(dict(spec, mood=name.split(":", 1)[1]), tmp, seed)
-    if tmp != out_dir:
-        for a, b_ in (("music.wav", f"{stem}.wav"), ("music-wave.png", f"{stem}-wave.png"),
-                      ("music-spectrum.png", f"{stem}-spectrum.png")):
-            shutil.move(os.path.join(tmp, a), os.path.join(out_dir, b_))
-        rep = json.load(open(os.path.join(tmp, "music.json"), encoding="utf-8"))
-        shutil.rmtree(tmp)
-    else:
-        rep = json.load(open(os.path.join(out_dir, "music.json"), encoding="utf-8"))
-    wav = os.path.join(out_dir, f"{stem}.wav")
-    from aerial import decode
-    rep.update(meter=[4, 4], fingerprint=fingerprint(decode(wav)), key=rep.get("key", spec.get("key")),
-               duration=float(spec["duration"]), bpm=rep.get("bpm"))
-    return rep
-
-
 # --- Commands ---------------------------------------------------------------------------------------------------
 
 METER_NAMES = {(4, 4): "4/4", (3, 4): "3/4", (4, 3): "12/8", (2, 3): "6/8", (5, 4): "5/4"}
@@ -799,13 +769,10 @@ def list_styles():
         for k in ks:
             s = STYLES[k]
             print(f"  {k:<10} {METER_NAMES.get(tuple(s['meter']), s['meter']):<9} {s['bpm'][0]}-{s['bpm'][1]} bpm  {s['feel']}")
-    print("legacy:")
-    for k, v in LEGACY.items():
-        print(f"  {k:<15} {v}")
 
 
 def sample_spec(st, bpm, seconds=None):
-    beats = st["meter"][0] if st else 4
+    beats = st["meter"][0]
     bar = beats * 60 / bpm
     if seconds:  # a short sample: the full groove straight away, then the ending
         ring = min(max(1.2, 0.3 * seconds), bar)
@@ -855,20 +822,15 @@ def cmd_sample(spec, out_dir, names, n, seed, key, seconds=None):
         s_seed = seed + 17 * k
         st = resolve(dict(spec, style=name))[1]
         rng = np.random.default_rng(s_seed)
-        lo, hi = st["bpm"] if st else M.MOODS[name.split(":", 1)[1]]["bpm"] if name.startswith("mood:") else (100, 116)
+        lo, hi = st["bpm"]
         bpm = float(spec["bpm"]) if isinstance(spec.get("bpm"), (int, float)) else round(float(rng.uniform(lo, hi)), 1)
         sp = sample_spec(st, bpm, seconds)
         if key or spec.get("key"):
             sp["key"] = key or spec["key"]
-        elif name == "aerial":
-            sp["key"] = "D major"
         d = os.path.join(out_dir, f"{name.replace(':', '-')}-s{s_seed}")
-        if st is None:
-            rep = render_legacy(name, sp, s_seed, d, "sample")
-        else:
-            rep = render(st, sp, s_seed, d, "sample")
-        rep.update(style=name, seed=s_seed, family=(st or {}).get("family", "legacy"), override=spec.get("override"),
-                   feel=(st or {}).get("feel", LEGACY.get(name, "")), sample=os.path.join(d, "sample.wav"))
+        rep = render(st, sp, s_seed, d, "sample")
+        rep.update(style=name, seed=s_seed, family=st["family"], override=spec.get("override"),
+                   feel=st["feel"], sample=os.path.join(d, "sample.wav"))
         json.dump(rep, open(os.path.join(d, "sample.json"), "w", encoding="utf-8"), indent=1)
         made.append((d, rep))
         fp = rep["fingerprint"]
@@ -912,7 +874,7 @@ def require_approval(spec, path):
     if not os.path.exists(ap.get("sample", "")):
         sys.exit(f"the approved sample {ap.get('sample')} is gone: render and approve a sample again")
     out = dict(spec, style=ap["style"], seed=ap["seed"], key=ap["key"])
-    if ap.get("prog") and not str(ap["style"]).startswith("mood:") and ap["style"] != "aerial":
+    if ap.get("prog"):
         out["prog"] = ap["prog"]
     if ap.get("override") is not None:
         out["override"] = ap["override"]
@@ -925,10 +887,7 @@ def cmd_compose(spec, out_dir, approved):
     spec, ap = require_approval(spec, approved)
     name, st = resolve(spec)
     seed = int(spec["seed"])
-    if st is None:
-        rep = render_legacy(name, spec, seed, out_dir, "music")
-    else:
-        rep = render(st, spec, seed, out_dir, "music")
+    rep = render(st, spec, seed, out_dir, "music")
     rep.update(style=name, seed=seed, approvedSample=ap["sample"], override=spec.get("override"))
     json.dump(rep, open(os.path.join(out_dir, "music.json"), "w", encoding="utf-8"), indent=1)
     print(f"{name}, {rep['key']}, {rep['bpm']} bpm, {rep['duration']:.2f} s, seed {seed} (from {ap['sample']})")
