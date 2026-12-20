@@ -1,6 +1,6 @@
 ---
 name: music
-description: Composes original, licence-free music fitted to a video cut, or finds Creative Commons tracks on Openverse (or fits one the user downloaded) and edits them to the cut with their credit. A score is synthesised by its scripts (no samples, no AI model), so it is the user's. By default it is natural, acoustic music meant to carry the listener: a modelled grand piano, strings, harp, guitars, flute, horn and soft percussion in a concert hall, played with human timing and phrasing (piano-strings, pastoral, fingerstyle, celtic, soaring, folk, jazz, waltz). Electronic and band styles (synthwave, lo-fi, house, rock, funk…) only on request. It always offers short samples first, in contrasting styles, and makes a full track only from the one the user picked: the cut's exact length, sections, hits on its big cuts, a ringing end, then a music-led or bed mix with voice ducking. Use when the user asks for music, a score, a soundtrack or a bed for a video, a teaser, a Short or a highlight, or to change its style.
+description: Composes original, licence-free music fitted to a video cut, or finds Creative Commons tracks on Openverse and the Internet Archive (or fits one the user downloaded) and edits them to the cut with their credit. A score is synthesised by its scripts (no samples, no AI model), so it is the user's. By default it is natural, acoustic music meant to carry the listener: a modelled grand piano, strings, harp, guitars, flute, horn and soft percussion in a concert hall, played with human timing and phrasing (piano-strings, pastoral, fingerstyle, celtic, soaring, folk, jazz, waltz). Electronic and band styles (lo-fi, house, rock, funk…) only on request. It always offers short samples first, in contrasting styles, and makes a full track only from the one the user picked: the cut's exact length, sections, hits on its big cuts, a ringing end, then a mix with voice ducking. Use when the user asks for music, a score, a soundtrack or a bed for a video, a teaser, a Short or a highlight, or to change its style.
 argument-hint: '[sample | approve | compose | search | fit | mix | styles] [spec.json | folder | video | words]'
 ---
 
@@ -15,7 +15,8 @@ Two ways to music, both samples first:
   `instruments.py` (the sound sources), `acoustic.py` (the natural instruments and the hall),
   `styles.py` (the recipes), `score.py` (the composer). Nothing is sampled or made by an AI model, so
   the track is the user's: no licence, no credit, and Content ID has nothing to match.
-- **A library track** (`library.py`): Creative Commons music found on Openverse, or a track the user
+- **A library track** (`library.py`): Creative Commons music found on Openverse or the Internet
+  Archive, or a track the user
   downloaded themselves (YouTube Audio Library…), fitted to the cut. Offer it when the user asks
   for "real" recorded music or a library track, or when no score sample pleased them.
 
@@ -73,7 +74,7 @@ out/media/.venv/Scripts/python -m pip install numpy      # bin/python outside Wi
 | A short sample (e.g. 5 s: the full groove, then the ending) | `… score.py sample --out <dir> --styles rock --seconds 5`                             |
 | Record the user's pick                                      | `$VENV -I $M/scripts/score.py approve <dir>/<style>-s<seed>`                          |
 | The full track, from the approved sample                    | `$VENV -I $M/scripts/score.py compose <spec.json> --approved <dir>/approved.json`     |
-| Openverse tracks (CC BY, CC0, public domain) as samples     | `$VENV -I $M/scripts/library.py search "<words>" --out <dir> [spec.json] [--n 4]`     |
+| Library tracks (CC BY, CC0, public domain) as samples       | `$VENV -I $M/scripts/library.py search "<words>" --out <dir> [spec.json] [--n 4]`     |
 | Record the user's pick of a library track                   | `$VENV -I $M/scripts/library.py approve <dir>/<n>-<title>`                            |
 | The picked track fitted to the cut, with its credit         | `$VENV -I $M/scripts/library.py fit <dir>/<n>-<title> <spec.json> --out <dir>`        |
 | A track the user downloaded, fitted to the cut              | `$VENV -I $M/scripts/library.py fit <track.mp3> <spec.json> --out <dir> --licence …`  |
@@ -264,9 +265,18 @@ Finding spoken lines, checking them after the mix and captioning them belong to 
 
 ## A library track
 
-**Openverse** (openverse.org, WordPress's search of openly licensed media) indexes Creative Commons
-music from Jamendo, Freesound, ccMixter and Wikimedia. `library.py search` asks its public API for
-music whose licence lets an edited video use it on any platform, commercial use included: **CC BY,
+`library.py search` asks two public APIs, both free and without a key:
+
+- **Openverse** (openverse.org, WordPress's search of openly licensed media), which indexes Creative
+  Commons music from Jamendo, Freesound, ccMixter and Wikimedia;
+- **the Internet Archive** (archive.org), its `netlabels` collection: releases the labels put up
+  themselves. `--community` adds its community audio collections, where anyone uploads and sets the
+  licence: they hold real finds and also commercial records wrongly marked CC BY (a famous 1972
+  album was among the first results of a test). Use it only when the user asks, and for each such
+  track (marked `COMMUNITY UPLOAD`), open its landing page with them: the uploader must be the
+  artist or their label, and a known commercial record is never cleared.
+
+`--from openverse` or `--from archive` narrows it. Both keep only music whose licence lets an edited video use it on any platform, commercial use included: **CC BY,
 CC0 and public domain only**. It leaves out NC (the user's videos promote add-ons), ND (cutting a
 track to a cut and syncing it to a picture is an adaptation) and SA (the video would have to be
 under CC BY-SA).
@@ -282,11 +292,12 @@ under CC BY-SA).
 4. **Credit.** CC BY: `credit.txt` (title, creator, link, licence) goes in the description of every
    video that uses it, on every platform. CC0 and public domain need none.
 
-Openverse lists what the providers declare. If the user doubts a track, open its `landing` page
+Both sources list what the uploaders declare. If the user doubts a track, open its `landing` page
 from `meta.json` with them. Anonymous searches are limited to about 10 a day; with the user's own
 Openverse API credentials (registered by them, at api.openverse.org, `/v1/auth_tokens/register/`)
 in `OPENVERSE_CLIENT_ID` and `OPENVERSE_CLIENT_SECRET`, far more. Never register for them. The files
-come from the providers' hosts (Jamendo's storage, Freesound's CDN…), which must be reachable too.
+come from the providers' hosts (Jamendo's storage, Freesound's CDN, the Internet Archive's data
+servers `*.archive.org`, where its downloads redirect), which must be reachable too.
 
 **A track the user downloaded** (the YouTube Audio Library in YouTube Studio, which has no API and
 needs their sign-in, so you cannot browse it; or any track they hold the rights to): their picking
