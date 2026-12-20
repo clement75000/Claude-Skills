@@ -365,10 +365,3 @@ STYLES = {
         rt60=2.4, wet=0.28, delay=None, texture=None, sidechain=0.0,
         master=dict(), impact="gentle", riser="swell", drop=False),
 }
-
-# The engines that came before score.py, reachable from it by name.
-LEGACY = {
-    "aerial": "future-bass score (aerial.py): supersaws, sub, bell pluck, half-time drums, vocal chop",
-    "mood:cinematic": "music.py mood", "mood:uplifting": "music.py mood", "mood:ambient": "music.py mood",
-    "mood:driving": "music.py mood", "mood:tension": "music.py mood",
-}
