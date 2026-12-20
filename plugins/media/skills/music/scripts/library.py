@@ -1,27 +1,44 @@
-"""Library: a track the user downloaded (YouTube Audio Library, or any track they hold the rights
-to), fitted to the cut: its tempo and bars found, its length matched with edits on the bars, its
-licence and credit recorded.
+"""Library: music the skill did not compose, fitted to the cut, its licence and credit recorded.
+Two sources: tracks it finds on Openverse (Creative Commons music, searched through its public API),
+offered as samples first; and a track the user downloaded themselves (YouTube Audio Library, or any
+track they hold the rights to).
 
-    <venv python> -I library.py analyse <track.mp3|wav>
+    <venv python> -I library.py search "<words>" --out <dir> [spec.json | --duration S] [--n 4]
+                                       [--seconds 20] [--pick 1,3]
+    <venv python> -I library.py approve <dir>/<track folder>
+    <venv python> -I library.py fit <dir>/<track folder> (<spec.json> | --duration S) --out <dir> [--start S] [--end fade]
     <venv python> -I library.py fit <track.mp3|wav> (<spec.json> | --duration S) --out <dir>
-                                    --licence standard|cc-by|own [--credit "text"] [--source "text"]
+                                    --licence standard|cc-by|cc0|own [--credit "text"] [--source "text"]
                                     [--start S] [--end fade|natural]
+    <venv python> -I library.py analyse <track.mp3|wav>
 
-The skill never downloads a track: the user picks and downloads it (in YouTube Studio > Audio
-Library, by listening to it there), which is their approval of it. Then:
-analyse: tempo, beats and downbeats (bar starts), loudness.
+search: Openverse music whose licence lets a video use it, edited and on any platform, commercial
+  included: CC BY, CC0 and public domain only (no NC, ND or SA). Tracks shorter than about half the
+  cut are skipped; one track a creator. Each track is downloaded into <dir>/<n>-<title>/ with
+  track.<ext>, meta.json (title, creator, licence, links, the attribution) and sample.wav, an
+  excerpt of --seconds (from a third of the way in, faded, -16 LUFS) for the user to listen to.
+  --pick 1,3 downloads only those results of the listing (a search is printed first in any case).
+approve: records the user's pick (approved.json in the track folder). fit refuses an Openverse track
+  without it: no full track before the user has listened to its sample and picked it.
 fit: the track at the cut's exact `duration`. Longer than the cut: one edit takes the excess out of
   the middle, cutting on a beat and resuming where the rhythm pattern and the sound match best
   (aligned to the frame, 0.15 s crossfade), so the track keeps its own intro and ending. Shorter: a
   stretch of the middle whose end flows back into its start is repeated, the surplus trimmed the
-  same way. Each edit reports its rhythm match (1 = the same groove on both sides). `--end fade` fades the last 3 s instead of
-  keeping the track's ending. -> <dir>/music.wav (-16 LUFS), music.json (bpm, beats, bars, the
-  edits, the licence and credit), the pictures, and credit.txt when the licence needs a credit.
-  `--licence` is required: `cc-by` needs `--credit` (the attribution text Studio gives).
+  same way. Each edit reports its rhythm match (1 = the same groove on both sides). `--end fade`
+  fades the last 3 s instead of keeping the track's ending. -> <dir>/music.wav (-16 LUFS),
+  music.json (bpm, bars, the edits, the licence and credit), the pictures, and credit.txt when the
+  licence needs a credit. For a file of the user's, `--licence` is required and `cc-by` needs
+  `--credit`; an Openverse folder brings its own.
+analyse: tempo, beats and downbeats (bar starts), loudness.
 """
 import json
 import os
+import re
 import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+import datetime
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import music as M  # noqa: E402
@@ -138,7 +155,7 @@ def align(env, a, b, fps, w=2.0, slack=0.4):
     return best[1] / fps, best[0]
 
 
-def fit(path, dur, out_dir, licence, credit, source, start, end):
+def fit(path, dur, out_dir, licence, credit, source, start, end, meta=None):
     x, info = analyse(path)
     if start:
         x = x[:, int(start * SR):]
@@ -190,7 +207,6 @@ def fit(path, dur, out_dir, licence, credit, source, start, end):
             _, a, b, k, c = best
             head = x[:, :int(b * SR) + xf // 2]
             loop = x[:, int(a * SR) - xf // 2:int(b * SR) + xf // 2]
-            tail = x[:, int(b * SR) - xf // 2:]
             y = head
             for _ in range(k - 1):
                 y = xfade_join(y, loop, xf)
@@ -224,6 +240,8 @@ def fit(path, dur, out_dir, licence, credit, source, start, end):
     rep = {"style": "library", "source": source or os.path.basename(path), "file": os.path.abspath(path),
            "licence": licence, "credit": credit, "bpm": info["bpm"], "duration": dur, "start": start, "end": end,
            "edits": edits, "trackBars": info["bars"], "lufs": lufs, "peak": pk}
+    if meta:
+        rep["openverse"] = {k: meta.get(k) for k in ("id", "title", "creator", "licence", "licenseUrl", "landing", "file")}
     json.dump(rep, open(os.path.join(out_dir, "music.json"), "w", encoding="utf-8"), indent=1)
     if credit:
         open(os.path.join(out_dir, "credit.txt"), "w", encoding="utf-8").write(credit.strip() + "\n")
@@ -236,8 +254,153 @@ def fit(path, dur, out_dir, licence, credit, source, start, end):
     if licence == "standard":
         print("  licence: YouTube Audio Library standard: for videos on YouTube; check the track's terms in "
               "Studio before using it on another platform")
+    if licence in ("cc0", "pdm"):
+        print("  licence: public domain / CC0: no credit needed (a line crediting the creator is still kind)")
     if licence == "cc-by":
         print(f"  licence: CC BY: put the credit in the description of every video that uses it ({os.path.join(out_dir, 'credit.txt')})")
+
+
+# --- Openverse ------------------------------------------------------------------------------------------------
+
+API = "https://api.openverse.org/v1/audio/"
+OK_LICENCES = ("by", "cc0", "pdm")  # usable in an edited video, commercial use included, without share-alike
+UA = {"User-Agent": "media-music-skill/1.0 (Claude Code skill; Openverse API client)"}
+
+
+def get(url, timeout=60, headers=None, data=None):
+    req = urllib.request.Request(url, headers={**UA, **(headers or {})}, data=data)
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read()
+
+
+def token():
+    """An access token from the user's Openverse client credentials (OPENVERSE_CLIENT_ID and
+    OPENVERSE_CLIENT_SECRET), or None: anonymous searches are limited to a few a day."""
+    cid, sec = os.environ.get("OPENVERSE_CLIENT_ID"), os.environ.get("OPENVERSE_CLIENT_SECRET")
+    if not cid or not sec:
+        return None
+    body = urllib.parse.urlencode({"grant_type": "client_credentials", "client_id": cid, "client_secret": sec}).encode()
+    try:
+        return json.loads(get(API.replace("audio/", "auth_tokens/token/"), data=body,
+                              headers={"Content-Type": "application/x-www-form-urlencoded"}))["access_token"]
+    except Exception as e:  # noqa: BLE001
+        print(f"  Openverse token refused ({e}): searching anonymously")
+        return None
+
+
+def search(words):
+    q = urllib.parse.urlencode({"q": words, "category": "music", "license": ",".join(OK_LICENCES),
+                                "mature": "false", "page_size": 20})
+    tok = token()
+    try:
+        d = json.loads(get(f"{API}?{q}", headers={"Authorization": f"Bearer {tok}"} if tok else None))
+    except urllib.error.HTTPError as e:
+        if e.code == 429:
+            wait = int(e.headers.get("Retry-After") or 0)
+            sys.exit(f"Openverse: too many searches (try again in {wait // 60 + 1} min). Anonymous searches are "
+                     "limited to about 10 a day; with the user's own Openverse client credentials in "
+                     "OPENVERSE_CLIENT_ID / OPENVERSE_CLIENT_SECRET the limit is much higher.")
+        sys.exit(f"Openverse search failed ({e})")
+    except Exception as e:  # noqa: BLE001
+        sys.exit(f"Openverse search failed ({e}): is api.openverse.org reachable from here?")
+    return d.get("results", []), d.get("result_count", 0)
+
+
+def credit_line(r):
+    lic = "CC0" if r["license"] == "cc0" else "Public domain" if r["license"] == "pdm" else \
+        f"CC {r['license'].upper()} {r.get('license_version') or ''}".strip()
+    return (f"Music: \"{r.get('title') or 'Untitled'}\" by {r.get('creator') or 'unknown'} "
+            f"({r.get('foreign_landing_url') or r.get('url')}), {lic} ({r.get('license_url')})")
+
+
+def slug(s):
+    return re.sub(r"[^a-z0-9]+", "-", (s or "track").lower()).strip("-")[:40] or "track"
+
+
+def cmd_search(words, out_dir, dur, n, seconds, picks):
+    res, count = search(words)
+    good = []
+    seen = set()
+    for r in res:
+        if r.get("license") not in OK_LICENCES or not r.get("url"):
+            continue
+        L = (r.get("duration") or 0) / 1000
+        if dur and L and L < 0.5 * dur:
+            continue
+        who = (r.get("creator") or "").lower()
+        if who in seen:
+            continue
+        seen.add(who)
+        good.append(r)
+    print(f"Openverse: {count} results for {words!r}; {len(good)} usable (CC BY, CC0, public domain, long enough):")
+    for i, r in enumerate(good, 1):
+        L = (r.get("duration") or 0) / 1000
+        print(f"  {i:2d}. {r.get('title')!s:<40.40} {r.get('creator')!s:<22.22} {r['license']:<4} {L:5.0f} s  "
+              f"{', '.join(r.get('genres') or [])[:30]}  [{r.get('source')}]")
+    if not good:
+        sys.exit("nothing usable: try other words (an instrument, a mood, a genre), in English")
+    chosen = [good[i - 1] for i in picks if 0 < i <= len(good)] if picks else good[:n]
+    os.makedirs(out_dir, exist_ok=True)
+    made = []
+    for i, r in enumerate(chosen, 1):
+        d = os.path.join(out_dir, f"{i}-{slug(r.get('title'))}")
+        os.makedirs(d, exist_ok=True)
+        ext = (r.get("filetype") or "mp3").lower()
+        ext = "mp3" if ext.startswith("mp3") else ext
+        track = os.path.join(d, f"track.{ext}")
+        try:
+            open(track, "wb").write(get(r["url"], timeout=180))
+        except Exception as e:  # noqa: BLE001
+            host = urllib.parse.urlparse(r["url"]).hostname
+            print(f"  {r.get('title')}: download failed from {host} ({e}); skipped")
+            continue
+        x = decode(track)
+        L = x.shape[1] / SR
+        a = max(0.0, min(L / 3, L - seconds))
+        y = x[:, int(a * SR):int((a + seconds) * SR)].copy()
+        f = min(y.shape[1] // 4, int(0.8 * SR))
+        y[:, :f] *= np.linspace(0, 1, f)
+        y[:, -f:] *= np.linspace(1, 0, f)
+        wav = os.path.join(d, "sample.wav")
+        M.write_wav(wav, np.clip(y, -1, 1))
+        lu, _ = M.loudness(wav)
+        M.write_wav(wav, M.limit(y * 10 ** ((-16 - lu) / 20)))
+        meta = {"id": r.get("id"), "title": r.get("title"), "creator": r.get("creator"), "creatorUrl": r.get("creator_url"),
+                "licence": r["license"], "licenceVersion": r.get("license_version"), "licenseUrl": r.get("license_url"),
+                "landing": r.get("foreign_landing_url"), "file": r["url"], "source": r.get("source"),
+                "genres": r.get("genres"), "duration": round(L, 2), "query": words, "credit": credit_line(r),
+                "sampleFrom": round(a, 2), "downloadedAt": datetime.datetime.now().isoformat(timespec="seconds")}
+        json.dump(meta, open(os.path.join(d, "meta.json"), "w", encoding="utf-8"), indent=1)
+        made.append(d)
+        print(f"{wav}\n    {meta['title']} by {meta['creator']}, {L:.0f} s, {meta['licence']}: {meta['landing']}")
+    if not made:
+        sys.exit("no track could be downloaded: the files are on the providers' hosts (e.g. Jamendo's storage), "
+                 "which must be reachable too")
+    print("Give the user these samples to listen to. Fit nothing until they pick one; then "
+          "`library.py approve <that folder>`.")
+
+
+def cmd_approve(d):
+    mj = os.path.join(d, "meta.json")
+    if not os.path.exists(mj) or not os.path.exists(os.path.join(d, "sample.wav")):
+        sys.exit(f"{d} is not a track folder from `library.py search` (no meta.json / sample.wav)")
+    meta = json.load(open(mj, encoding="utf-8"))
+    ap = {"id": meta["id"], "title": meta["title"], "sample": os.path.abspath(os.path.join(d, "sample.wav")),
+          "approvedAt": datetime.datetime.now().isoformat(timespec="seconds")}
+    json.dump(ap, open(os.path.join(d, "approved.json"), "w", encoding="utf-8"), indent=1)
+    print(f"approved {meta['title']} by {meta['creator']} -> {os.path.join(d, 'approved.json')}")
+
+
+def folder_track(d):
+    meta = json.load(open(os.path.join(d, "meta.json"), encoding="utf-8"))
+    if not os.path.exists(os.path.join(d, "approved.json")):
+        sys.exit("the user has not picked this track: let them listen to its sample.wav, then "
+                 f"`library.py approve {d}`")
+    track = next((os.path.join(d, f) for f in os.listdir(d) if f.startswith("track.")), None)
+    if not track:
+        sys.exit(f"no track file in {d}")
+    lic = "cc-by" if meta["licence"] == "by" else meta["licence"]
+    return track, lic, meta["credit"], f"{meta['title']} by {meta['creator']} (Openverse, {meta['source']})", meta
 
 
 if __name__ == "__main__":
@@ -248,25 +411,45 @@ if __name__ == "__main__":
     source = M.opt("--source")
     start = float(M.opt("--start", "0"))
     end = M.opt("--end", "natural")
-    if len(sys.argv) == 3 and sys.argv[1] == "analyse":
-        _, info = analyse(sys.argv[2])
+    pos = [a for i, a in enumerate(sys.argv[1:], 1)
+           if not a.startswith("--") and not sys.argv[i - 1].startswith("--")]
+
+    def cut_length(required=True):
+        if durs:
+            return float(durs)
+        specs = [a for a in pos[2:] if a.endswith(".json")]
+        if specs:
+            return float(json.load(open(specs[0], encoding="utf-8"))["duration"])
+        if required:
+            sys.exit("the cut's length: a spec.json or --duration S")
+        return None
+
+    cmd = pos[0] if pos else None
+    if cmd == "analyse" and len(pos) == 2:
+        _, info = analyse(pos[1])
         print(f"{info['bpm']} bpm, {info['duration']} s, {len(info['bars'])} bars, {info['lufs']:.1f} LUFS")
         print("  bars: " + ", ".join(f"{b:.2f}" for b in info["bars"]))
-    elif len(sys.argv) >= 3 and sys.argv[1] == "fit":
-        if licence not in ("standard", "cc-by", "own"):
-            sys.exit("--licence standard | cc-by | own: the track's licence, as YouTube Studio shows it")
-        if licence == "cc-by" and not credit:
-            sys.exit("a CC BY track needs --credit: the attribution text YouTube Studio gives for it")
+    elif cmd == "search" and len(pos) >= 2:
         if not out:
             sys.exit("--out <dir>")
-        if durs:
-            dur = float(durs)
-        elif len(sys.argv) == 4:
-            dur = float(json.load(open(sys.argv[3], encoding="utf-8"))["duration"])
-        else:
-            sys.exit("the cut's length: a spec.json or --duration S")
+        picks = [int(v) for v in M.opt("--pick", "").split(",") if v]
+        cmd_search(pos[1], out, cut_length(False), int(M.opt("--n", "4")), float(M.opt("--seconds", "20")), picks)
+    elif cmd == "approve" and len(pos) == 2:
+        cmd_approve(pos[1])
+    elif cmd == "fit" and len(pos) >= 2:
+        if not out:
+            sys.exit("--out <dir>")
         if end not in ("natural", "fade"):
             sys.exit("--end natural | fade")
-        fit(sys.argv[2], dur, out, licence, credit, source, start, end)
+        dur = cut_length()
+        if os.path.isdir(pos[1]):
+            track, licence, credit, source, meta = folder_track(pos[1])
+            fit(track, dur, out, licence, credit, source, start, end, meta)
+        else:
+            if licence not in ("standard", "cc-by", "cc0", "own"):
+                sys.exit("--licence standard | cc-by | cc0 | own: the track's licence, as its source shows it")
+            if licence == "cc-by" and not credit:
+                sys.exit("a CC BY track needs --credit: the attribution text its source gives")
+            fit(pos[1], dur, out, licence, credit, source, start, end)
     else:
         sys.exit(__doc__)

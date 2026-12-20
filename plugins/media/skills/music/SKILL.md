@@ -1,7 +1,7 @@
 ---
 name: music
-description: Composes original, licence-free music fitted to a video cut. Every sound is synthesised by its scripts (no samples, no download, no AI model), so the track is the user's and Content ID has nothing to match. By default it is natural, acoustic music meant to carry the listener: a modelled grand piano, string sections and soloists, harp, guitars, flute, horn and soft percussion in a concert hall, played with human timing and phrasing (piano-strings, pastoral, fingerstyle, celtic, soaring, folk, jazz, waltz). Electronic and band styles (synthwave, lo-fi, trap, house, techno, dnb, rock, funk…) only on request. It always renders short samples first, in contrasting styles, and composes a full track only from the sample the user picked. The track gets the cut's exact length, sections, hits on its big cuts and a ringing end, then a music-led or bed mix with voice ducking. Use when the user asks for music, a score, a soundtrack or a bed for a video, a teaser, a Short or a highlight, or to change its style.
-argument-hint: '[sample | approve | compose | mix | styles] [spec.json | folder | video]'
+description: Composes original, licence-free music fitted to a video cut, or finds Creative Commons tracks on Openverse (or fits one the user downloaded) and edits them to the cut with their credit. A score is synthesised by its scripts (no samples, no AI model), so it is the user's. By default it is natural, acoustic music meant to carry the listener: a modelled grand piano, strings, harp, guitars, flute, horn and soft percussion in a concert hall, played with human timing and phrasing (piano-strings, pastoral, fingerstyle, celtic, soaring, folk, jazz, waltz). Electronic and band styles (synthwave, lo-fi, house, rock, funk…) only on request. It always offers short samples first, in contrasting styles, and makes a full track only from the one the user picked: the cut's exact length, sections, hits on its big cuts, a ringing end, then a music-led or bed mix with voice ducking. Use when the user asks for music, a score, a soundtrack or a bed for a video, a teaser, a Short or a highlight, or to change its style.
+argument-hint: '[sample | approve | compose | search | fit | mix | styles] [spec.json | folder | video | words]'
 ---
 
 # Music: samples first, then an original score for the cut
@@ -9,12 +9,18 @@ argument-hint: '[sample | approve | compose | mix | styles] [spec.json | folder 
 `M` = this skill's folder, `${CLAUDE_SKILL_DIR}`. Write it out in full in commands. Run every
 command from the repository the user is in: paths are relative to the current folder.
 
-The scripts compose and synthesise everything: `instruments.py` (the sound sources), `styles.py`
-(the recipes), `score.py` (the composer); `acoustic.py` holds the natural instruments and the hall. Nothing is sampled, downloaded or made by an AI model,
-so the track is original and the user's. It needs no licence, and Content ID has no catalogue
-recording to match. **The only other music allowed is a track the user supplies, such as one
-they downloaded from the YouTube Audio Library (below). Never download or pick one off the web
-yourself.**
+Two ways to music, both samples first:
+
+- **An original score** (the default): the scripts compose and synthesise everything:
+  `instruments.py` (the sound sources), `acoustic.py` (the natural instruments and the hall),
+  `styles.py` (the recipes), `score.py` (the composer). Nothing is sampled or made by an AI model, so
+  the track is the user's: no licence, no credit, and Content ID has nothing to match.
+- **A library track** (`library.py`): Creative Commons music found on Openverse, or a track the user
+  downloaded themselves (YouTube Audio Library…), fitted to the cut. Offer it when the user asks
+  for "real" recorded music or a library track, or when no score sample pleased them.
+
+Any other music is off limits: never take a track from anywhere else on the web, and never one
+whose licence the script did not check or the user did not state.
 
 ## The rule: no full track before an approved sample
 
@@ -60,18 +66,20 @@ out/media/.venv/Scripts/python -m pip install numpy      # bin/python outside Wi
 
 `$VENV` below is that venv's python (or `MEDIA_VENV_PY`). Always run it with `-I`.
 
-| Job                                                             | Command                                                                                |
-| --------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| The styles, by family, with their meter, tempo and feel         | `$VENV -I $M/scripts/score.py styles`                                                  |
-| Samples (~15–25 s each) in contrasting styles                   | `$VENV -I $M/scripts/score.py sample [spec.json] --out <dir> [--styles a,b \| --n 4]`  |
-| A short sample (e.g. 5 s: the full groove, then the ending)     | `… score.py sample --out <dir> --styles rock --seconds 5`                              |
-| Record the user's pick                                          | `$VENV -I $M/scripts/score.py approve <dir>/<style>-s<seed>`                           |
-| The full track, from the approved sample                        | `$VENV -I $M/scripts/score.py compose <spec.json> --approved <dir>/approved.json`      |
-| A track the user downloaded: tempo, beats, bars                 | `$VENV -I $M/scripts/library.py analyse <track.mp3>`                                   |
-| …fitted to the cut's length, with its licence and credit        | `$VENV -I $M/scripts/library.py fit <track.mp3> <spec.json> --out <dir> --licence …`   |
-| Candidate hits from a video (scene cuts) or a timeline          | `$VENV -I $M/scripts/music.py cuts <video \| timeline.json> [--min 0.8]`               |
-| Mix: music-led with voice ducking, inserts, mutes               | `$VENV -I $M/scripts/aerial.py mix <cut> <music.wav> --out <file> …`                   |
-| Mix: bed under the cut's sound, or `--lead`                     | `$VENV -I $M/scripts/music.py mix <cut> <music.wav> [--under 8] [--duck 4] [--lead]`   |
+| Job                                                         | Command                                                                               |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| The styles, by family, with their meter, tempo and feel     | `$VENV -I $M/scripts/score.py styles`                                                 |
+| Samples (~15–25 s each) in contrasting styles               | `$VENV -I $M/scripts/score.py sample [spec.json] --out <dir> [--styles a,b \| --n 4]` |
+| A short sample (e.g. 5 s: the full groove, then the ending) | `… score.py sample --out <dir> --styles rock --seconds 5`                             |
+| Record the user's pick                                      | `$VENV -I $M/scripts/score.py approve <dir>/<style>-s<seed>`                          |
+| The full track, from the approved sample                    | `$VENV -I $M/scripts/score.py compose <spec.json> --approved <dir>/approved.json`     |
+| Openverse tracks (CC BY, CC0, public domain) as samples     | `$VENV -I $M/scripts/library.py search "<words>" --out <dir> [spec.json] [--n 4]`     |
+| Record the user's pick of a library track                   | `$VENV -I $M/scripts/library.py approve <dir>/<n>-<title>`                            |
+| The picked track fitted to the cut, with its credit         | `$VENV -I $M/scripts/library.py fit <dir>/<n>-<title> <spec.json> --out <dir>`        |
+| A track the user downloaded, fitted to the cut              | `$VENV -I $M/scripts/library.py fit <track.mp3> <spec.json> --out <dir> --licence …`  |
+| Candidate hits from a video (scene cuts) or a timeline      | `$VENV -I $M/scripts/music.py cuts <video \| timeline.json> [--min 0.8]`              |
+| Mix: music-led with voice ducking, inserts, mutes           | `$VENV -I $M/scripts/aerial.py mix <cut> <music.wav> --out <file> …`                  |
+| Mix: bed under the cut's sound, or `--lead`                 | `$VENV -I $M/scripts/music.py mix <cut> <music.wav> [--under 8] [--duck 4] [--lead]`  |
 
 ## Workflow
 
@@ -103,37 +111,47 @@ out/media/.venv/Scripts/python -m pip install numpy      # bin/python outside Wi
 
 **Natural (the default):**
 
-| Style           | Sound                                                                              |
-| --------------- | ---------------------------------------------------------------------------------- |
-| `piano-strings` | 4/4, 64–76 bpm: grand piano arpeggios, a string section swelling, a cello line, a violin above |
-| `pastoral`      | 4/4, 76–90 bpm: rippling harp, a flute melody over strings, a horn answering, pizzicato bass |
-| `fingerstyle`   | 4/4, 84–98 bpm: fingerpicked steel guitar, a cello singing, shaker and frame drum   |
-| `celtic`        | 6/8: a whistle-like flute over harp and nylon guitar, bodhran, a fiddle             |
-| `soaring`       | 4/4, 70–84 bpm: flowing cellos, high strings, horn melody, choir, timpani swells    |
-| `folk`, `jazz`, `waltz` | strummed guitar and whistle; swing trio with vibes; 3/4 piano, music box and strings |
+| Style                   | Sound                                                                                          |
+| ----------------------- | ---------------------------------------------------------------------------------------------- |
+| `piano-strings`         | 4/4, 64–76 bpm: grand piano arpeggios, a string section swelling, a cello line, a violin above |
+| `pastoral`              | 4/4, 76–90 bpm: rippling harp, a flute melody over strings, a horn answering, pizzicato bass   |
+| `fingerstyle`           | 4/4, 84–98 bpm: fingerpicked steel guitar, a cello singing, shaker and frame drum              |
+| `celtic`                | 6/8: a whistle-like flute over harp and nylon guitar, bodhran, a fiddle                        |
+| `soaring`               | 4/4, 70–84 bpm: flowing cellos, high strings, horn melody, choir, timpani swells               |
+| `folk`, `jazz`, `waltz` | strummed guitar and whistle; swing trio with vibes; 3/4 piano, music box and strings           |
 
 **Electronic and band (only when asked):**
 
-| Family           | Styles                                                                      |
-| ---------------- | --------------------------------------------------------------------------- |
-| retro-electronic | `synthwave` (4/4, gated snare, analog pads, arps), `chiptune` (square waves, noise drums, dry) |
-| hip-hop          | `lofi` (swung boom-bap, Rhodes 9ths, vinyl, tape wobble), `trap` (half-time, 808 slides, hat rolls) |
+| Family           | Styles                                                                                                                                |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| retro-electronic | `synthwave` (4/4, gated snare, analog pads, arps), `chiptune` (square waves, noise drums, dry)                                        |
+| hip-hop          | `lofi` (swung boom-bap, Rhodes 9ths, vinyl, tape wobble), `trap` (half-time, 808 slides, hat rolls)                                   |
 | dance            | `house` (four on the floor, offbeat bass, organ stabs), `techno` (rumble kick, acid line), `dnb` (170+, two-step breaks, reese, rain) |
-| band             | `rock` (overdriven power chords, live kit, solo), `funk` (slap bass, scratch guitar, brass) |
-| atmospheric      | `ambient` (60–72 bpm, lydian pads, choir, bells, wind, 6 s hall)            |
-| world            | `afro` (12/8 bell pattern, congas, kalimba, marimba), `reggae` (one-drop, skank, dub echoes) |
-| orchestral       | `epic` (hybrid trailer: taiko, braams), `tension` (ticking, spiccato, drones) |
-| legacy           | `aerial` (aerial.py, the former default), `mood:cinematic`, `mood:uplifting`, `mood:ambient`, `mood:driving`, `mood:tension` (music.py) |
-
-The `aerial` and `mood:*` engines sounded alike from one track to the next (the user's verdict,
-2026-12). Offer them only when the user asks for that sound.
+| band             | `rock` (overdriven power chords, live kit, solo), `funk` (slap bass, scratch guitar, brass)                                           |
+| atmospheric      | `ambient` (60–72 bpm, lydian pads, choir, bells, wind, 6 s hall)                                                                      |
+| world            | `afro` (12/8 bell pattern, congas, kalimba, marimba), `reggae` (one-drop, skank, dub echoes)                                          |
+| orchestral       | `epic` (hybrid trailer: taiko, braams), `tension` (ticking, spiccato, drones)                                                         |
 
 **Blending.** Any field of a style can be overridden from the spec's `override` (deep-merged), in a
 sample spec, and the approval carries it into the full track:
 
 ```json
-{ "style": "lofi", "override": { "kit": "808", "bpm": [84, 92], "swing": 0.15, "texture": "rain",
-  "lead": { "inst": "flute", "min": 2, "oct": 5, "rhythm": "long", "scale": "penta" } } }
+{
+  "style": "lofi",
+  "override": {
+    "kit": "808",
+    "bpm": [84, 92],
+    "swing": 0.15,
+    "texture": "rain",
+    "lead": {
+      "inst": "flute",
+      "min": 2,
+      "oct": 5,
+      "rhythm": "long",
+      "scale": "penta"
+    }
+  }
+}
 ```
 
 Fields: `meter` [beats, steps a beat], `bpm`, `keys` (a note and major, minor, dorian, phrygian,
@@ -150,23 +168,30 @@ reverse, snare-roll, chip, swell, none). The pattern syntax, instruments and kit
 
 ## When a video gets music
 
-| Format                                  | Music by default                                                                    |
-| --------------------------------------- | ----------------------------------------------------------------------------------- |
-| Teaser, quick showcase, B-roll reel     | Yes: it carries the pace. B-roll and wordless teasers are music-led.                |
-| Full showcase                           | Yes, as a bed, and leading in the 10–20 s music-led sections between features.      |
-| Shorts / TikTok / Reels                 | Yes, music-led, a hit on the hook's first cut and one on the end card.              |
-| Highlight cut                           | Yes, music-led, the game sound under it and up for spoken lines.                    |
-| Tutorial, release announcement          | No: the voice and the UI lead. Only when the user asks (then a calm style, deep under). |
-| Full flight / gameplay cut              | No: the game sound is the show. Only when the user asks.                            |
+| Format                              | Music by default                                                                        |
+| ----------------------------------- | --------------------------------------------------------------------------------------- |
+| Teaser, quick showcase, B-roll reel | Yes: it carries the pace. B-roll and wordless teasers are music-led.                    |
+| Full showcase                       | Yes, as a bed, and leading in the 10–20 s music-led sections between features.          |
+| Shorts / TikTok / Reels             | Yes, music-led, a hit on the hook's first cut and one on the end card.                  |
+| Highlight cut                       | Yes, music-led, the game sound under it and up for spoken lines.                        |
+| Tutorial, release announcement      | No: the voice and the UI lead. Only when the user asks (then a calm style, deep under). |
+| Full flight / gameplay cut          | No: the game sound is the show. Only when the user asks.                                |
 
 ## The spec
 
 ```json
-{ "duration": 62.0,
-  "sections": [{ "name": "intro", "at": 0, "energy": 1 }, { "name": "build", "at": 5, "energy": 2 },
-               { "name": "hero", "at": 29.5, "energy": 3 }, { "name": "outro", "at": 56, "energy": 0 }],
-  "hits": [5.0, 29.5, { "at": 41.2, "soft": true }, 56.0], "end": "ring",
-  "approved": "out/media/<project>/music/samples/approved.json" }
+{
+  "duration": 62.0,
+  "sections": [
+    { "name": "intro", "at": 0, "energy": 1 },
+    { "name": "build", "at": 5, "energy": 2 },
+    { "name": "hero", "at": 29.5, "energy": 3 },
+    { "name": "outro", "at": 56, "energy": 0 }
+  ],
+  "hits": [5.0, 29.5, { "at": 41.2, "soft": true }, 56.0],
+  "end": "ring",
+  "approved": "out/media/<project>/music/samples/approved.json"
+}
 ```
 
 - `duration`: the cut's length exactly (ffprobe, or the timeline's `end`).
@@ -237,45 +262,49 @@ cut's sound and ducks `--duck` dB more under it; `--lead` makes it music-led wit
 Finding spoken lines, checking them after the mix and captioning them belong to the studio
 (`speech.mjs`, `captions.mjs`, its `flight-cut.md`).
 
-## A track from the YouTube Audio Library
+## A library track
 
-The Audio Library (YouTube Studio > Audio Library, signed in to the user's channel) has no API:
-neither this skill nor a script can browse or download it, and you must not try to automate the
-user's signed-in YouTube session. What the skill does is help the user choose, then use what they
-download:
+**Openverse** (openverse.org, WordPress's search of openly licensed media) indexes Creative Commons
+music from Jamendo, Freesound, ccMixter and Wikimedia. `library.py search` asks its public API for
+music whose licence lets an edited video use it on any platform, commercial use included: **CC BY,
+CC0 and public domain only**. It leaves out NC (the user's videos promote add-ons), ND (cutting a
+track to a cut and syncing it to a picture is an adaptation) and SA (the video would have to be
+under CC BY-SA).
 
-1. **Help them search.** From the video's brief, suggest the Studio filters to try: genre (Cinematic,
-   Ambient, Classical, Country & Folk…), mood (Inspirational, Calm, Happy, Dramatic…), a duration at
-   least the cut's length, and the licence. Default to natural, acoustic tracks (see above).
-2. **They listen and download**, in Studio. Picking a track there is their approval of it: the
-   sample-first rule is met by their listening, so fit and mix it directly.
-3. **Licence.** Ask what Studio shows for it and pass it to `fit`:
-   - `standard` (YouTube Audio Library licence, no attribution): for videos on YouTube. Using it
-     elsewhere (TikTok, Reels, X, Discord, flightsim.to) may not be allowed: tell the user, and
-     for those platforms prefer a CC BY track or an original score.
-   - `cc-by` (Creative Commons Attribution): any platform, with the credit Studio gives ("Copy
-     attribution") in the description of every video that uses it. `fit` requires `--credit` and
-     writes `credit.txt`; put it in the publish copy.
-   - `own`: a track the user owns or licensed elsewhere. Note the terms in the package.
-   Terms can change: the licence shown in Studio for that track, at download, is the one that
-   counts. Never tell the user a track is cleared on your own judgement.
-4. **Fit** it to the cut: `library.py fit <track> <spec.json> --out <project>/music/full --licence …`.
-   A longer track loses one stretch from its middle and keeps its own intro and ending; a shorter
-   one repeats a stretch of its middle. Each edit lands where the groove and the sound match best,
-   with a crossfade, and reports its rhythm match: **under 0.6, warn the user and have them listen
-   to the edit**, or use `--end fade` (no edit, a fade-out) or another `--start`. Tempo detection
-   is reliable on music with a beat and can be wrong on free-flowing music; the edits do not
-   depend on it.
-5. **Mix** it like a score (`aerial.py mix` or `music.py mix`). Cut the picture on its bars
-   (`music.json` lists them). Hits cannot be placed in a track: move the cuts onto its strong beats
-   instead.
+1. **Search** in English, from the brief: an instrument, a mood, a genre ("calm piano", "acoustic
+   guitar folk", "orchestral uplifting"). It lists the usable results, then downloads 3–4 (one per
+   creator, long enough for the cut, or `--pick 2,5` from the list) into `<project>/music/library/`
+   with a 20 s `sample.wav` each and a `meta.json` (title, creator, licence, links, the credit).
+2. **Ask**, as for score samples: the path of every `sample.wav`, its title, creator and licence.
+   Stop until the user picks one; `library.py approve <folder>` only on their words. `fit` refuses
+   a track without it.
+3. **Fit** the picked folder to the cut: the licence and credit come from `meta.json`.
+4. **Credit.** CC BY: `credit.txt` (title, creator, link, licence) goes in the description of every
+   video that uses it, on every platform. CC0 and public domain need none.
 
-Audio Library tracks are known to Content ID as library music; a claim on one is usually released.
-If a claim appears, the user disputes it in Studio with the licence.
+Openverse lists what the providers declare. If the user doubts a track, open its `landing` page
+from `meta.json` with them. Anonymous searches are limited to about 10 a day; with the user's own
+Openverse API credentials (registered by them, at api.openverse.org, `/v1/auth_tokens/register/`)
+in `OPENVERSE_CLIENT_ID` and `OPENVERSE_CLIENT_SECRET`, far more. Never register for them. The files
+come from the providers' hosts (Jamendo's storage, Freesound's CDN…), which must be reachable too.
+
+**A track the user downloaded** (the YouTube Audio Library in YouTube Studio, which has no API and
+needs their sign-in, so you cannot browse it; or any track they hold the rights to): their picking
+it there is their approval. Suggest Studio's filters from the brief (genre, mood, a duration at
+least the cut's, the licence), then fit it with the licence Studio shows: `standard` (YouTube
+only; on other platforms prefer a CC BY track or a score), `cc-by` with `--credit` (Studio's "Copy
+attribution"), `cc0`, or `own`. Never tell the user a track is cleared on your own judgement.
+
+**How fit edits it.** A longer track loses one stretch from its middle and keeps its own intro and
+ending; a shorter one repeats a stretch of its middle. Each edit lands where the groove and the
+sound match best, with a crossfade, and reports its rhythm match: **under 0.6, warn the user and
+have them listen to the edit**, or use `--end fade` (no edit, a fade-out) or another `--start`.
+Tempo detection is reliable on music with a beat and can be wrong on free-flowing music; the edits
+do not depend on it. Mix it like a score; hits cannot be placed in a track, so move the cuts onto
+its strong beats (`music.json` lists its bars).
 
 ## Credit
 
-An original score is the user's own, so no credit is needed (a library track: see its licence
-above). The package says how it was made (style,
+An original score is the user's own, so no credit is needed (a library track: its licence, above). The package says how it was made (style,
 seed, key, override, spec) so it can be made again. If the user wants a line in a description:
 "Music: original score made for this video."
