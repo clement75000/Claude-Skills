@@ -3,6 +3,7 @@ sample the user approved.
 
     <venv python> -I score.py styles                                    # the styles, by family
     <venv python> -I score.py sample [spec.json] --out <dir> [--styles a,b,c | --n 4] [--seed N] [--key K]
+                                     [--seconds S]   # a short sample: the full groove, then the ending
     <venv python> -I score.py approve <dir>/<sample>                    # ONLY after the user picked it
     <venv python> -I score.py compose <spec.json> --approved <dir>/approved.json [--out <dir>]
 
@@ -750,9 +751,14 @@ def list_styles():
         print(f"  {k:<15} {v}")
 
 
-def sample_spec(st, bpm):
+def sample_spec(st, bpm, seconds=None):
     beats = st["meter"][0] if st else 4
     bar = beats * 60 / bpm
+    if seconds:  # a short sample: the full groove straight away, then the ending
+        ring = min(max(1.2, 0.3 * seconds), bar)
+        return {"duration": round(seconds, 3), "bpm": bpm, "end": "ring", "hits": [],
+                "sections": [{"name": "groove", "at": 0, "energy": 3},
+                             {"name": "ending", "at": round(seconds - ring, 3), "energy": 0}]}
     nb3 = 4 if bar < 3 else 2
     intro = 2 * bar
     groove = intro + nb3 * bar
@@ -784,7 +790,7 @@ def pick_styles(n, seed, first=None):
     return out
 
 
-def cmd_sample(spec, out_dir, names, n, seed, key):
+def cmd_sample(spec, out_dir, names, n, seed, key, seconds=None):
     names = names or pick_styles(n, seed, spec.get("style"))
     seen, made = {}, []
     for name in names:
@@ -795,7 +801,7 @@ def cmd_sample(spec, out_dir, names, n, seed, key):
         rng = np.random.default_rng(s_seed)
         lo, hi = st["bpm"] if st else M.MOODS[name.split(":", 1)[1]]["bpm"] if name.startswith("mood:") else (100, 116)
         bpm = float(spec["bpm"]) if isinstance(spec.get("bpm"), (int, float)) else round(float(rng.uniform(lo, hi)), 1)
-        sp = sample_spec(st, bpm)
+        sp = sample_spec(st, bpm, seconds)
         if key or spec.get("key"):
             sp["key"] = key or spec["key"]
         elif name == "aerial":
@@ -888,6 +894,7 @@ if __name__ == "__main__":
     nn = int(M.opt("--n", "4"))
     key = M.opt("--key")
     approved = M.opt("--approved")
+    seconds = M.opt("--seconds")
     if len(sys.argv) < 2:
         sys.exit(__doc__)
     mode = sys.argv[1]
@@ -897,7 +904,8 @@ if __name__ == "__main__":
         spec = json.load(open(sys.argv[2], encoding="utf-8")) if len(sys.argv) > 2 else {}
         if not out:
             sys.exit("--out <dir> for the samples")
-        cmd_sample(spec, out, names.split(",") if names else None, nn, int(seed or spec.get("seed", 1)), key)
+        cmd_sample(spec, out, names.split(",") if names else None, nn, int(seed or spec.get("seed", 1)), key,
+                   float(seconds) if seconds else None)
     elif mode == "approve" and len(sys.argv) == 3:
         cmd_approve(sys.argv[2])
     elif mode == "compose" and len(sys.argv) == 3:

@@ -40,6 +40,7 @@ out/media/.venv/Scripts/python -m pip install numpy      # bin/python outside Wi
 | --------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | The styles, by family, with their meter, tempo and feel         | `$VENV -I $M/scripts/score.py styles`                                                  |
 | Samples (~15–25 s each) in contrasting styles                   | `$VENV -I $M/scripts/score.py sample [spec.json] --out <dir> [--styles a,b \| --n 4]`  |
+| A short sample (e.g. 5 s: the full groove, then the ending)     | `… score.py sample --out <dir> --styles rock --seconds 5`                              |
 | Record the user's pick                                          | `$VENV -I $M/scripts/score.py approve <dir>/<style>-s<seed>`                           |
 | The full track, from the approved sample                        | `$VENV -I $M/scripts/score.py compose <spec.json> --approved <dir>/approved.json`      |
 | Candidate hits from a video (scene cuts) or a timeline          | `$VENV -I $M/scripts/music.py cuts <video \| timeline.json> [--min 0.8]`               |
