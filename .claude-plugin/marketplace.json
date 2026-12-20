@@ -14,9 +14,9 @@
     {
       "name": "media",
       "source": "./plugins/media",
-      "description": "Promotional media for MSFS add-ons: plan, film, narrate, edit, thumbnails and publish copy (studio), and recording sim sessions (sim-session).",
+      "description": "Promotional media for MSFS add-ons: plan, film, narrate, edit, thumbnails and publish copy (studio), original music in many styles, sample first (music), and recording sim sessions (sim-session).",
       "category": "productivity",
-      "tags": ["video", "ffmpeg", "msfs", "youtube"]
+      "tags": ["video", "ffmpeg", "msfs", "youtube", "music"]
     },
     {
       "name": "ui",

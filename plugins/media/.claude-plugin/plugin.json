@@ -1,9 +1,9 @@
 {
   "name": "media",
-  "description": "Promotional media for MSFS add-ons (Shot Director, Remote Cockpit): concept, filming, narration, editing, thumbnails and publish copy; and recording sim sessions as raw footage.",
+  "description": "Promotional media for MSFS add-ons (Shot Director, Remote Cockpit): concept, filming, narration, editing, thumbnails and publish copy; original music in many styles, sample first; and recording sim sessions as raw footage.",
   "author": { "name": "clement75000", "url": "https://github.com/clement75000" },
   "homepage": "https://github.com/clement75000/Claude-Skills",
   "repository": "https://github.com/clement75000/Claude-Skills",
   "license": "GPL-3.0-only",
-  "keywords": ["video", "ffmpeg", "msfs", "youtube", "thumbnails"]
+  "keywords": ["video", "ffmpeg", "msfs", "youtube", "thumbnails", "music"]
 }

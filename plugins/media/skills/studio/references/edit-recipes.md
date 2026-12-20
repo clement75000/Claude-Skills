@@ -21,8 +21,7 @@ recording.
    placed on the timeline stay right. The script joins in chunks of 12, because one graph decoding
    ~100 1080p files runs out of memory. Don't put fades inside the beats: only a fade up from black
    at 0:00 and down to black at the very end.
-4. **Logo**, then the **music** (`music.py mix`: an original score composed for the cut, see
-   `music.md`, or a track the user supplies; never pick one off the web yourself), then the
+4. **Logo**, then the **music** (the music skill: an original score composed for the cut, or a track the user supplies; never pick one off the web yourself), then the
    **narration** (`narrate.py mix`, which ducks the music and the game together under the voice).
 5. **Check** (end of this file).
 
@@ -245,7 +244,7 @@ Templates in `templates/`. Copy one per use, change the text, keep the brand (`p
 - Silences: `ffmpeg -i cut.mp4 -af silencedetect=noise=-45dB:d=2 -f null -`. A near-silent
   exterior (high orbit, crane) gets a bed: a few seconds of steady engine or wind from the same
   recording, looped with crossfades, ~10 dB under the normal level. Or a music bed
-  (`music.py mix`).
+  (the music skill's `music.py mix`).
 - Offline voice: Piper (`pip install piper-tts`, voices `en_US-hfc_female-medium`,
   `en_GB-cori-high`). It sounds less natural, so tell the user about the trade-off.
 

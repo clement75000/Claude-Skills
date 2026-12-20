@@ -11,7 +11,7 @@
 // refined span of the whole of it.
 // and prints them. "from"/"to" are refined: whisper's times are coarse (±1–2 s, chunked by
 // --queue seconds); the refinement finds where the 250–3500 Hz band rises above the floor around
-// each line. Feed them to aerial.py --voice / --insert and to captions.mjs.
+// each line. Feed them to the music skill (aerial.py --voice / --insert) and to captions.mjs.
 //
 // Whisper invents text in music, engine noise and silence. "doubt" flags a line with no speech
 // energy above the floor, or a repeat of the line before. Never use a line you have not checked:

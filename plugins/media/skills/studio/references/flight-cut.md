@@ -190,8 +190,8 @@ the travelling plans the pilot played (crane reveal, gate orbit, taxi follow, hi
 runway, air flyby, head-on pass…), cut next to that phase's app moment with the inset off. Pick
 the best 5 s of each plan on a 1 fps sheet. These are excerpts, so the plans stay in `dropShots`;
 shorten the app moments (8 s is enough) to make room rather than going past 120 s. A near-silent
-excerpt (crane, orbit) gets a `bed`. Then score it like the short (below): an `aerial.py` score,
-music-led, with the captain's announcements as inserts and captions (`music.md`) →
+excerpt (crane, orbit) gets a `bed`. Then score it like the short (below): a music-led score from the music skill (samples
+first), with the captain's announcements as inserts and captions (the music skill) →
 `highlight-music.mp4`. The full cut gets music only when the user
 asks.
 
@@ -210,7 +210,7 @@ user's rules after two rounds:
 - **A hook in the first 2 s**: the most striking exterior (into the sun, a glint, a low pass)
   with the route as `title` and one short `sub`. One-line titles only; a two-line title collided
   with the sub. The closing shot is a calm exterior with "REMOTE COCKPIT" (the outro).
-- **The captain's voice is the spine** (`music.md`, Aerial): the welcome PA on the gate shots,
+- **The captain's voice is the spine** (the music skill, Aerial): the welcome PA on the gate shots,
   "arm doors and cross-check" on the push, "prepare for takeoff" on the lineup, the cruise PA over
   the cruise, "prepare the cabin for arrival" on the descent, the "50, 40, 30, 20, retard"
   callouts over the real touchdown (that clip's own sound, `--voice`). Find them with
@@ -218,9 +218,9 @@ user's rules after two rounds:
   (`--mute`), and burn them in with `captions.mjs` (label "CAPTAIN" or "A320 CALLOUTS", the exact
   quote, on screen for the whole line). Plan the clip order so each voice falls on its phase's
   picture.
-- **The score is `aerial.py`, music-led**, arranged on the voices: energy 1 under them, 3 on the
-  takeoff and the rollout, a hit on the hook's first cut, the rotation, the touchdown and the
-  outro. Give the user 2–3 candidates (seeds, a minor key).
+- **The score is music-led** (the music skill), arranged on the voices: energy 1 under them, 3 on
+  the takeoff and the rollout, a hit on the hook's first cut, the rotation, the touchdown and the
+  outro. Samples in 3–4 contrasting styles first; the full score only from the one the user picks.
 - **Check before handing over**: frames at 10 % and 90 % of every clip, `speech.mjs` on the
   finished mix (every line readable, no stray PA fragment), no silence over 2 s.
 - `"layout": "split"` where the app is used: a yellow `label` (phase · key fact) and one or two

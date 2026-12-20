@@ -2,7 +2,7 @@
 
     <venv python> -I music.py moods                                     # the moods and their layers
     <venv python> -I music.py cuts <video | timeline.json> [--min 0.8]  # candidate hits
-    <venv python> -I music.py compose <spec.json> [--out <dir>] [--seed N]
+    (compose: through score.py, from a sample the user approved; the moods are its "mood:<name>" styles)
     <venv python> -I music.py mix <video> <music.wav> [--out <file>] [--under 8] [--duck 4] [--lead]
                                                        [--at 0] [--no-master]
 
@@ -806,10 +806,9 @@ if __name__ == "__main__":
                 print(f"    energy {e}: {', '.join(sorted(layers))}")
     elif mode == "cuts" and len(sys.argv) == 3:
         cuts(sys.argv[2], min_gap)
-    elif mode == "compose" and len(sys.argv) == 3:
-        spec = json.load(open(sys.argv[2], encoding="utf-8"))
-        s = int(seed) if seed is not None else int(spec.get("seed", 1))
-        compose(spec, out or os.path.dirname(os.path.abspath(sys.argv[2])), s)
+    elif mode == "compose":
+        sys.exit("compose through score.py: samples first (score.py sample --styles mood:<name>), the user "
+                 "picks one, score.py approve, then score.py compose --approved")
     elif mode == "mix" and len(sys.argv) == 4:
         mix(sys.argv[2], sys.argv[3], out or os.path.splitext(sys.argv[2])[0] + "-music.mp4",
             under, duck, lead, at, not no_master)

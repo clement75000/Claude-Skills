@@ -1,12 +1,12 @@
 """Aerial: a modern, wide, airy score (the default for Shorts, highlights and showcases), synthesised
 from oscillators and noise. The moods of music.py sound dated next to it (user, 2026-12-17).
 
-    <venv python> -I aerial.py compose <spec.json> --out <dir> [--seed N]
+    (compose: through score.py, style "aerial", from a sample the user approved)
     <venv python> -I aerial.py mix <video> <music.wav> --out <file> [--voice t0-t1,...]
                                    [--insert a-b@d,... --source <video with the lines>] [--mute t0-t1,...]
                                    [--game-under 7] [--voice-up 7] [--music-duck 10]
 
-Built on the studio's music.py (oscillators, filters, tempo fit, reverb, limiter); nothing sampled.
+Built on music.py beside it (oscillators, filters, tempo fit, reverb, limiter); nothing sampled.
 Layers: supersaw chords with add9 voicings in a long stereo hall, side-chain pumping, a sub bass,
 a bell pluck through a ping-pong delay, a formant "vocal chop" lead, half-time drums with a big
 snare, wind and shimmer air, reverse swells into the hits and sub drops on them.
@@ -377,9 +377,9 @@ if __name__ == "__main__":
     ins = M.opt("--insert", "")
     mut = M.opt("--mute", "")
     src = M.opt("--source")
-    if len(sys.argv) >= 3 and sys.argv[1] == "compose":
-        spec = json.load(open(sys.argv[2], encoding="utf-8"))
-        compose(spec, out or os.path.dirname(os.path.abspath(sys.argv[2])), int(seed or spec.get("seed", 1)))
+    if len(sys.argv) >= 2 and sys.argv[1] == "compose":
+        sys.exit("compose through score.py: samples first (score.py sample --styles aerial), the user picks "
+                 "one, score.py approve, then score.py compose --approved")
     elif len(sys.argv) >= 4 and sys.argv[1] == "mix":
         win = [tuple(float(v) for v in p.split("-")) for p in voice.split(",") if p]
         insl = []
