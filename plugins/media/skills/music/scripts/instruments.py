@@ -11,6 +11,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # music.py, beside this file
+import acoustic as A  # noqa: E402
 import music as M  # noqa: E402
 import numpy as np  # noqa: E402
 
@@ -506,6 +507,16 @@ INSTRUMENTS = {
 }
 
 
+# The acoustic models replace the synth piano, strings, flute, horn and guitar under the same names;
+# the synth versions stay reachable as synth-*.
+INSTRUMENTS.update({"synth-strings": i_strings, "synth-flute": i_flute, "synth-piano": i_piano,
+                    "synth-guitar": i_guitar, "synth-horn": i_horn})
+INSTRUMENTS.update(A.INSTRUMENTS)
+INSTRUMENTS.update({"piano": A.i_grand, "guitar": A.i_guitar_steel})
+NATURAL = set(A.INSTRUMENTS) | {"piano", "guitar", "choir", "organ", "marimba", "kalimba", "vibes", "musicbox",
+                                "upright", "finger", "epiano"}
+
+
 def play(name, ms, dur, vel, rng, peak=0.8, **ctx):
     """A note or chord (`ms` a MIDI note or a list) on an instrument, scaled to `peak` * vel."""
     if name not in INSTRUMENTS:
@@ -581,6 +592,7 @@ def drum(voice, kit, rng, root=None):
              "rumble": lambda: _kick(rng, 200, 48, 0.02, 0.3, 0.3, 0.5, 2.0),
              "chip": lambda: crush(_kick(rng, 300, 60, 0.02, 0.12, 0.0, 0.2), 5, 4),
              "orch": lambda: _membrane(60, 0.6, 0.5, 0.3, rng, 1.2),
+             "soft": lambda: filt(_membrane(52, 0.5, 0.3, 0.1, rng, 1.0), hi=900),
              "lofi": lambda: filt(_kick(rng, 140, 52, 0.02, 0.22, 0.3, 0.4), hi=2500),
              "brush": lambda: _kick(rng, 120, 55, 0.02, 0.18, 0.05, 0.35) * 0.6,
              }.get(k, lambda: _kick(rng, 130, 56, 0.016, 0.22, 0.4, 0.45))()
@@ -638,13 +650,14 @@ def drum(voice, kit, rng, root=None):
         y = _membrane(68, 0.7, 0.6, 0.35, rng, 1.6)
         y += filt(rng.standard_normal(len(y)), hi=700) * np.exp(-secs(len(y)) / 0.12) * 0.4
     elif voice == "timp":
-        f = hz(root if root is not None else 38)
-        n = n_of(2.0)
-        t = secs(n)
-        y = (sine(f, n) + 0.5 * sine(f * 1.504, n) + 0.3 * sine(f * 1.742, n)) * np.exp(-t / 0.9)
-        y += filt(rng.standard_normal(n), hi=900) * np.exp(-t / 0.03) * 0.3
+        y = A.timpani(rng, hz(root if root is not None else 38))
     elif voice == "stomp":
         y = _kick(rng, 110, 60, 0.02, 0.12, 0.2, 0.3) + 0.4 * filt(rng.standard_normal(n_of(0.3)), hi=900) * np.exp(-secs(n_of(0.3)) / 0.04)
+    elif voice == "frame":  # bodhran / frame drum, played with a tipper
+        y = _membrane(95, 0.16, 0.25, 0.15, rng, 0.5)
+        y[:n_of(0.3)] += 0.3 * _membrane(210, 0.05, 0.1, 0.0, None, 0.3)
+    elif voice == "soft-cym":
+        y = A.soft_cymbal(rng)
     elif voice == "tick":
         n = n_of(0.03)
         y = filt(rng.standard_normal(n), lo=3000, hi=9000) * np.exp(-secs(n) / 0.004)
@@ -657,7 +670,7 @@ def drum(voice, kit, rng, root=None):
     return norm(y, 0.9)
 
 
-KITS = ["808", "909", "deep", "rumble", "acoustic", "brush", "lofi", "gated", "chip", "orch", "hand", "tick",
+KITS = ["soft", "808", "909", "deep", "rumble", "acoustic", "brush", "lofi", "gated", "chip", "orch", "hand", "tick",
         "disco", "breaks"]
 
 
@@ -695,6 +708,11 @@ def impact(kind, rng, root=38):
         n = n_of(0.6)
         t = secs(n)
         return crush(filt(rng.standard_normal(n), hi=3000) * np.exp(-t / 0.18) + pulse(110 * (1 + 2 * np.exp(-t / 0.05)), n) * np.exp(-t / 0.15) * 0.5, 4, 4)
+    if kind == "orchestral":  # timpani and a soft cymbal: the arrival of a phrase, not a trailer hit
+        a = A.timpani(rng, hz(root), 2.5)
+        c = A.soft_cymbal(rng, 3.0)
+        n = max(len(a), len(c))
+        return np.pad(a, (0, n - len(a))) + 0.3 * np.pad(c, (0, n - len(c)))
     if kind == "gentle":
         c = S.crash() * 0.6
         b = i_bell([root + 36], 2.0, 0.7, rng, {})
@@ -703,7 +721,7 @@ def impact(kind, rng, root=38):
     sys.exit(f"impact {kind!r}?")
 
 
-def riser(kind, length, rng, beat=0.5):
+def riser(kind, length, rng, beat=0.5, root=38):
     """Into a hard hit. noise | reverse | snare-roll | chip | swell | none."""
     n = n_of(length)
     t = secs(n)
@@ -716,6 +734,11 @@ def riser(kind, length, rng, beat=0.5):
         c = M.Synth(rng).crash()[::-1]
         c = c[-n:] if len(c) >= n else np.pad(c, (n - len(c), 0))
         return c * 1.6
+    if kind == "cym-roll":
+        return A.cymbal_roll(rng, length)
+    if kind == "timp-roll":
+        y = A.timp_roll(rng, hz(root), length)
+        return y[:n] if len(y) >= n else np.pad(y, (0, n - len(y)))
     if kind == "swell":
         return filt(rng.standard_normal(n), lo=400, hi=5000) * x ** 3 * 0.35
     if kind == "snare-roll":

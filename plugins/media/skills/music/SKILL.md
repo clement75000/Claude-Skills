@@ -1,6 +1,6 @@
 ---
 name: music
-description: Composes original, licence-free music in many styles and fits it to a video cut. Every sound is synthesised by its scripts (oscillators, plucked-string and modal models, FM, noise; no samples, no download, no AI model), so the track is the user's and Content ID has nothing to match. Seventeen styles that sound different from each other (synthwave, lo-fi, trap, house, techno, drum & bass, rock, folk, jazz, ambient, chiptune, afro 12/8, reggae, funk, epic, tension, waltz 3/4) plus the older aerial and mood engines, each with its own meter, groove, swing, harmony, instruments, space and master; any field can be blended. It always renders short samples first, in contrasting styles, and composes a full track only from the sample the user picked. The track gets the cut's exact length, sections, hits on its big cuts and a ringing end, then a music-led or bed mix with voice ducking. Use when the user asks for music, a score, a soundtrack or a bed for a video, a teaser, a Short or a highlight, or to change its style.
+description: Composes original, licence-free music fitted to a video cut. Every sound is synthesised by its scripts (no samples, no download, no AI model), so the track is the user's and Content ID has nothing to match. By default it is natural, acoustic music meant to carry the listener: a modelled grand piano, string sections and soloists, harp, guitars, flute, horn and soft percussion in a concert hall, played with human timing and phrasing (piano-strings, pastoral, fingerstyle, celtic, soaring, folk, jazz, waltz). Electronic and band styles (synthwave, lo-fi, trap, house, techno, dnb, rock, funk…) only on request. It always renders short samples first, in contrasting styles, and composes a full track only from the sample the user picked. The track gets the cut's exact length, sections, hits on its big cuts and a ringing end, then a music-led or bed mix with voice ducking. Use when the user asks for music, a score, a soundtrack or a bed for a video, a teaser, a Short or a highlight, or to change its style.
 argument-hint: '[sample | approve | compose | mix | styles] [spec.json | folder | video]'
 ---
 
@@ -10,7 +10,7 @@ argument-hint: '[sample | approve | compose | mix | styles] [spec.json | folder 
 command from the repository the user is in: paths are relative to the current folder.
 
 The scripts compose and synthesise everything: `instruments.py` (the sound sources), `styles.py`
-(the recipes), `score.py` (the composer). Nothing is sampled, downloaded or made by an AI model,
+(the recipes), `score.py` (the composer); `acoustic.py` holds the natural instruments and the hall. Nothing is sampled, downloaded or made by an AI model,
 so the track is original and the user's. It needs no licence, and Content ID has no catalogue
 recording to match. **The only other music allowed is a track the user supplies. Never pick one
 off the web.**
@@ -23,6 +23,29 @@ compose` refuses to run without an `approved.json`, and only `score.py approve` 
 conversation. Never pick or approve a sample for them, not even "the best one", and not to save
 time. If they want changes, render new samples (another style, seed, key or override) and ask
 again.
+
+## The sound: natural first
+
+The user wants music that sounds **natural, easy and pleasant to listen to, and carries the
+listener away**, never the feel of electronic synth music (their verdict on a first rock sample,
+2026-12: "too electronic"). So:
+
+- Offer the **natural styles** by default: `sample` without `--styles` picks only from them. Offer an
+  electronic or band style only when the user names one (or set `"electronic": true` in the
+  sample spec).
+- Their instruments are models of real ones (`acoustic.py`): a grand piano with stretched,
+  beating partials, a hammer and a soundboard; string sections where every player has their own
+  vibrato, drift and bow noise, through a violin or cello body; solo cello and violin with legato
+  slides; harp and guitars as plucked strings with a body; a breathy flute; a warm horn; timpani,
+  a soft cymbal, bodhran and shaker. The names `piano`, `strings`, `guitar`, `flute`, `horn` now
+  mean these; the old synth versions are `synth-*`.
+- They are **played, not sequenced**: timing a few ms off the grid, chords rolled, velocities that
+  swell and fall with each four-bar phrase (`dynamics`), lyrical melodies that move by step in an
+  arch and end on a held chord tone, legato between notes.
+- They sit in a **concert hall** (early reflections, a tail whose highs die first), with no
+  saturation, side-chain, drops or noise risers; a hit is a timpani stroke and a soft cymbal.
+
+Rendering the natural styles is slower: about 1 to 1.5 s of computing per second of music.
 
 ## Setup
 
@@ -50,10 +73,10 @@ out/media/.venv/Scripts/python -m pip install numpy      # bin/python outside Wi
 ## Workflow
 
 1. **Listen to the brief.** What the video is, its mood, and any style the user names. Read
-   `score.py styles`. When nothing is named, contrast is the point: the samples must differ in
-   rhythm, tempo, meter and colour, not be variations of one sound.
-2. **Samples.** Render 3–4 into `<project>/music/samples/`. Without `--styles`, `sample` takes one
-   style per family (seeded), plus the spec's `style` if it names one. With `--styles a,b,c`, they
+   `score.py styles`. When nothing is named, offer natural styles that contrast with each other
+   (instruments, tempo, meter, colour), not variations of one sound.
+2. **Samples.** Render 3–4 into `<project>/music/samples/`. Without `--styles`, `sample` takes
+   natural styles from different families (seeded), plus the spec's `style` if it names one. With `--styles a,b,c`, they
    are yours; a style named twice gets two seeds. `--key` fixes the key. `sample` prints each
    sample's fingerprint and the distance between every pair: **under 1.0 means too alike**, so
    swap one for a style from another family. Read each `sample-wave.png` and
@@ -75,16 +98,28 @@ out/media/.venv/Scripts/python -m pip install numpy      # bin/python outside Wi
 
 ## Styles
 
+**Natural (the default):**
+
+| Style           | Sound                                                                              |
+| --------------- | ---------------------------------------------------------------------------------- |
+| `piano-strings` | 4/4, 64–76 bpm: grand piano arpeggios, a string section swelling, a cello line, a violin above |
+| `pastoral`      | 4/4, 76–90 bpm: rippling harp, a flute melody over strings, a horn answering, pizzicato bass |
+| `fingerstyle`   | 4/4, 84–98 bpm: fingerpicked steel guitar, a cello singing, shaker and frame drum   |
+| `celtic`        | 6/8: a whistle-like flute over harp and nylon guitar, bodhran, a fiddle             |
+| `soaring`       | 4/4, 70–84 bpm: flowing cellos, high strings, horn melody, choir, timpani swells    |
+| `folk`, `jazz`, `waltz` | strummed guitar and whistle; swing trio with vibes; 3/4 piano, music box and strings |
+
+**Electronic and band (only when asked):**
+
 | Family           | Styles                                                                      |
 | ---------------- | --------------------------------------------------------------------------- |
 | retro-electronic | `synthwave` (4/4, gated snare, analog pads, arps), `chiptune` (square waves, noise drums, dry) |
 | hip-hop          | `lofi` (swung boom-bap, Rhodes 9ths, vinyl, tape wobble), `trap` (half-time, 808 slides, hat rolls) |
 | dance            | `house` (four on the floor, offbeat bass, organ stabs), `techno` (rumble kick, acid line), `dnb` (170+, two-step breaks, reese, rain) |
 | band             | `rock` (overdriven power chords, live kit, solo), `funk` (slap bass, scratch guitar, brass) |
-| acoustic         | `folk` (strummed guitar, stomps and claps, whistle), `jazz` (12/8 swing grid, walking bass, ride, vibes) |
 | atmospheric      | `ambient` (60–72 bpm, lydian pads, choir, bells, wind, 6 s hall)            |
 | world            | `afro` (12/8 bell pattern, congas, kalimba, marimba), `reggae` (one-drop, skank, dub echoes) |
-| orchestral       | `epic` (ostinato, taiko, timpani, brass, braams), `tension` (ticking, spiccato, drones), `waltz` (3/4, music box) |
+| orchestral       | `epic` (hybrid trailer: taiko, braams), `tension` (ticking, spiccato, drones) |
 | legacy           | `aerial` (aerial.py, the former default), `mood:cinematic`, `mood:uplifting`, `mood:ambient`, `mood:driving`, `mood:tension` (music.py) |
 
 The `aerial` and `mood:*` engines sounded alike from one track to the next (the user's verdict,
@@ -100,13 +135,14 @@ sample spec, and the approval carries it into the full track:
 
 Fields: `meter` [beats, steps a beat], `bpm`, `keys` (a note and major, minor, dorian, phrygian,
 lydian, mixolydian, harmonic minor, locrian), `progs` (scale degrees), `chords` (triad, 7, 9, add9,
-sus2, sus4, power), `cpb` (chords a bar), `kit`, `drums` (light, main and extra patterns for energy
+sus2, sus4, power), `cpb` (chords a bar), `natural`, `dynamics` (phrase swell 0–0.4), `roll` (s between
+the notes of a chord), `damp` (hall brightness), `kit`, `drums` (light, main and extra patterns for energy
 1, 2 and 3), `fill`, `swing`, `swing8`, `human`, `pad`, `pad2`, `comp` (layers: pad, stab, strum,
-arp, ostinato, waltz, jazz, generative), `bass` (pattern, follow a drum, or walk), `lead`,
-`counter`, `rt60`, `wet`, `delay` (dotted8, quarter, dub), `texture` (vinyl, rain, wind, tape),
+arp, ostinato, waltz, jazz, generative, fingerpick; `wide`, `ring`, `attack`), `bass` (pattern, follow a
+drum, or walk), `lead` and `counter` (`rhythm`: lyrical, long, flowing, …; `legato`), `rt60`, `wet`, `delay` (dotted8, quarter, dub), `texture` (vinyl, rain, wind, tape),
 `sidechain`, `drop`, `master` (tilt, lowpass, sat, crush, wobble), `mix` (bus gains), `impact`
-(boom, braam, taiko, cymbal, chip, gentle), `riser` (noise, reverse, snare-roll, chip, swell,
-none). The pattern syntax, instruments and kits are listed at the top of `styles.py` and
+(orchestral, boom, braam, taiko, cymbal, chip, gentle), `riser` (cym-roll, timp-roll, noise,
+reverse, snare-roll, chip, swell, none). The pattern syntax, instruments and kits are listed at the top of `styles.py` and
 `instruments.py`.
 
 ## When a video gets music

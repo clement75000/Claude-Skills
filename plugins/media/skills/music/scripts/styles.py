@@ -12,7 +12,82 @@ Every field can be overridden from the spec (`"override": {...}`), which is how 
 
 F4 = "X...X...X...X..."
 
+NATURAL = dict(natural=True, human=0.012, roll=0.025, dynamics=0.25, damp=0.4, sidechain=0.0, drop=False,
+               texture=None, delay=None, swing=0.0, fill="none")
+
 STYLES = {
+    # --- natural: acoustic and orchestral, the default ---------------------------------------------------
+    "piano-strings": dict(NATURAL,
+        family="cinematic", feel="emotional film score: grand piano arpeggios, a string section swelling, a cello line",
+        meter=(4, 4), bpm=(64, 76), keys=["D major", "Bb major", "E minor", "F major", "C minor"],
+        progs=[[0, 4, 5, 3], [5, 3, 0, 4], [0, 5, 3, 4], [0, 2, 5, 4]], chords="add9", cpb=1,
+        kit="soft", drums=dict(light={}, main={}, extra=dict(timp="X...............")),
+        pad=dict(inst="strings", min=1, oct=4, gain=0.55, attack=0.9),
+        comp=[dict(type="arp", inst="piano", rate=2, order=[0, 1, 2, 4, 5, 4, 2, 1], wide=True, ring=2.2,
+                   spread=0.2, oct=3, min=0, gain=0.7)],
+        bass=dict(inst="low-strings", pattern="R---------------", min=2, oct=2),
+        lead=dict(inst="cello", min=2, oct=3, rhythm="lyrical", legato=True, gain=0.8),
+        counter=dict(inst="violin", min=3, oct=5, rhythm="long", legato=True),
+        rt60=2.8, wet=0.32, master=dict(), mix=dict(lead=0.5, pad=0.4, bass=0.4),
+        impact="orchestral", riser="cym-roll"),
+
+    "pastoral": dict(NATURAL,
+        family="orchestral", feel="pastoral orchestra: rippling harp, a flute melody over strings, a horn answering",
+        meter=(4, 4), bpm=(76, 90), keys=["G major", "D major", "F lydian", "A major"],
+        progs=[[0, 3, 0, 4], [0, 4, 5, 3], [0, 1, 4, 0], [3, 4, 0, 0]], chords="triad", cpb=1,
+        kit="soft", drums=dict(light={}, main=dict(timp="X..............."), extra=dict(timp="X.......X.......")),
+        pad=dict(inst="strings", min=1, oct=4, gain=0.5, attack=0.7),
+        comp=[dict(type="arp", inst="harp", rate=4, order=[0, 1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1], wide=True, ring=3.0,
+                   oct=3, min=0, gain=0.55)],
+        bass=dict(inst="pizz", pattern="R.......5.......", min=2, oct=2),
+        lead=dict(inst="flute", min=1, oct=5, rhythm="lyrical", legato=True),
+        counter=dict(inst="horn", min=3, oct=4, rhythm="long", legato=True),
+        rt60=3.0, wet=0.34, master=dict(tilt=-0.08), mix=dict(lead=0.45),
+        impact="orchestral", riser="cym-roll"),
+
+    "fingerstyle": dict(NATURAL,
+        family="acoustic", feel="intimate fingerpicked guitar, a cello singing over it, a soft shaker and frame drum",
+        meter=(4, 4), bpm=(84, 98), keys=["C major", "G major", "A minor", "E minor", "D major"],
+        progs=[[0, 4, 5, 3], [5, 3, 0, 4], [0, 3, 4, 4], [0, 5, 1, 4]], chords="triad", cpb=1,
+        kit="soft", drums=dict(light={}, main=dict(shaker="x.o.x.o.x.o.x.o."),
+                               extra=dict(shaker="x.o.x.o.x.o.x.o.", frame="X.......x..x....")),
+        pad=dict(inst="strings", min=3, oct=4, gain=0.35, attack=1.0),
+        comp=[dict(type="fingerpick", inst="guitar-steel", oct=4, min=0, gain=0.8)],
+        bass=None,
+        lead=dict(inst="cello", min=2, oct=3, rhythm="lyrical", legato=True, gain=0.8),
+        rt60=1.7, wet=0.22, master=dict(), mix=dict(lead=0.45),
+        impact="orchestral", riser="none"),
+
+    "celtic": dict(NATURAL,
+        family="world", feel="celtic 6/8: a whistle-like flute dancing over harp and nylon guitar, bodhran, fiddle",
+        meter=(2, 3), bpm=(58, 68), keys=["D major", "G major", "E dorian", "A mixolydian"],
+        progs=[[0, 6, 0, 4], [0, 3, 4, 0], [0, 6, 5, 6]], chords="triad", cpb=1,
+        kit="soft", drums=dict(light={}, main=dict(frame="X.xX.x"), extra=dict(frame="X.xX.x", shaker="xoxxox")),
+        pad=None,
+        comp=[dict(type="arp", inst="harp", rate=3, order=[0, 1, 2, 3, 2, 1], wide=True, ring=2.0, oct=3, min=0, gain=0.5),
+              dict(type="strum", inst="guitar-nylon", pattern="D..D.u", oct=3, min=2, gain=0.45)],
+        bass=dict(inst="upright", pattern="R..5..", min=2, oct=2),
+        lead=dict(inst="flute", min=1, oct=6, rhythm="flowing", legato=True),
+        counter=dict(inst="violin", min=3, oct=5, rhythm="long", legato=True),
+        rt60=2.0, wet=0.25, master=dict(), mix=dict(lead=0.45),
+        impact="orchestral", riser="none"),
+
+    "soaring": dict(NATURAL,
+        family="orchestral", feel="soaring film orchestra: flowing cellos, high strings, horns, choir, timpani swells",
+        meter=(4, 4), bpm=(70, 84), keys=["D major", "Eb major", "C major", "Bb major"],
+        progs=[[0, 4, 5, 3], [5, 3, 0, 4], [0, 5, 3, 4], [3, 4, 5, 0]], chords="triad", cpb=1,
+        kit="soft", drums=dict(light={}, main=dict(timp="X..............."), extra=dict(timp="X.......X.....x.")),
+        pad=dict(inst="strings", min=1, oct=4, gain=0.5, attack=0.8),
+        pad2=dict(inst="choir", min=3, oct=4, gain=0.3),
+        comp=[dict(type="arp", inst="low-strings", rate=2, order=[0, 2, 1, 2], oct=3, min=1, gain=0.5, ring=1.2),
+              dict(type="arp", inst="harp", rate=4, order=[0, 1, 2, 3, 4, 5, 4, 3], wide=True, ring=2.5, oct=4, min=2, gain=0.35)],
+        bass=dict(inst="low-strings", pattern="R---------------", min=1, oct=2),
+        lead=dict(inst="horn", min=2, oct=4, rhythm="lyrical", legato=True),
+        counter=dict(inst="violin", min=3, oct=5, rhythm="long", legato=True),
+        rt60=3.4, wet=0.36, master=dict(), mix=dict(lead=0.5, bass=0.45),
+        impact="orchestral", riser="timp-roll"),
+
+    # --- electronic and band styles: only when asked ---------------------------------------------------------
     "synthwave": dict(
         family="retro-electronic", feel="80s night drive: pulsing bass, gated snare, analog pads, neon arps",
         meter=(4, 4), bpm=(100, 116), keys=["A minor", "F# minor", "C minor", "E minor"],
@@ -127,7 +202,7 @@ STYLES = {
         rt60=1.4, wet=0.15, delay=None, texture=None, sidechain=0.0,
         master=dict(sat=1.4), impact="cymbal", riser="snare-roll", drop=False),
 
-    "folk": dict(
+    "folk": dict(natural=True, dynamics=0.2, roll=0.02, damp=0.4,
         family="acoustic", feel="warm indie folk: strummed steel guitar, stomps and claps, a whistle tune",
         meter=(4, 4), bpm=(96, 112), keys=["G major", "D major", "C major", "A major"],
         progs=[[0, 4, 5, 3], [0, 3, 0, 4], [0, 5, 3, 4]], chords="triad", cpb=1,
@@ -144,7 +219,7 @@ STYLES = {
         rt60=1.8, wet=0.2, delay=None, texture=None, sidechain=0.0,
         master=dict(), impact="gentle", riser="swell", drop=False),
 
-    "jazz": dict(
+    "jazz": dict(natural=True, dynamics=0.2, roll=0.02, damp=0.4,
         family="acoustic", feel="swing lounge: walking bass, ride and brushes, comping piano, vibraphone",
         meter=(4, 3), bpm=(120, 150), keys=["Bb major", "F major", "Eb major"],
         progs=[[1, 4, 0, 0], [0, 5, 1, 4], [2, 5, 1, 4]], chords="7", cpb=1,
@@ -275,7 +350,7 @@ STYLES = {
         rt60=3.0, wet=0.3, delay=None, texture=None, sidechain=0.0,
         master=dict(), mix=dict(bass=0.35, pad=0.35, comp=0.65), impact="braam", riser="reverse", drop=True),
 
-    "waltz": dict(
+    "waltz": dict(natural=True, dynamics=0.2, roll=0.02, damp=0.4,
         family="orchestral", feel="fairytale waltz in 3/4: oom-pah piano, music box, sweeping strings",
         meter=(3, 4), bpm=(84, 100), keys=["G major", "F major", "Eb major"],
         progs=[[0, 3, 4, 0], [0, 5, 3, 4], [0, 1, 4, 0]], chords="triad", cpb=1,

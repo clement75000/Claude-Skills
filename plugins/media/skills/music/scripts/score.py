@@ -31,6 +31,7 @@ import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import acoustic as A  # noqa: E402
 import instruments as I  # noqa: E402
 import music as M  # noqa: E402
 import numpy as np  # noqa: E402
@@ -173,6 +174,11 @@ RHYTHMS = {  # (lengths in steps to pick from, weights, rest probability), for 4
     "syncopated": ([1, 2, 3, 4, 6], [2, 3, 4, 2, 1], 0.2),
     "swing": ([2, 3, 4, 6], [3, 3, 2, 1], 0.2),
     "waltz": ([4, 8, 12, 2], [4, 3, 1, 1], 0.1),
+    "lyrical": ([4, 6, 8, 12], [4, 2, 4, 2], 0.08),
+}
+STEPS = {  # melodic moves (scale steps) and their weights: lyrical lines move mostly by step
+    "lyrical": ([-2, -1, 1, 2, 3, -3, 0], [.12, .33, .33, .1, .04, .04, .04]),
+    "long": ([-2, -1, 1, 2, 3, -3, 0], [.15, .3, .3, .15, .04, .04, .02]),
 }
 
 
@@ -191,11 +197,18 @@ def make_motif(rng, kind, steps_per_bar, sub):
             pos += d
             continue
         if out:
-            rel = int(np.clip(rel + rng.choice([-2, -1, 1, 2, 3, -3], p=[.2, .25, .25, .2, .05, .05]), -2, 9))
+            mv, pw = STEPS.get(kind, ([-2, -1, 1, 2, 3, -3], [.2, .25, .25, .2, .05, .05]))
+            # an arch: rise through the first half of the phrase, fall back in the second
+            bias = 0.12 if pos < total / 2 else -0.12
+            pw = np.array(pw) * (1 + bias * np.sign(mv))
+            rel = int(np.clip(rel + rng.choice(mv, p=pw / pw.sum()), -2, 9))
         if pos % sub == 0 and (pos // sub) % 2 == 0:
             rel = min((0, 2, 4, 7), key=lambda c: abs(c - rel))
         out.append((pos, rel, d))
         pos += d
+    if out and kind in ("lyrical", "long"):  # the phrase ends on a chord tone, held to its end
+        p, r, _ = out[-1]
+        out[-1] = (p, min((0, 2, 4, 7), key=lambda c: abs(c - r)), total - p)
     return out
 
 
@@ -215,7 +228,7 @@ BUSES = ("pad", "comp", "echo", "bass", "drums", "lead", "fx", "tex")
 GAIN = {"pad": 0.42, "comp": 0.5, "echo": 0.45, "bass": 0.62, "drums": 0.8, "lead": 0.45, "fx": 0.55, "tex": 0.25}
 SEND = {"pad": 0.5, "comp": 0.3, "echo": 0.35, "bass": 0.02, "drums": 0.1, "lead": 0.35, "fx": 0.55, "tex": 0.2}
 VEL = {"X": 1.0, "x": 0.72, "o": 0.42, "r": 0.6, "R": 0.6, "D": 1.0, "U": 0.8, "d": 0.7, "u": 0.55}
-VOICE_GAIN = {"ride": 0.4, "hat": 0.6, "ohat": 0.5, "shaker": 0.6, "tamb": 0.5, "tick": 0.6, "bell": 0.7, "clave": 0.7}
+VOICE_GAIN = {"timp": 0.55, "frame": 0.8, "soft-cym": 0.5, "ride": 0.4, "hat": 0.6, "ohat": 0.5, "shaker": 0.6, "tamb": 0.5, "tick": 0.6, "bell": 0.7, "clave": 0.7}
 CRASH_KITS = {"909", "acoustic", "breaks", "disco", "gated", "orch", "deep", "rumble"}
 
 
@@ -302,6 +315,15 @@ def render(st, spec, seed, out_dir, stem="music"):
 
     kind = st.get("chords", "triad")
     bright = lambda e: 0.2 + 0.25 * e  # noqa: E731
+    shape = float(st.get("dynamics", 0.0))  # phrase arcs: swell to the middle of every 4 bars and back
+
+    def arc(kb, i):
+        if not shape:
+            return 1.0
+        pos = ((kb % 4) * spb + i) / (4 * spb)
+        return (1 - shape) + shape * 1.3 * np.sin(np.pi * pos)
+
+    roll = float(st.get("roll", 0.0))
 
     # --- pads (sustained, per chord slot)
     for key_ in ("pad", "pad2"):
@@ -314,8 +336,10 @@ def render(st, spec, seed, out_dir, stem="music"):
                 continue
             ch = voice(H, deg, kind if kind != "power" else "triad", p.get("oct", 4), prev)
             prev = ch
-            out.add("pad", t0, I.play(p["inst"], ch, min(t1, stop) - t0, 0.8, rng, bright=bright(s["energy"])),
-                    gain=p.get("gain", 1.0))
+            ctx = dict(bright=bright(s["energy"]), roll=roll)
+            if p.get("attack"):
+                ctx["attack"] = p["attack"]
+            out.add("pad", t0, I.play(p["inst"], ch, min(t1, stop) - t0, 0.8, rng, **ctx), gain=p.get("gain", 1.0))
 
     # --- comp layers
     for L in st.get("comp", []):
@@ -342,10 +366,10 @@ def render(st, spec, seed, out_dir, stem="music"):
                     while j < spb and pat[(kb * spb + i + j) % len(pat)] == ".":
                         j += 1
                     d = j * step if L.get("hold") or typ == "strum" else min(j, 2) * step * 0.9
-                    v = VEL.get(c, 0.8) * (0.7 + 0.1 * e)
+                    v = VEL.get(c, 0.8) * (0.7 + 0.1 * e) * arc(kb, i)
                     stroke = "D" if c in "Dd" else "U"
                     notes = ch if typ == "stab" else voice(H, deg, kind, 3, None, "close") + [ch[0] + 12, ch[1] + 12]
-                    out.add(bus, t, I.play(L["inst"], notes, d, v, rng, bright=bright(e), stroke=stroke),
+                    out.add(bus, t, I.play(L["inst"], notes, d, v, rng, bright=bright(e), stroke=stroke, roll=roll),
                             pan=0.15 if typ == "stab" else -0.15, gain=g)
                     prev = ch
                 elif typ == "arp":
@@ -353,12 +377,14 @@ def render(st, spec, seed, out_dir, stem="music"):
                     every = max(1, int(round(sub / rate)))
                     if i % every:
                         continue
-                    tones = ch + [m + 12 for m in ch]
+                    tones = ch + [m + 12 for m in ch] + ([m + 24 for m in ch] if L.get("wide") else [])
                     order = L.get("order", [0, 1, 2, 3])
                     k = (kb * spb + i) // every
                     m = tones[order[k % len(order)] % len(tones)]
-                    out.add(bus, t, I.play(L["inst"], m, every * step * 0.95, 0.65 + 0.1 * e, rng, bright=bright(e)),
-                            pan=0.35 * np.sin(k * 1.3), gain=g)
+                    ring_ = L.get("ring", 1.0) * every * step * 0.95
+                    v = (0.65 + 0.1 * e) * arc(kb, i) * (rng.uniform(0.9, 1.05) if human else 1.0)
+                    out.add(bus, t, I.play(L["inst"], m, ring_, v, rng, bright=bright(e)),
+                            pan=L.get("spread", 0.35) * np.sin(k * 1.3), gain=g)
                     prev = ch
                 elif typ == "ostinato":
                     every = 1 if L.get("sixteenths") else max(1, sub // 2)
@@ -371,13 +397,34 @@ def render(st, spec, seed, out_dir, stem="music"):
                                            bright=bright(e)), pan=-0.2, gain=g)
                 elif typ == "pad":
                     if i == 0:
-                        out.add(bus, t0, I.play(L["inst"], ch, min(t1, stop) - t0, 0.8, rng, bright=bright(e)), gain=g)
+                        ctx = dict(bright=bright(e), roll=roll)
+                        if L.get("attack"):
+                            ctx["attack"] = L["attack"]
+                        out.add(bus, t0, I.play(L["inst"], ch, min(t1, stop) - t0, 0.8, rng, **ctx), gain=g)
                         prev = ch
                 elif typ == "waltz" and beats == 3:
                     if i == 0:
                         out.add(bus, t, I.play(L["inst"], H.root(deg, 2) + 12, beat * 0.95, 0.8, rng), gain=g)
                     elif i % sub == 0:
                         out.add(bus, t, I.play(L["inst"], ch, beat * 0.6, 0.55, rng), pan=0.1, gain=g)
+                elif typ == "fingerpick":
+                    # Travis picking: the thumb alternates root and fifth on the beats, the fingers
+                    # pick the upper chord tones between them
+                    half = max(1, sub // 2)
+                    if i % half:
+                        continue
+                    k = i // half
+                    r = H.root(deg, L.get("oct", 3) - 1)
+                    up = sorted(ch)
+                    if k % 2 == 0:
+                        m = r if (k // 2) % 2 == 0 else r + 7
+                        v = 0.8
+                    else:
+                        m = up[[1, 2, 0, 2][(k // 2) % 4] % len(up)] + 12
+                        v = 0.6
+                    out.add(bus, t, I.play(L["inst"], m, 2 * half * step, v * arc(kb, i) * rng.uniform(0.9, 1.05), rng),
+                            pan=-0.15 if k % 2 == 0 else 0.2, gain=g)
+                    prev = ch
                 elif typ == "jazz":
                     if i == 0:
                         pats = [[(0, 3)], [(5, 1), (9, 2)], [(2, 1), (8, 3)], [(3, 2), (11, 1)], [(0, 1), (6, 3)]]
@@ -509,7 +556,7 @@ def render(st, spec, seed, out_dir, stem="music"):
                 sig = hit_of("snare") if v == "snare16" else hit_of("tom-hi" if q < sub // 2 else "tom-lo")
                 out.add("drums", t, sig, gain=0.45 + 0.5 * q / sub)
     for s in sections:
-        if s["energy"] >= 2 and kit in CRASH_KITS and s["start"] < stop and not any(abs(h["at"] - s["start"]) < 0.05 for h in hits):
+        if s["energy"] >= 2 and kit in CRASH_KITS and not st.get("natural") and s["start"] < stop and not any(abs(h["at"] - s["start"]) < 0.05 for h in hits):
             out.add("drums", s["start"], I.drum("crash", kit, rng), gain=0.55)
 
     # --- lead and counter-melody: a phrase form (A A' A B) over the chords
@@ -518,6 +565,7 @@ def render(st, spec, seed, out_dir, stem="music"):
         if not ld:
             continue
         forms = {}
+        last = None
         for t0, t1, s, kb in bars:
             e = s["energy"]
             if e < ld["min"] or t0 >= stop:
@@ -538,8 +586,12 @@ def render(st, spec, seed, out_dir, stem="music"):
                     m = H.penta_midi(H.penta.index(min(H.penta, key=lambda p: abs(p - deg % 7))) + rel, ld.get("oct", 5))
                 else:
                     m = H.midi(deg + rel, ld.get("oct", 5))
-                out.add("lead", t, I.play(ld["inst"], m, d * step * 0.95, 0.75 + 0.1 * rng.random(), rng, bright=bright(e)),
+                glide = last[0] if ld.get("legato") and last and abs(t - last[1]) < 0.06 and last[0] != m else None
+                v = (0.75 + 0.1 * rng.random()) * arc(kb, pos - half * spb)
+                out.add("lead", t, I.play(ld["inst"], m, d * step * (1.02 if ld.get("legato") else 0.95), v, rng,
+                                          bright=bright(e), glide=glide),
                         pan=0.12 if key_ == "lead" else -0.2, gain=ld.get("gain", 1.0) * (1.0 if key_ == "lead" else 0.6))
+                last = (m, t + d * step)
 
     # --- the ending rings on the tonic
     if ring is not None:
@@ -554,12 +606,13 @@ def render(st, spec, seed, out_dir, stem="music"):
     for h in hits:
         t = h["at"]
         if h["soft"]:
-            out.add("fx", t, I.drum("crash", "acoustic", rng), pan=0.15, gain=0.5)
+            out.add("fx", t, I.drum("soft-cym" if st.get("natural") else "crash", "acoustic", rng), pan=0.15, gain=0.5)
             continue
-        out.add("fx", t, I.impact(st.get("impact", "boom"), rng, H.root(0, 2)), gain=0.9)
-        length = min(2 * bar, 4.0, t - 0.1)
+        out.add("fx", t, I.impact(st.get("impact", "boom"), rng, H.root(0, 2)), gain=0.6 if st.get("natural") else 0.9)
+        length = min(bar if st.get("natural") else 2 * bar, 4.0, t - 0.1)
         if length > 0.8 and st.get("riser", "noise") != "none":
-            out.add("fx", t - length, I.riser(st.get("riser", "noise"), length, rng, beat), gain=0.8)
+            out.add("fx", t - length, I.riser(st.get("riser", "noise"), length, rng, beat, H.root(0, 2)),
+                    gain=0.45 if st.get("natural") else 0.8)
 
     # --- side-chain pump and the drop (a beat of silence before a hard hit into energy 2+)
     if st.get("sidechain"):
@@ -612,7 +665,7 @@ def render(st, spec, seed, out_dir, stem="music"):
     rt = float(st.get("rt60", 2.0))
     if rt > 0.2 and wet_amt > 0:
         send = sum(B[k] * mix[k] * SEND[k] for k in BUSES)
-        irL, irR = M.impulse(rt, rng)
+        irL, irR = A.hall_ir(rt, rng, damp=float(st.get("damp", 0.45)))
         mono = send.mean(axis=0)
         wet = np.stack([M.fftconv(send[0] * 0.7 + mono * 0.3, irL), M.fftconv(send[1] * 0.7 + mono * 0.3, irR)])
         x = dry + wet * wet_amt * 2.2
@@ -769,11 +822,13 @@ def sample_spec(st, bpm, seconds=None):
             "hits": [round(intro, 3), {"at": round(groove, 3), "soft": True}], "end": "ring"}
 
 
-def pick_styles(n, seed, first=None):
+def pick_styles(n, seed, first=None, electronic=False):
+    """n styles from different families: the natural ones, unless electronic is asked for."""
     rng = np.random.default_rng(seed)
     fams = {}
     for k, s in STYLES.items():
-        fams.setdefault(s["family"], []).append(k)
+        if electronic or s.get("natural"):
+            fams.setdefault(s["family"], []).append(k)
     order = list(fams)
     rng.shuffle(order)
     out = [first] if first else []
@@ -785,13 +840,14 @@ def pick_styles(n, seed, first=None):
             continue
         out.append(str(rng.choice(fams[f])))
         used.add(f)
-    while len(out) < n:
-        out.append(str(rng.choice([k for k in STYLES if k not in out])))
+    pool = [k for f in fams.values() for k in f if k not in out]
+    while len(out) < n and pool:
+        out.append(str(pool.pop(int(rng.integers(len(pool))))))
     return out
 
 
 def cmd_sample(spec, out_dir, names, n, seed, key, seconds=None):
-    names = names or pick_styles(n, seed, spec.get("style"))
+    names = names or pick_styles(n, seed, spec.get("style"), bool(spec.get("electronic")))
     seen, made = {}, []
     for name in names:
         k = seen.get(name, 0)
