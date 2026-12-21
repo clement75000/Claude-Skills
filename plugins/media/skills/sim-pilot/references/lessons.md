@@ -73,6 +73,7 @@ Everything below was seen in MSFS 2020 (Steam) with the Asobo C172 G1000, Decemb
 | The cockpit flashes at the end of the last shot | The take ends before `t1` in the log | Cut 0.4 to 0.9 s inside `t0` and `t1` | look at the last second, frame by frame |
 | Cockpit head moves look at the wrong place | `CameraSetRelative6DOF` starts from the aircraft's centre point, not the pilot's seat | Add the seat offset | a still at rest |
 | `xfade` refuses its duration | It wants `0.5`, not `.5` | Write the zero | ffmpeg error |
+| The score lurches at a section change ("raw", "weird") | The section started 0.33 s after a bar line; the bar count restarted, leaving a stub bar | Sections on the bar grid (240/bpm s), only where the energy changes; hits on beats | every interval in `music.json` `bars` is a whole bar |
 
 ## Open
 
