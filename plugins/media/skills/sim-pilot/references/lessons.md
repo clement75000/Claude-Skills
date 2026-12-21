@@ -71,5 +71,7 @@ Everything below was seen in MSFS 2020 (Steam) with the Asobo C172 G1000, Decemb
 - `load` crashes the simulator (0xc0000005, `FlightSimulator.exe`, fault offset 0x13c593b) when it
   replaces the first flight of a session, a FlyByWire A320, with a C172: 3 of 3 on 21 December
   2026. Ruled out: waiting 30 s longer, and the A320's own sections in the file (`clean_base` drops
-  them, and it crashed the same way). The same load worked from a session already in a C172. Until
-  the cause is known, start from a flight in the scene's own aircraft and don't retry.
+  them, and it crashed the same way). The load that worked differed in two ways, not
+  told apart yet: the session was already in a C172, and the scene was on a runway (the three
+  crashes were airborne, `cruise.FLT`). Until the cause is known, start from a flight in the
+  scene's own aircraft, load on a runway, then `jump` into the air. Don't retry a crash.
