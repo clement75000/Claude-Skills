@@ -74,6 +74,7 @@ Everything below was seen in MSFS 2020 (Steam) with the Asobo C172 G1000, Decemb
 | The cockpit flashes at the end of the last shot | The take ends before `t1` in the log | Cut 0.4 to 0.9 s inside `t0` and `t1` | look at the last second, frame by frame |
 | Cockpit head moves look at the wrong place | `CameraSetRelative6DOF` starts from the aircraft's centre point, not the pilot's seat | Add the seat offset | a still at rest |
 | `xfade` refuses its duration | It wants `0.5`, not `.5` | Write the zero | ffmpeg error |
+| A whole pass recorded without a sound (-90 dB), no error | After a simulator restart its sound no longer reached the recorded `audioDevice` | Check the output device and volume after every restart; until re-flown, take the sound of the same moment from a matching pass | `director.py` logs `SILENT` after recording |
 | The score lurches at a section change ("raw", "weird") | The section started 0.33 s after a bar line; the bar count restarted, leaving a stub bar | Sections on the bar grid (240/bpm s), only where the energy changes; hits on beats | every interval in `music.json` `bars` is a whole bar |
 
 ## Open
