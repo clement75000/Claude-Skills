@@ -204,8 +204,9 @@ reverse, snare-roll, chip, swell, none). The pattern syntax, instruments and kit
   is 240/bpm s): a section that starts a fraction of a bar after a bar line leaves a stub bar
   (0.3 s at 90 bpm) and the music lurches there (the user heard it as "raw" and "weird" in a
   4-minute cut). Move the section to the nearest bar, within a bar of its cut, drop sections
-  that don't change the energy, and put hits on beats. Check `music.json`: every interval in
-  `bars` is a whole bar.
+  that don't change the energy, and put hits on beats. **Pin the tempo** with `"bpm": 90` (the
+  grid's tempo) in the spec: left to search, it drifted to 93.2 and the grid no longer held.
+  Check `music.json`: every interval in `bars` is a whole bar.
 - `energy` 0–3: 0 = pad or drone only; 1 = + light groove and the accompaniment; 2 = + the full
   groove and bass; 3 = everything, with the lead and the extra percussion.
 - `hits`: 3–8 big moments, not every cut. A hard hit gets the style's impact on its time and its
