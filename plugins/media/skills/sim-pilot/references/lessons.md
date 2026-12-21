@@ -26,6 +26,7 @@ Everything below was seen in MSFS 2020 (Steam) with the Asobo C172 G1000, Decemb
 | The World Map opens, but Fly does nothing | A fresh session has no departure airport, and the button is disabled | `ui.departure` picks one from the page's own suggestions; the scene replaces it anyway | `stage.py load` right after a start |
 | `load` fails during the start-up screens | The simulator doesn't answer for several minutes while it starts | `load` waits up to 5 minutes for it | same |
 | `time` lands an hour off after a date change | The time-zone offset was read before the date moved across summer time | Set the date, then read the offset | live check in `set_time` |
+| A shot skipped ("cue never came") or filmed 80 s late | A cue was used up by the shot before, and a cue long gone still started its shot | Shots share cues; a moment more than 2 s gone is skipped | director log "too late" |
 | "Ready" was reported before the new flight had loaded | The old position was close to the new one | A loading screen must have been seen first | `wait_ready` |
 | After a pilot was killed, the repositioned aircraft drove off at 64 kt | Its climb power stays set | `stage.py jump` to the ground closes the throttle | speed shown after the jump |
 | "The simulator does not know" an airport it knew a minute before | SimConnect was silent for about a minute, for every program, while the picture kept moving | `Sim.wait_alive` before the first request, in every script; the director waits for Shot Director's status | "no answer" in `sim.py` |

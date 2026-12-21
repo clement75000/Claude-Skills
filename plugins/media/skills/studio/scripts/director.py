@@ -17,7 +17,8 @@ The shot list (see shotlist.example.json):
 
 With "pilot": "<dir>" in the shot list (the --out folder of sim-pilot's pilot.py), a shot can also have
   "cue": "rotate", "delaySec": 1    wait for that cue from the pilot (one that came earlier counts,
-                                    unless an earlier shot already used it), then this much longer
+                                    and several shots may use the same one), then this much longer;
+                                    skipped when that moment is more than 2 s gone
   "stable": true                    wait until the pilot reports the aircraft steady
 and its log entry gets "flight": the worst bank/pitch rates, g and lowest frame rate during the shot,
 and "steady": the share of the shot the pilot called steady.
@@ -197,10 +198,12 @@ def wait_pilot(s):
     if s.get("cue"):
         while True:
             read_pilot()
-            hit = next((i for i, c in enumerate(pilot_cues) if c["cue"] == s["cue"]), None)
+            hit = next((c for c in reversed(pilot_cues) if c["cue"] == s["cue"]), None)
             if hit is not None:
-                at = pilot_cues[hit]["t"] + s.get("delaySec", 0)
-                del pilot_cues[:hit + 1]
+                at = hit["t"] + s.get("delaySec", 0)
+                if at < time.time() - 2:
+                    log(s["name"], f"too late: its moment was {time.time() - at:.0f} s ago")
+                    return False
                 pump(max(0.0, at - time.time()))
                 break
             if pilot_over() or time.time() > deadline:
