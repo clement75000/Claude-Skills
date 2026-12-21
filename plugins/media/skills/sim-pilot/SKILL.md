@@ -69,7 +69,8 @@ Use the product's built-in takes and your own. Make a new take when no preset gi
 built-in presets) to the product repo as a take pack, in its own folder: an installer will ship
 it to users later. The folder and the repo's rules are in its `.claude/skill-notes/sim-pilot.md`;
 without one, ask where. Validate each take and commit on a branch with a Conventional Commit. The
-pack takes the licence of the built-in presets (Shot Director: CC0), unless the note says otherwise.
+pack takes the licence of the built-in presets (Shot Director: CC0), unless the note says otherwise. Give each take a title no built-in take
+uses: the library lists both, and two of one name can't be told apart.
 
 **Viewers must be able to import what the video shows.** When the video names the product, every
 take on screen is a built-in preset or in the pack, and the description carries the pack as a share
