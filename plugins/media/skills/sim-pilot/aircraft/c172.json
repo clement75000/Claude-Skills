@@ -7,7 +7,7 @@
   "trim_takeoff": 15,
   "seat": [0.1, 0.0, -0.08],
   "needs_m": { "takeoff": 600, "land": 600 },
-  "speeds": { "rotate": 55, "climb": 74, "cruise": 105, "pattern": 95, "approach": 65, "min": 55 },
+  "speeds": { "rotate": 55, "climb": 74, "cruise": 105, "pattern": 95, "approach": 72, "min": 55 },
   "throttle": { "cruise": 0.7, "climb": 1.0 },
   "flaps": { "positions": 3, "takeoff": 1, "approach": 1, "land": 3 },
   "limits": { "bank": 35, "bank_cruise": 20, "pitch_min": -10, "pitch_max": 13, "climb_ms": 3.0, "descent_ms": 4.0, "min_agl_m": 60 },
