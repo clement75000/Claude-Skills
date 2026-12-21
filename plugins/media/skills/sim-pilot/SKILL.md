@@ -44,6 +44,7 @@ Run Python as `python -B -I`.
 | 8. Cut, thumbnails, copy | the `studio` skill: one 16:9 video, at least two 9:16 Shorts |
 | 9. Music | the `music` skill: samples, **the user picks**, full score on the story's beats |
 | 10. Close | `scenario.py remember`, `stage.py restore <dir>`, lessons written |
+| 11. Take pack | the takes you made this session go to the product repo (below) |
 
 `scenario.json` holds the scene, the flight's `legs`, the `shots` and the `story`. Each script's
 docstring gives its format.
@@ -58,6 +59,15 @@ then plays a Shot Director take, or films **from the pilot's seat**:
 { "name": "roll-cockpit", "cue": "roll", "sec": 22,
   "head": { "aircraft": "c172", "looks": [{ "at": 9, "look": "panel", "sec": 1 }] } }
 ```
+
+Use the product's built-in takes and your own. Make a new take when no preset gives the move
+(`takes/epic-*.json` are the first ones); check it against the take format before filming it.
+
+**Your takes become a pack.** At the end of the session, add every take you made (never the
+built-in presets) to the product repo as a take pack, in its own folder: an installer will ship
+it to users later. The folder and the repo's rules are in its `.claude/skill-notes/sim-pilot.md`;
+without one, ask where. Validate each take, commit on a branch with a Conventional Commit, and ask
+the user which licence the pack gets before the first commit.
 
 `head.py` moves the pilot's head: it looks into turns, stays partly level in a bank, sinks with g,
 shakes on the ground and drifts a little. Add one or two glances where a pilot would look (airspeed
