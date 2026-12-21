@@ -25,7 +25,6 @@ Everything below was seen in MSFS 2020 (Steam) with the Asobo C172 G1000, Decemb
 | Every load is ignored at the main menu | The menu refuses them (camera state 15) | Start any flight first by clicking World Map and Fly through the Dev Mode debugger (`leave_menu`) | same |
 | The World Map opens, but Fly does nothing | A fresh session has no departure airport, and the button is disabled | `ui.departure` picks one from the page's own suggestions; the scene replaces it anyway | `stage.py load` right after a start |
 | `load` fails during the start-up screens | The simulator doesn't answer for several minutes while it starts | `load` waits up to 5 minutes for it | same |
-| The simulator crashes (0xc0000005) about 40 s after `load` | The scene was built from another aircraft's saved flight: a C172 with an A320's second engine and fuel system | `clean_base`: a flight kept per aircraft, else the other aircraft's sections are removed | clean-base test |
 | "Ready" was reported before the new flight had loaded | The old position was close to the new one | A loading screen must have been seen first | `wait_ready` |
 | After a pilot was killed, the repositioned aircraft drove off at 64 kt | Its climb power stays set | `stage.py jump` to the ground closes the throttle | speed shown after the jump |
 | "The simulator does not know" an airport it knew a minute before | SimConnect was silent for about a minute, for every program, while the picture kept moving | `Sim.wait_alive` before the first request, in every script; the director waits for Shot Director's status | "no answer" in `sim.py` |
@@ -69,3 +68,8 @@ Everything below was seen in MSFS 2020 (Steam) with the Asobo C172 G1000, Decemb
   simulator (it kept drawing, and Windows saw it responding). It came back about 8 s after the
   stuck clients were closed, which may be a coincidence.
 - Livery packages without a type show as "?" in `scenario.py inventory`.
+- `load` crashes the simulator (0xc0000005, `FlightSimulator.exe`, fault offset 0x13c593b) when it
+  replaces the first flight of a session, a FlyByWire A320, with a C172: 3 of 3 on 21 December
+  2026. Ruled out: waiting 30 s longer, and the A320's own sections in the file (`clean_base` drops
+  them, and it crashed the same way). The same load worked from a session already in a C172. Until
+  the cause is known, start from a flight in the scene's own aircraft and don't retry.
