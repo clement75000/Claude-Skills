@@ -29,6 +29,8 @@ Run Python as `python -B -I`.
 - Never close the simulator, never upload or post anything, never encode while filming.
 - Run unattended. Stop only for the **music pick**, then for the user's review of the finals.
 - Say what is true: name only what was flown, credit livery authors, and ask when one is unknown.
+  Every description (long form and Shorts) says the aircraft was flown by an automated pilot
+  script, not by hand, and any scripted formation aircraft too.
 
 ## A run
 
