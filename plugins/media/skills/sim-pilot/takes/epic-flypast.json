@@ -24,8 +24,8 @@
       "durationSec": 15,
       "anchor": {
         "aheadSec": 7,
-        "side": 22,
-        "up": 4,
+        "side": 11,
+        "up": 2,
         "aboveGround": false
       },
       "look": {
