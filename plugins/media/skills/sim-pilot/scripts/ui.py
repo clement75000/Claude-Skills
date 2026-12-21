@@ -78,6 +78,13 @@ def world_map():
                                      ".filter(e=>/world map/i.test(e.innerText||''))[0]")
 
 
+def departure():
+    """Picks any departure from the World Map's own suggestions, when none is set: Fly needs one."""
+    return click("FlightPlanningPage.html",
+                 "(/disabled/.test((document.getElementById('Fly')||{}).className||'')"
+                 "?document.querySelector('drop-down-search-airport search-result-airport'):null)")
+
+
 def fly():
     return click("FlightPlanningPage.html", "document.getElementById('Fly')")
 

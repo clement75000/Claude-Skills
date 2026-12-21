@@ -14,6 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pilot as P
 import head as H
 import scenario as SC
+import stage as ST
 import sim as S
 import stage as ST
 from sim import FT, KT
@@ -300,6 +301,16 @@ class Novelty(unittest.TestCase):
             path = os.path.join(d, "scenarios.jsonl")
             SC.remember(self.A, path)
             self.assertEqual(SC.ledger(path)[0]["slug"], "a")
+
+
+class Staging(unittest.TestCase):
+    def test_another_aircrafts_systems_are_removed(self):
+        text = "\n[Main]\nTitle=x\n\n[Sim.0]\nSim=Big jet\n\n[Engine Parameters.2.0]\nA=1\n\n[FuelSystem.0]\nB=2\n\n[SimVars.0]\nC=3\n"
+        out = ST.clean_base(text, "no such aircraft in the store")
+        self.assertNotIn("Engine Parameters", out)
+        self.assertNotIn("FuelSystem", out)
+        for keep in ("[Main]", "[Sim.0]", "[SimVars.0]", "C=3"):
+            self.assertIn(keep, out)
 
 
 class Trimming(unittest.TestCase):

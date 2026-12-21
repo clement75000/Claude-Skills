@@ -193,7 +193,7 @@ def backup(sim, folder):
     print("saved" if os.path.exists(base + ".FLT") else "NOT saved", base + ".FLT")
 
 
-def leave_menu(sim, timeout=150):
+def leave_menu(sim, timeout=300):
     """From the main menu into any flight, through the World Map: flight files only load from there."""
     if ui.pages() is None:
         raise SimError("the main menu is showing and Dev Mode is off: turn it on, or start any flight")
@@ -201,10 +201,13 @@ def leave_menu(sim, timeout=150):
     while time.time() < end:
         s = sim.read(STATE, timeout=30)
         if s["CAMERA STATE"] in range(2, 11):
+            sim.pump(30)  # a flight replaced as soon as it appears may crash the simulator
             return
         if s["CAMERA STATE"] in (16, 17):
             ui.ready_to_fly()
         elif s["CAMERA STATE"] == 12:  # the World Map
+            if ui.departure():
+                sim.pump(2)
             ui.fly()
         elif s["CAMERA STATE"] == 15:
             ui.world_map()
@@ -212,8 +215,28 @@ def leave_menu(sim, timeout=150):
     raise SimError("could not start a flight from the main menu")
 
 
+TEMPLATES = os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), "sim-pilot", "flights")
+# What a saved flight says about its own aircraft's systems.
+OWN = re.compile(r"\[(Engine Parameters|Fuel|FuelSystem|Propeller|InteractivePoints|Systems|Avionics|"
+                 r"Payload|Controls|Gear|Electrical|Hydraulic|ATC_)[^\]]*\]", re.I)
+
+
+def template(title):
+    return os.path.join(TEMPLATES, re.sub(r"[^A-Za-z0-9]+", "-", title).strip("-") + ".FLT")
+
+
+def clean_base(text, title):
+    """A flight file to build `title` from when another aircraft is loaded. The other one's engines
+    and fuel system in a file for this aircraft crash the simulator."""
+    if os.path.exists(template(title)):
+        with open(template(title), encoding="latin-1") as f:
+            return f.read()
+    return "".join(part for part in re.split(r"(?m)^(?=\[)", text) if not OWN.match(part))
+
+
 def load(sim, scene, folder):
     os.makedirs(folder, exist_ok=True)
+    sim.wait_alive(600)  # the simulator may still be starting
     if sim.read(STATE)["CAMERA STATE"] not in range(2, 11):
         leave_menu(sim)
     p = start_point(sim, scene["start"])
@@ -230,6 +253,8 @@ def load(sim, scene, folder):
     sim.pump(0.7)
     with open(base + ".FLT", encoding="latin-1") as f:
         text = f.read()
+    if f"Sim={scene['title']}" not in text:
+        text = clean_base(text, scene["title"])
     path = os.path.join(os.path.abspath(folder), "scene.FLT")
     with open(path, "w", encoding="latin-1", newline="\r\n") as f:
         f.write(flight_text(text, scene, p))
@@ -241,6 +266,10 @@ def load(sim, scene, folder):
     got = sim.title()
     if got != scene["title"]:
         raise SimError(f"the simulator loaded {got!r}, not {scene['title']!r}")
+    # Keep a flight of this aircraft, to load it later from another one (see clean_base).
+    os.makedirs(TEMPLATES, exist_ok=True)
+    sim.save_flight(template(scene["title"])[:-4], "template")
+    sim.pump(3)
     return p
 
 

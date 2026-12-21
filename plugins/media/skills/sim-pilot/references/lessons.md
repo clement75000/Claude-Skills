@@ -23,6 +23,9 @@ Everything below was seen in MSFS 2020 (Steam) with the Asobo C172 G1000, Decemb
 | --- | --- | --- | --- |
 | `FlightLoad` does nothing, and no error comes back | A short hand-written `.FLT` is ignored | Save the current flight, edit that full file, load it (`stage.py load`) | `wait_ready` gives up if no loading screen shows |
 | Every load is ignored at the main menu | The menu refuses them (camera state 15) | Start any flight first by clicking World Map and Fly through the Dev Mode debugger (`leave_menu`) | same |
+| The World Map opens, but Fly does nothing | A fresh session has no departure airport, and the button is disabled | `ui.departure` picks one from the page's own suggestions; the scene replaces it anyway | `stage.py load` right after a start |
+| `load` fails during the start-up screens | The simulator doesn't answer for several minutes while it starts | `load` waits up to 5 minutes for it | same |
+| The simulator crashes (0xc0000005) about 40 s after `load` | The scene was built from another aircraft's saved flight: a C172 with an A320's second engine and fuel system | `clean_base`: a flight kept per aircraft, else the other aircraft's sections are removed | clean-base test |
 | "Ready" was reported before the new flight had loaded | The old position was close to the new one | A loading screen must have been seen first | `wait_ready` |
 | After a pilot was killed, the repositioned aircraft drove off at 64 kt | Its climb power stays set | `stage.py jump` to the ground closes the throttle | speed shown after the jump |
 | "The simulator does not know" an airport it knew a minute before | SimConnect was silent for about a minute, for every program, while the picture kept moving | `Sim.wait_alive` before the first request, in every script; the director waits for Shot Director's status | "no answer" in `sim.py` |
@@ -60,6 +63,7 @@ Everything below was seen in MSFS 2020 (Steam) with the Asobo C172 G1000, Decemb
 | `xfade` refuses its duration | It wants `0.5`, not `.5` | Write the zero | ffmpeg error |
 
 ## Open
+
 
 - Why SimConnect goes silent for a minute (seen twice, 21 December 2026). Not the cause: a hung
   simulator (it kept drawing, and Windows saw it responding). It came back about 8 s after the
