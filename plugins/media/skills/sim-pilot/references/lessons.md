@@ -36,6 +36,7 @@ Everything below was seen in MSFS 2020 (Steam) with the Asobo C172 G1000, Decemb
 | A roadside camera went under the ground at a landing | `epic-threshold` (fixed, 6 s ahead) was placed from the aircraft on short final: its point ahead fell below the runway | Ground-only take (`when.onGround`), cued at `touchdown`, camera 2.2 m up | contact sheet of every landing take |
 | "Don't sink" callout in the sound | The C172 G1000's terrain alert: within 5 NM of where the flight began, heading within 110° of the first one, sinking low | Can't be switched off from outside. Keep every alert the moment calls for (stall horn in the flare, "five hundred", a real sink); cut or mute only one that a real flight would not hear there. Start the session's flight facing away from most passes | listen to each kept shot |
 | Four red PAPI lights on final (too low, seen from the cockpit) | The path aimed 180 m past the threshold; PAPIs and the aiming point sit about 300 m in | `aim_m` 300, 3.2° | the PAPI in the cockpit shot |
+| A go-around at 200 ft for no visible reason, right after a final start | The scene placed the aircraft on 3° from the threshold; the pilot flies the profile's 3.2° aimed 300 m in, so it started 42 m under its path | A scene names its `"aircraft"`; `stage.py` puts a final start on that profile's glide and aim | final-start test; `path_m` near 0 in the first log lines |
 | "Ready" was reported before the new flight had loaded | The old position was close to the new one | A loading screen must have been seen first | `wait_ready` |
 | After a pilot was killed, the repositioned aircraft drove off at 64 kt | Its climb power stays set | `stage.py jump` to the ground closes the throttle | speed shown after the jump |
 | "The simulator does not know" an airport it knew a minute before | SimConnect was silent for about a minute, for every program, while the picture kept moving | `Sim.wait_alive` before the first request, in every script; the director waits for Shot Director's status | "no answer" in `sim.py` |
@@ -53,6 +54,7 @@ Everything below was seen in MSFS 2020 (Steam) with the Asobo C172 G1000, Decemb
 | A dive at 1,150 ft/min just after a waypoint | Still turning onto the next line, it aimed at that line's final height | `Route` keeps the start height until the line begins | vertical speed in the log |
 | The flare ballooned; the nose then dropped and bounced to 70 ft | Pitch was commanded directly; the elevator jumped at touchdown | Flare on flight path plus angle of attack; lower the nose with the pitch loop | touchdown rate in the log |
 | No braking, whatever is written | `BRAKE LEFT POSITION` can't be set | `AXIS_LEFT_BRAKE_SET` and `AXIS_RIGHT_BRAKE_SET`, -16383 to 16383 | landing ends in `stopped` |
+| Crashed into the valley wall after a go-around (Innsbruck) | The go-around climbed to 650 ft above the field, then turned back to rejoin, toward the slope | Climb straight along the runway to `go_around_m` (450 m) above it; then end the plan and re-stage, unless the leg sets `"rejoin": true` (open country only). Below `join_agl_m` the pilot never turns back | go-around tests |
 
 ## Taxiing
 

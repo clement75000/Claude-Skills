@@ -13,7 +13,8 @@
   ],
   "when": {
     "aircraft": [
-      "C172"
+      "C172",
+      "SKYHAWK"
     ]
   },
   "fit": {

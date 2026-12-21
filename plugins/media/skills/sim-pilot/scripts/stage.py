@@ -7,7 +7,7 @@
     python -I stage.py restore <dir>                loads the flight that `backup` saved
 
 scene.json (scenario.json has the same keys, so it can be given as is):
-  {"title": "Cessna Skyhawk G1000 Asobo",
+  {"title": "Cessna Skyhawk G1000 Asobo", "aircraft": "c172",   the profile: a final start sits on its glide path
    "start": {"at": "runway", "airport": "LOWI", "runway": "26"}
           | {"at": "parking", "airport": "LOWI", "index": 3}
           | {"at": "air", "lat": 47.2, "lon": 11.4, "alt_ft": 6500, "heading": 260, "kt": 100}
@@ -30,6 +30,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ui
+from pilot import load_profile
 from sim import FT, STATE, Sim, SimError, along, bearing_dist, being_flown, runway_ends, wrap180
 
 BACKUP = "user-flight"
@@ -42,7 +43,12 @@ def dms(value, pos, neg):
     return f"{pos if value >= 0 else neg}{d}\xb0 {m}' {((v - d) * 60 - m) * 60:.2f}\""
 
 
-def start_point(sim, start, cg_ft=4.0):
+def scene_profile(scene):
+    """The aircraft profile a scene names ("aircraft": "c172"), so a final start sits on its glide path."""
+    return load_profile(scene["aircraft"]) if scene.get("aircraft") else None
+
+
+def start_point(sim, start, cg_ft=4.0, profile=None):
     """Where a scene starts: lat, lon, alt_ft, heading (true), kt, on the ground or not."""
     at = start["at"]
     if at == "air":
@@ -65,8 +71,12 @@ def start_point(sim, start, cg_ft=4.0):
     if at == "final":
         m = start.get("metres", 6000)
         lat, lon = along(e["lat"], e["lon"], e["heading"], -m)
-        glide = math.tan(math.radians(start.get("glide_deg", 3.0)))
-        return {"lat": lat, "lon": lon, "alt_ft": e["alt_ft"] + m * glide / FT, "heading": e["heading"],
+        # On the path the pilot will fly: the profile's glide, aimed its aim_m past the threshold.
+        land = (profile or {}).get("land", {})
+        glide = math.tan(math.radians(start.get("glide_deg", land.get("glide_deg", 3.0))))
+        aim = start.get("aim_m", land.get("aim_m", 0))
+        cg = (profile or {}).get("cg_height_m", cg_ft * FT) / FT
+        return {"lat": lat, "lon": lon, "alt_ft": e["alt_ft"] + cg + (m + aim) * glide / FT, "heading": e["heading"],
                 "kt": start.get("kt", 80), "ground": False}
     raise SimError(f"unknown start {at!r}: runway, parking, air or final")
 
@@ -239,7 +249,7 @@ def load(sim, scene, folder):
     sim.wait_alive(600)  # the simulator may still be starting
     if sim.read(STATE)["CAMERA STATE"] not in range(2, 11):
         leave_menu(sim)
-    p = start_point(sim, scene["start"])
+    p = start_point(sim, scene["start"], profile=scene_profile(scene))
     base = os.path.join(os.path.abspath(folder), "base")
     for ext in (".FLT", ".SPB"):
         if os.path.exists(base + ext):
@@ -321,7 +331,7 @@ def main():
                 load(sim, scene, args[2])
             else:
                 sim.wait_alive()
-                p = start_point(sim, scene["start"])
+                p = start_point(sim, scene["start"], profile=scene_profile(scene))
                 if p["ground"]:
                     sim.event("THROTTLE_SET", 0)  # a pilot that was killed left its power on
                 sim.place(p["lat"], p["lon"], p["alt_ft"], p["heading"], p["kt"], ground=p["ground"])

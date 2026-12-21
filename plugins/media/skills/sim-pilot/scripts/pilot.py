@@ -572,6 +572,9 @@ class Land(Phase):
         self.final_m = self.leg.get("final_m", k["final_m"])
         self.zero = self.e["alt_ft"] * FT + self.p["cg_height_m"]
         self.top = self.zero + self.final_m * self.slope
+        # After a go-around: straight ahead to this height, then rejoin only where the leg allows it.
+        self.safe = self.zero + self.leg.get("go_around_m", k.get("go_around_m", 450))
+        self.rejoin = self.leg.get("rejoin", k.get("rejoin", False))
         self.state, self.cued, self.tries, self.flaps_set = "join", set(), 0, None
 
     def once(self, name):
@@ -599,6 +602,8 @@ class Land(Phase):
         if behind or d < 700:
             self.state = "final"
             self.cue("final")
+        elif s["agl"] - self.p["cg_height_m"] < self.p["land"].get("join_agl_m", 150):
+            return self.climb_out(s, dt, right)  # terrain guard: never turn back while low
         return self.fly(s, dt, brg, self.top, self.p["speeds"]["pattern"])
 
     def do_final(self, s, dt, at, x, right):
@@ -683,12 +688,18 @@ class Land(Phase):
                 "thr": self.loops.throttle(0.0, dt, 0.5), "brake_l": brake, "brake_r": brake}
 
     def do_around(self, s, dt, at, x, right):
-        loops = self.loops
+        """Climbs straight along the runway, the one path known clear, to a safe height."""
         self.set_flaps(self.p["flaps"]["takeoff"])
-        if s["alt"] > self.zero + 200:
+        if s["alt"] > self.safe:
+            if not self.rejoin:
+                raise Abort("go-around")  # hand_back holds the heading and height; re-stage the landing
             self.set_flaps(0)
             self.state, self.flaps_set = "join", None
             self.cued.clear()
+        return self.climb_out(s, dt, right)
+
+    def climb_out(self, s, dt, right):
+        loops = self.loops
         self.target = {}
         track = line_track(right, s["gs"], self.e["heading"])
         return {"ele": loops.pitch(s, self.p["takeoff"]["pitch"], dt, 4.0),

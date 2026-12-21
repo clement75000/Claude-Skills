@@ -336,6 +336,53 @@ class BusyRunway(unittest.TestCase):
         self.assertFalse(P.runway_busy([], self.E))
 
 
+class GoAround(unittest.TestCase):
+    """A go-around climbs straight along the runway; it turns back only where the leg says it may."""
+
+    def run_busy_final(self, leg):
+        thr = S.offset(*FIELD, 0, -600)
+        lat, lon = S.along(*thr, 90.0, -2600)
+        fake = Fake(lat, lon, 300 + 1.17 + 160, 90.0, 72)
+        other = S.along(*thr, 90.0, 800)  # an airliner on the runway forces the go-around
+        busy = [{"PLANE LATITUDE": other[0], "PLANE LONGITUDE": other[1], "SIM ON GROUND": 1.0}]
+        p = P.Pilot(P.load_profile("c172"), [{"do": "land", "airport": "TEST", "runway": "09", **leg}],
+                    lambda icao: airport(), traffic=lambda: busy)
+        bank = 0.0
+        try:
+            while fake.t < 1200 and not p.done:
+                fake.step(p.step(fake.read()) or {"ele": 0, "ail": 0, "rud": 0, "thr": 0.5, "brake_l": 0, "brake_r": 0})
+                if p.phase and getattr(p.phase, "state", "") == "around":
+                    bank = max(bank, abs(fake.bank))
+        except P.Abort as e:
+            return str(e), fake, bank
+        return None, fake, bank
+
+    def test_climbs_straight_to_the_safe_height_then_stops(self):
+        why, fake, bank = self.run_busy_final({})
+        self.assertEqual(why, "go-around")
+        self.assertGreater(fake.alt - 300, 440)
+        self.assertLess(bank, 10)
+
+    def test_rejoins_only_when_allowed(self):
+        why, fake, _ = self.run_busy_final({"rejoin": True, "go_around_m": 250})
+        self.assertEqual(why, "runway-busy")  # it came back round for a second try
+
+
+class FinalStart(unittest.TestCase):
+    """A final start sits on the path the pilot flies: its glide, aimed past the threshold."""
+
+    class Sim:
+        def airport(self, icao):
+            return airport()
+
+    def test_on_the_profiles_path(self):
+        prof = P.load_profile("c172")
+        p = ST.start_point(self.Sim(), {"at": "final", "airport": "TEST", "runway": "09", "metres": 2600}, profile=prof)
+        k = prof["land"]
+        want = 300 + prof["cg_height_m"] + (2600 + k["aim_m"]) * math.tan(math.radians(k["glide_deg"]))
+        self.assertAlmostEqual(p["alt_ft"] * FT, want, delta=1)
+
+
 class Staging(unittest.TestCase):
     def test_another_aircrafts_systems_are_removed(self):
         text = "\n[Main]\nTitle=x\n\n[Sim.0]\nSim=Big jet\n\n[Engine Parameters.2.0]\nA=1\n\n[FuelSystem.0]\nB=2\n\n[SimVars.0]\nC=3\n"
