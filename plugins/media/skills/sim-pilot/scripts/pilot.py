@@ -796,6 +796,12 @@ class Trim:
         return self.pct
 
 
+def lean(alt_ft):
+    """Mixture for a piston engine: full rich up to 3,000 ft, then leaner with height. Full rich at
+    8,600 ft left a C172 at 61 kt on full power, nose high over a crest."""
+    return clamp(1 - 0.035 * (alt_ft - 3000) / 1000, 0.6, 1.0)
+
+
 def send(sim, c, last):
     for key, name in (("ele", "AXIS_ELEVATOR_SET"), ("ail", "AXIS_AILERONS_SET"), ("rud", "AXIS_RUDDER_SET")):
         sim.event(name, round(-16383 * c[key]))
@@ -893,6 +899,11 @@ def main():
             if c is None:
                 continue
             send(sim, c, last)
+            if profile.get("mixture", True):
+                mix = round(lean(s["alt"] / FT), 2)
+                if abs(mix - last.get("mix", 1.0)) >= 0.02:
+                    last["mix"] = mix
+                    sim.event("MIXTURE_SET", round(16383 * mix))
             asked.append((c["ail"], c["ele"]))
             tick = time.perf_counter()
             if tick - trimmed > 0.1:

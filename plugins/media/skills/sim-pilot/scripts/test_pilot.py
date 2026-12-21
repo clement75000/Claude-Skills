@@ -312,6 +312,13 @@ class SpeedFirst(unittest.TestCase):
         self.assertLess(P.speed_cap(55, v), 0)
 
 
+class Leaning(unittest.TestCase):
+    def test_rich_low_leaner_high(self):
+        self.assertEqual(P.lean(1900), 1.0)
+        self.assertAlmostEqual(P.lean(8600), 0.804, places=3)
+        self.assertEqual(P.lean(30000), 0.6)
+
+
 class Staging(unittest.TestCase):
     def test_another_aircrafts_systems_are_removed(self):
         text = "\n[Main]\nTitle=x\n\n[Sim.0]\nSim=Big jet\n\n[Engine Parameters.2.0]\nA=1\n\n[FuelSystem.0]\nB=2\n\n[SimVars.0]\nC=3\n"
