@@ -5,7 +5,7 @@
   "tested": null,
   "cg_height_m": 1.17,
   "trim_takeoff": 15,
-  "seat": [-0.24, 0.4, -0.08],
+  "seat": [0.1, 0.0, -0.08],
   "needs_m": { "takeoff": 600, "land": 600 },
   "speeds": { "rotate": 55, "climb": 74, "cruise": 105, "pattern": 85, "approach": 65, "min": 55 },
   "throttle": { "cruise": 0.7, "climb": 1.0 },
