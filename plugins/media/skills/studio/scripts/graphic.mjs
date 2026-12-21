@@ -17,7 +17,15 @@
 // A .png output is the frame at --at seconds (default: the end of the animations, i.e. the settled
 // layout), transparent where the page is.
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -96,10 +104,51 @@ const RELAUNCHES = 4;
 
 class Stalled extends Error {}
 
+// Temp folders (an Edge profile can reach hundreds of MB) are named sd-<kind>-<pid>-<random>. Each is
+// removed when it is done with, and whatever is left goes when the script exits, on an error or
+// Ctrl+C too. A killed render (a timeout, a stopped task) can't clean up after itself, so each run
+// first removes the folders of renders that are no longer running.
+const temps = new Set();
+const browsers = new Set();
+function makeTemp(kind) {
+  const dir = mkdtempSync(join(tmpdir(), `sd-${kind}-${process.pid}-`));
+  temps.add(dir);
+  return dir;
+}
+function removeTemp(dir) {
+  try {
+    // Edge can hold its profile a moment after it exits.
+    rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    temps.delete(dir);
+  } catch {
+    // tried again at exit, then by the next run
+  }
+}
+function running(pid) {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (e) {
+    return e.code !== 'ESRCH';
+  }
+}
+for (const name of readdirSync(tmpdir())) {
+  const pid = /^sd-(?:graphic|frames)-(\d+)-[^-]+$/.exec(name)?.[1];
+  if (pid && !running(Number(pid))) removeTemp(join(tmpdir(), name));
+}
+process.on('exit', () => {
+  for (const edge of browsers) edge.kill();
+  for (const dir of temps) removeTemp(dir);
+  for (const dir of temps) console.error(`could not remove ${dir}: the next render will try again`);
+});
+for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP', 'SIGBREAK']) {
+  if (signal !== 'SIGBREAK' || process.platform === 'win32') process.on(signal, () => process.exit(130));
+}
+
 // Edge, headless, on a free port it writes into its profile folder, with the page loaded and every
 // animation paused at 0.
 async function launch() {
-  const profile = mkdtempSync(join(tmpdir(), 'sd-graphic-'));
+  const profile = makeTemp('graphic');
   const edge = spawn(EDGE, [
     '--headless=new',
     '--remote-debugging-port=0',
@@ -112,6 +161,7 @@ async function launch() {
     '--disable-backgrounding-occluded-windows',
     'about:blank',
   ]);
+  browsers.add(edge);
   const b = { profile, edge, socket: null };
   try {
     let port;
@@ -193,13 +243,9 @@ async function close(b) {
     // already gone
   }
   b.edge.kill();
+  browsers.delete(b.edge);
   await sleep(300);
-  // Edge can hold its profile a moment after exit: cleaning the temp folder is best-effort.
-  try {
-    rmSync(b.profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
-  } catch {
-    // left for the OS to clear
-  }
+  removeTemp(b.profile);
 }
 
 let b = null;
@@ -260,7 +306,7 @@ try {
   } else {
     const dur = durArg ? Number(durArg) : longest || 3;
     const frames = Math.round(dur * fps);
-    const work = mkdtempSync(join(tmpdir(), 'sd-frames-'));
+    const work = makeTemp('frames');
     const dir = keepPng ? out.replace(/\.[^.]+$/, '') : work;
     mkdirSync(dir, { recursive: true });
     const frameFile = (i) => join(dir, `f${String(i).padStart(5, '0')}.png`);
@@ -301,7 +347,7 @@ try {
       );
       if (r.status !== 0) throw new Error('ffmpeg failed');
     }
-    rmSync(work, { recursive: true, force: true });
+    removeTemp(work);
     console.log(
       `${keepPng ? dir : out}: ${frames} frames, ${dur.toFixed(2)} s, ${w}x${h} @ ${fps}, ${retakes} unsettled captures retaken` +
         (relaunches ? `, Edge relaunched ${relaunches}x` : ''),
