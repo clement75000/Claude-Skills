@@ -1,0 +1,61 @@
+{
+  "format": "shot-director/take",
+  "version": 5,
+  "id": "epic-view-tour",
+  "title": "View tour",
+  "description": "A sequence of the aircraft's own cameras: tail, left wing, belly, right wing. Plays each aircraft's own views by role.",
+  "author": "clement75000",
+  "license": "CC0-1.0",
+  "tags": [
+    "epic",
+    "sequence",
+    "views"
+  ],
+  "when": {
+    "onGround": false
+  },
+  "fit": {
+    "wingspanM": 11,
+    "lengthM": 8.3,
+    "noseM": 2.4,
+    "scaleBy": "none"
+  },
+  "shots": [
+    {
+      "kind": "view",
+      "durationSec": 4,
+      "view": {
+        "type": "fixed",
+        "index": 0,
+        "role": "tail"
+      }
+    },
+    {
+      "kind": "view",
+      "durationSec": 4,
+      "view": {
+        "type": "fixed",
+        "index": 1,
+        "role": "wing-left"
+      }
+    },
+    {
+      "kind": "view",
+      "durationSec": 3,
+      "view": {
+        "type": "fixed",
+        "index": 3,
+        "role": "belly"
+      }
+    },
+    {
+      "kind": "view",
+      "durationSec": 4,
+      "view": {
+        "type": "fixed",
+        "index": 2,
+        "role": "wing-right"
+      }
+    }
+  ]
+}
