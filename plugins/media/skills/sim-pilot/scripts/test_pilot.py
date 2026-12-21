@@ -303,6 +303,15 @@ class Novelty(unittest.TestCase):
             self.assertEqual(SC.ledger(path)[0]["slug"], "a")
 
 
+class SpeedFirst(unittest.TestCase):
+    def test_a_slow_aircraft_stops_climbing_then_descends(self):
+        v = {"min": 55, "climb": 74}
+        self.assertEqual(P.speed_cap(80, v), float("inf"))
+        self.assertGreater(P.speed_cap(72, v), 0)
+        self.assertAlmostEqual(P.speed_cap(65, v), 0)
+        self.assertLess(P.speed_cap(55, v), 0)
+
+
 class Staging(unittest.TestCase):
     def test_another_aircrafts_systems_are_removed(self):
         text = "\n[Main]\nTitle=x\n\n[Sim.0]\nSim=Big jet\n\n[Engine Parameters.2.0]\nA=1\n\n[FuelSystem.0]\nB=2\n\n[SimVars.0]\nC=3\n"

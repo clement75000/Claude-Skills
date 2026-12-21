@@ -170,6 +170,13 @@ def turn_bank(s, heading_error, tau, limit):
     return clamp(math.degrees(math.atan(max(s["gs"], 30) * KT * rate / G)), -limit, limit)
 
 
+def speed_cap(ias, speeds):
+    """The most climb (m/s) the speed allows: none at the minimum + 10 kt, and a descent below it,
+    so a climb in thin air gives up height, never speed (it stalled at 51 kt over a crest at 8,700 ft)."""
+    floor = speeds["min"] + 10
+    return 0.3 * (ias - floor) if ias < speeds["climb"] else float("inf")
+
+
 def line_track(right_m, gs_kt, heading, look_s=9.0, floor_m=120.0):
     """The track that brings an aircraft `right_m` off a line back onto it, without overshoot."""
     return heading - math.degrees(math.atan2(right_m, max(gs_kt * KT * look_s, floor_m)))
@@ -281,6 +288,7 @@ class Phase:
         limit = limit or lim["bank_cruise"]
         err = alt_m - s["alt"]
         vs = clamp(path_vs + 0.16 * err, -lim["descent_ms"], lim["climb_ms"])
+        vs = min(vs, speed_cap(s["ias"], self.p["speeds"]))
         bank = clamp(bank_ff + turn_bank(s, wrap180(track - s["track"]), tau, limit), -limit, limit)
         out = {"ele": self.loops.climb(s, vs, dt), "ail": self.loops.bank(s, bank, dt, slew=6.0),
                "rud": self.loops.rudder(s), "thr": self.loops.speed(s, kt, dt), "brake_l": 0, "brake_r": 0}
