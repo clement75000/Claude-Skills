@@ -3,13 +3,15 @@
   "version": 5,
   "id": "epic-threshold",
   "title": "Threshold",
-  "description": "On the ground beside the runway: the aircraft goes past at speed.",
+  "description": "On the ground beside the runway: the aircraft rolls past at speed. Ground only: in the air its point ahead falls below the runway.",
   "author": "clement75000",
   "license": "CC0-1.0",
   "tags": [
     "epic"
   ],
-  "when": {},
+  "when": {
+    "onGround": true
+  },
   "fit": {
     "wingspanM": 11,
     "lengthM": 8.3,
@@ -23,7 +25,7 @@
       "anchor": {
         "aheadSec": 6,
         "side": -14,
-        "up": 1.4,
+        "up": 2.2,
         "aboveGround": true
       },
       "look": {
