@@ -15,6 +15,16 @@ The shot list (see shotlist.example.json):
     ]
   }
 
+With "pilot": "<dir>" in the shot list (the --out folder of sim-pilot's pilot.py), a shot can also have
+  "cue": "rotate", "delaySec": 1    wait for that cue from the pilot (one that came earlier counts,
+                                    unless an earlier shot already used it), then this much longer
+  "stable": true                    wait until the pilot reports the aircraft steady
+and its log entry gets "flight": the worst bank/pitch rates, g and lowest frame rate during the shot,
+and "steady": the share of the shot the pilot called steady.
+
+A shot from the pilot's seat, with a head that moves (sim-pilot's head.py), has no take:
+  {"name": "roll-cockpit", "sec": 14, "head": {"aircraft": "c172", "looks": [{"at": 3, "look": "panel"}]}}
+
 For each shot: wait (waitWhen) until the aircraft matches the take's `when` (ground/air, ground
 speed, aircraft type), send `play` to the "ShotDirector.Command" client data area, see it start in
 "ShotDirector.Status", wait for it to end, and log it. Client data gets no reply: a take that never
@@ -28,7 +38,7 @@ keeps its own: <project>/logs/<name>.shots.jsonl, one line per shot:
 With --record: raw/<name>.mkv (ddagrab + NVENC, above-normal priority, no mouse), raw/<name>.wav
 (audio_rec.py, if the venv out/media/.venv exists), muxed to raw/<name>.mp4.
 
-It never touches the aircraft and only moves the camera through Shot Director. Stop early with
+It never touches the aircraft. It moves the camera through Shot Director, or head.py for a head shot. Stop early with
 Ctrl+C: the take in progress is stopped and the recording closed properly.
 """
 import ctypes as C
@@ -83,8 +93,12 @@ def load_take(ref):
     return json.load(open(path, encoding="utf-8"))
 
 
+HEAD = os.path.join(HERE, "..", "..", "sim-pilot", "scripts", "head.py")
 shots = plan["shots"]
 for s in shots:
+    if "head" in s:
+        s["_take"] = {"id": "head", "when": s.get("when", {}), "shots": [{"durationSec": s["sec"]}]}
+        continue
     s["_take"] = load_take(s["take"])
     text = json.dumps({"v": 1, "id": 0, "op": "play", "take": s["_take"]}, separators=(",", ":"))
     if len(text.encode()) >= AREA:
@@ -144,6 +158,70 @@ def send(cmd):
     cmd_id[0] += 1
     text = json.dumps({"v": 1, "id": cmd_id[0], **cmd}, separators=(",", ":")).encode()
     dll.SimConnect_SetClientData(h, CD_COMMAND, DEF_AREA, 0, 0, AREA, C.create_string_buffer(text, AREA))
+
+
+# The pilot (sim-pilot's pilot.jsonl) --------------------------------------------------------------
+pilot_path = os.path.join(REPO, plan["pilot"], "pilot.jsonl") if plan.get("pilot") else None
+pilot_pos = os.path.getsize(pilot_path) if pilot_path and os.path.exists(pilot_path) else 0
+pilot_cues, pilot_states = [], []
+
+
+def read_pilot():
+    """New lines of the pilot's log: cues not used yet, and its states."""
+    global pilot_pos
+    if not pilot_path or not os.path.exists(pilot_path):
+        return
+    with open(pilot_path, "rb") as f:
+        f.seek(pilot_pos)
+        data = f.read()
+    end = data.rfind(b"\n") + 1  # a line may be half written
+    pilot_pos += end
+    for line in data[:end].splitlines():
+        rec = json.loads(line)
+        if "cue" in rec:
+            pilot_cues.append(rec)
+        elif "stable" in rec:
+            pilot_states.append(rec)
+
+
+def pilot_over():
+    return any(c["cue"] == "plan-end" or c["cue"].startswith("abort-") for c in pilot_cues)
+
+
+def wait_pilot(s):
+    """Waits for the shot's cue and a steady aircraft. False: they never came."""
+    deadline = time.time() + s.get("maxWaitSec", 600)
+    if s.get("cue"):
+        while True:
+            read_pilot()
+            hit = next((i for i, c in enumerate(pilot_cues) if c["cue"] == s["cue"]), None)
+            if hit is not None:
+                at = pilot_cues[hit]["t"] + s.get("delaySec", 0)
+                del pilot_cues[:hit + 1]
+                pump(max(0.0, at - time.time()))
+                break
+            if pilot_over() or time.time() > deadline:
+                return False
+            pump(0.05)
+    while s.get("stable"):
+        read_pilot()
+        if pilot_states and pilot_states[-1]["stable"] and time.time() - pilot_states[-1]["t"] < 2:
+            break
+        if pilot_over() or time.time() > deadline:
+            return False
+        pump(0.1)
+    return True
+
+
+def flight_during(a, b):
+    """What the aircraft did between two times (epoch seconds)."""
+    read_pilot()
+    r = [x for x in pilot_states if a <= x["t"] <= b]
+    if not r:
+        return {}
+    return {"steady": round(sum(x["stable"] for x in r) / len(r), 2),
+            "flight": {"pitchRate": max(abs(x["rates"][0]) for x in r), "bankRate": max(abs(x["rates"][1]) for x in r),
+                       "gMin": min(x["g"] for x in r), "gMax": max(x["g"] for x in r), "fpsMin": min(x["fps"] for x in r)}}
 
 
 def matches(when):
@@ -223,6 +301,10 @@ try:
         take = s["_take"]
         a = status.get("aircraft") or {}
         entry = {"name": s["name"], "take": take["id"], "aircraft": a.get("title")}
+        if not wait_pilot(s):
+            log(s["name"], "skipped: its cue never came")
+            out.write(json.dumps({**entry, "reason": "skipped"}) + "\n"); out.flush()
+            continue
         if not matches(take["when"]):
             if not s.get("waitWhen"):
                 log(s["name"], "skipped: aircraft not in", json.dumps(take["when"]))
@@ -236,6 +318,24 @@ try:
                 log(s["name"], "skipped: never met")
                 out.write(json.dumps({**entry, "reason": "skipped"}) + "\n"); out.flush()
                 continue
+        if "head" in s:
+            started = now()
+            log(s["name"], "playing head")
+            p = subprocess.Popen([sys.executable, "-B", "-I", HEAD, "--aircraft", s["head"]["aircraft"],
+                                  "--sec", str(s["sec"]), "--looks", json.dumps(s["head"].get("looks", [])),
+                                  "--strength", str(s["head"].get("strength", 1.0))],
+                                 stdout=subprocess.DEVNULL)
+            while p.poll() is None:
+                pump(0.1)
+            ended = now()
+            a = status.get("aircraft") or {}
+            entry.update(t0=round(started, 2), t1=round(ended, 2), reason="error" if p.returncode else "finished",
+                         onGround=a.get("onGround"), groundSpeedKt=round(a.get("groundSpeedKt", 0)),
+                         **flight_during(t0 + started, t0 + ended))
+            log(s["name"], "ended", entry["reason"], f"{ended - started:.1f} s")
+            out.write(json.dumps(entry) + "\n"); out.flush()
+            pump(plan.get("gapSec", 3))
+            continue
         cmd = {"op": "play", "take": take}
         for k in ("holdSec", "maxDistanceM"):
             if k in s:
@@ -264,7 +364,8 @@ try:
         last = status.get("last") or {}
         a = status.get("aircraft") or {}
         entry.update(t0=round(started, 2), t1=round(ended, 2), reason=last.get("reason", "?"),
-                     onGround=a.get("onGround"), groundSpeedKt=round(a.get("groundSpeedKt", 0)))
+                     onGround=a.get("onGround"), groundSpeedKt=round(a.get("groundSpeedKt", 0)),
+                     **flight_during(t0 + started, t0 + ended))
         log(s["name"], "ended", entry["reason"], f"{ended - started:.1f} s")
         out.write(json.dumps(entry) + "\n"); out.flush()
         pump(plan.get("gapSec", 3))

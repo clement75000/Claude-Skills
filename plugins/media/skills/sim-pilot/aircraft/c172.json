@@ -1,0 +1,19 @@
+{
+  "name": "Cessna 172 Skyhawk G1000 (Asobo)",
+  "titles": ["Cessna Skyhawk G1000 Asobo"],
+  "icao": "C172",
+  "tested": null,
+  "cg_height_m": 1.17,
+  "seat": [-0.24, 0.4, -0.08],
+  "needs_m": { "takeoff": 600, "land": 600 },
+  "speeds": { "rotate": 55, "climb": 74, "cruise": 105, "pattern": 85, "approach": 65, "min": 55 },
+  "throttle": { "cruise": 0.7, "climb": 1.0 },
+  "flaps": { "positions": 3, "takeoff": 1, "approach": 1, "land": 3 },
+  "limits": { "bank": 35, "bank_cruise": 20, "pitch_min": -10, "pitch_max": 13, "climb_ms": 3.0, "descent_ms": 4.0, "min_agl_m": 60 },
+  "gains": { "bank_p": 0.018, "bank_d": 0.008, "bank_i": 0.004, "pitch_p": 0.028, "pitch_d": 0.012, "pitch_i": 0.015, "vs_p": 0.8, "speed_p": 0.03, "speed_i": 0.006, "beta_p": 0.03 },
+  "takeoff": { "pitch": 8, "roll_pitch": 1, "elevator_start": 0.0, "elevator_free_kt": 35, "steer_p": 0.06, "steer_d": 0.03, "rudder": 0.05 },
+  "land": { "glide_deg": 3.5, "aim_m": 180, "final_m": 4000, "flare_m": 5, "touch_ms": 0.5, "flare_p": 0.9, "flare_lead": 0.4, "pitch_max": 8, "decrab_p": 0.05, "roll_pitch": 0, "elevator_free_kt": 35, "roll_elevator": 0.0, "brake": 0.7, "brake_below_kt": 45 },
+  "taxi": { "kt": 12, "look_m": 9, "lineup_m": 40, "turn_radius_m": 11, "throttle": 0.18, "throttle_max": 0.4, "elevator": 0.0, "diff_brake": 0.4 },
+  "stable": { "sec": 3, "bank_rate": 3, "pitch_rate": 1.5, "kt": 6, "bank": 3, "alt_m": 25, "line_m": 4 },
+  "autopilot": { "engage": ["AP_MASTER", "AP_HDG_HOLD_ON", "AP_ALT_HOLD_ON"] }
+}
