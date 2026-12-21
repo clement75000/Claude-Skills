@@ -66,8 +66,8 @@ Use the product's built-in takes and your own. Make a new take when no preset gi
 **Your takes become a pack.** At the end of the session, add every take you made (never the
 built-in presets) to the product repo as a take pack, in its own folder: an installer will ship
 it to users later. The folder and the repo's rules are in its `.claude/skill-notes/sim-pilot.md`;
-without one, ask where. Validate each take, commit on a branch with a Conventional Commit, and ask
-the user which licence the pack gets before the first commit.
+without one, ask where. Validate each take and commit on a branch with a Conventional Commit. The
+pack takes the licence of the built-in presets (Shot Director: CC0), unless the note says otherwise.
 
 `head.py` moves the pilot's head: it looks into turns, stays partly level in a bank, sinks with g,
 shakes on the ground and drifts a little. Add one or two glances where a pilot would look (airspeed
