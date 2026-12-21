@@ -275,13 +275,16 @@ def load(sim, scene, folder):
 
 def set_time(sim, hhmm, date=None):
     """Local time through the zulu events, by the difference to the simulator's local time."""
-    zone = sim.read([("TIME ZONE OFFSET", "seconds")])["TIME ZONE OFFSET"]  # zulu - local
     h, m = (int(x) for x in hhmm.split(":"))
     t = time.strptime(date, "%Y-%m-%d") if date else None
+    if t:  # first, so the offset read next is the one of that date (summer time)
+        sim.event("ZULU_YEAR_SET", t.tm_year)
+        sim.event("ZULU_DAY_SET", t.tm_yday)
+        sim.pump(1)
+    zone = sim.read([("TIME ZONE OFFSET", "seconds")])["TIME ZONE OFFSET"]  # zulu - local
     total = (h * 60 + m) + round(zone / 60)
     day = total // 1440
-    if t:
-        sim.event("ZULU_YEAR_SET", t.tm_year)
+    if t and day:
         sim.event("ZULU_DAY_SET", max(1, t.tm_yday + day))
     sim.event("ZULU_HOURS_SET", total // 60 % 24)
     sim.event("ZULU_MINUTES_SET", total % 60)

@@ -4,6 +4,12 @@ to fly" after a load; these pages are HTML, so their buttons can be clicked by i
 
     python -I ui.py pages                 the pages that are open
     python -I ui.py ready                 presses "Ready to fly" if it is showing
+    python -I ui.py aircraft "Skyhawk (G1000)"   in the World Map: picks an aircraft by name
+    python -I ui.py airport LOWI          in the World Map: sets the departure
+    python -I ui.py weather "Clear Skies" in the World Map: picks a weather preset
+
+The World Map's list cards ignore element.click() and a real mouse click closes the panel: call
+the card's own Select() or Validate(). A search box filters only on an input event.
 """
 import base64
 import json
@@ -11,6 +17,7 @@ import os
 import socket
 import struct
 import sys
+import time
 import urllib.request
 
 HOST, PORT = "127.0.0.1", 19999
@@ -85,6 +92,61 @@ def departure():
                  "?document.querySelector('drop-down-search-airport search-result-airport'):null)")
 
 
+PLAN = "FlightPlanningPage.html"
+
+
+def _plan(js):
+    for p in pages() or []:
+        if PLAN in p["url"]:
+            return evaluate(p["id"], js)
+    return None
+
+
+def _search(box, text):
+    """Types into a search box: the World Map filters only on an input event."""
+    return ("(()=>{const i=(" + box + ").querySelector('input');i.focus();i.value=" + json.dumps(text) + ";"
+            "for(const t of ['input','change'])i.dispatchEvent(new Event(t,{bubbles:true}));"
+            "i.dispatchEvent(new KeyboardEvent('keyup',{bubbles:true,key:'a',keyCode:65}));i.blur()})()")
+
+
+def aircraft(name, wait=4):
+    """Selects the aircraft whose card ends with `name`. Returns the header's aircraft afterwards."""
+    _plan("document.querySelector('select-aircraft-button').click()")
+    time.sleep(wait)
+    _plan(_search("[...document.querySelectorAll('ui-input.searchInput')].find(x=>x.offsetParent!==null)",
+                  name.split(" (")[0]))
+    time.sleep(wait)
+    picked = _plan("(()=>{const n=" + json.dumps(name) + ";const p=[...document.querySelectorAll('plane-item')]"
+                   ".filter(p=>p.offsetParent!==null&&(p.querySelector('header')||p).innerText.trim().endsWith(n))[0];"
+                   "if(!p)return false;p.Select();return true})()")
+    time.sleep(wait)
+    _plan("document.querySelector('select-aircraft-button').click()")  # closes the panel
+    time.sleep(1)
+    got = _plan("document.querySelector('select-aircraft-button').innerText.replace(/\\s+/g,' ').trim()")
+    return got if picked else None
+
+
+def airport(icao, wait=3):
+    _plan("(()=>{const d=document.querySelector('drop-down-search-airport drop-down');d.click()})()")
+    time.sleep(1)
+    _plan(_search("document.getElementById('SearchDeparture')", icao))
+    time.sleep(wait)
+    return _plan("(()=>{const r=[...document.querySelectorAll('search-result-airport')]"
+                 ".find(x=>x.offsetParent!==null&&x.innerText.trim().startsWith(" + json.dumps(icao.upper()) + "));"
+                 "if(!r)return false;r.click();return true})()")
+
+
+def weather(preset, wait=3):
+    _plan("document.querySelector('weather-button').click()")
+    time.sleep(wait)
+    ok = _plan("(()=>{const f=t=>{let e=[...document.querySelectorAll('p,div')].find(x=>x.offsetParent!==null&&"
+               "x.children.length==0&&x.textContent.trim()==t);while(e&&!e.Validate)e=e.parentElement;"
+               "if(e)e.Validate();return !!e};const a=f('Preset');return a&&f(" + json.dumps(preset) + ")})()")
+    time.sleep(1)
+    _plan("document.querySelector('weather-button').click()")
+    return bool(ok)
+
+
 def fly():
     return click("FlightPlanningPage.html", "document.getElementById('Fly')")
 
@@ -98,5 +160,11 @@ if __name__ == "__main__":
             print(p["id"], p["title"], p["url"])
     elif sys.argv[1:] == ["ready"]:
         print("pressed" if ready_to_fly() else "not showing")
+    elif sys.argv[1:2] == ["aircraft"] and len(sys.argv) == 3:
+        print(aircraft(sys.argv[2]) or "not found")
+    elif sys.argv[1:2] == ["airport"] and len(sys.argv) == 3:
+        print("set" if airport(sys.argv[2]) else "not found")
+    elif sys.argv[1:2] == ["weather"] and len(sys.argv) == 3:
+        print("set" if weather(sys.argv[2]) else "not found")
     else:
         sys.exit(__doc__)

@@ -25,6 +25,7 @@ Everything below was seen in MSFS 2020 (Steam) with the Asobo C172 G1000, Decemb
 | Every load is ignored at the main menu | The menu refuses them (camera state 15) | Start any flight first by clicking World Map and Fly through the Dev Mode debugger (`leave_menu`) | same |
 | The World Map opens, but Fly does nothing | A fresh session has no departure airport, and the button is disabled | `ui.departure` picks one from the page's own suggestions; the scene replaces it anyway | `stage.py load` right after a start |
 | `load` fails during the start-up screens | The simulator doesn't answer for several minutes while it starts | `load` waits up to 5 minutes for it | same |
+| `time` lands an hour off after a date change | The time-zone offset was read before the date moved across summer time | Set the date, then read the offset | live check in `set_time` |
 | "Ready" was reported before the new flight had loaded | The old position was close to the new one | A loading screen must have been seen first | `wait_ready` |
 | After a pilot was killed, the repositioned aircraft drove off at 64 kt | Its climb power stays set | `stage.py jump` to the ground closes the throttle | speed shown after the jump |
 | "The simulator does not know" an airport it knew a minute before | SimConnect was silent for about a minute, for every program, while the picture kept moving | `Sim.wait_alive` before the first request, in every script; the director waits for Shot Director's status | "no answer" in `sim.py` |
@@ -73,5 +74,6 @@ Everything below was seen in MSFS 2020 (Steam) with the Asobo C172 G1000, Decemb
   2026. Ruled out: waiting 30 s longer, and the A320's own sections in the file (`clean_base` drops
   them, and it crashed the same way). The load that worked differed in two ways, not
   told apart yet: the session was already in a C172, and the scene was on a runway (the three
-  crashes were airborne, `cruise.FLT`). Until the cause is known, start from a flight in the
-  scene's own aircraft, load on a runway, then `jump` into the air. Don't retry a crash.
+  crashes were airborne, `cruise.FLT`). Until the cause is known, don't `load` across aircraft: in the World Map
+  run `ui.py aircraft`, `ui.py airport` and `ui.py weather`, press Fly, then `time` and `jump`
+  (worked first time, 21 December 2026). Don't retry a crash.
