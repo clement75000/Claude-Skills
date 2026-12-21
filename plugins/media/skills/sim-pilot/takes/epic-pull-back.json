@@ -1,0 +1,58 @@
+{
+  "format": "shot-director/take",
+  "version": 5,
+  "id": "epic-pull-back",
+  "title": "Pull back",
+  "description": "From the tail, back and up until the whole valley is in frame.",
+  "author": "clement75000",
+  "license": "CC0-1.0",
+  "tags": [
+    "epic"
+  ],
+  "when": {
+    "onGround": false
+  },
+  "fit": {
+    "wingspanM": 11,
+    "lengthM": 8.3,
+    "noseM": 2.4,
+    "scaleBy": "wingspan"
+  },
+  "shots": [
+    {
+      "kind": "path",
+      "durationSec": 16,
+      "keys": [
+        [
+          0,
+          1.8,
+          -13
+        ],
+        [
+          3,
+          5,
+          -30
+        ],
+        [
+          6,
+          14,
+          -62
+        ],
+        [
+          8,
+          25,
+          -98
+        ]
+      ],
+      "look": {
+        "kind": "target",
+        "point": [
+          0,
+          0,
+          6
+        ]
+      },
+      "ease": "inOut"
+    }
+  ]
+}

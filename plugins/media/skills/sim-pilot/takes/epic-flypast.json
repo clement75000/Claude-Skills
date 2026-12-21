@@ -1,0 +1,41 @@
+{
+  "format": "shot-director/take",
+  "version": 5,
+  "id": "epic-flypast",
+  "title": "Flypast",
+  "description": "A camera standing still in the sky: the aircraft arrives, fills the frame and leaves.",
+  "author": "clement75000",
+  "license": "CC0-1.0",
+  "tags": [
+    "epic"
+  ],
+  "when": {
+    "onGround": false
+  },
+  "fit": {
+    "wingspanM": 11,
+    "lengthM": 8.3,
+    "noseM": 2.4,
+    "scaleBy": "wingspan"
+  },
+  "shots": [
+    {
+      "kind": "fixed",
+      "durationSec": 15,
+      "anchor": {
+        "aheadSec": 7,
+        "side": 11,
+        "up": 2,
+        "aboveGround": false
+      },
+      "look": {
+        "kind": "target",
+        "point": [
+          0,
+          0.3,
+          0
+        ]
+      }
+    }
+  ]
+}

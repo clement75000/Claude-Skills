@@ -1,0 +1,52 @@
+{
+  "format": "shot-director/take",
+  "version": 5,
+  "id": "c172-propeller-tour",
+  "title": "Skyhawk propeller tour",
+  "description": "The Cessna 172's own cameras: propeller from the front, flaps, elevator.",
+  "author": "clement75000",
+  "license": "CC0-1.0",
+  "tags": [
+    "sequence",
+    "views",
+    "c172"
+  ],
+  "when": {
+    "aircraft": [
+      "C172",
+      "SKYHAWK"
+    ]
+  },
+  "fit": {
+    "wingspanM": 11,
+    "lengthM": 8.3,
+    "noseM": 2.4,
+    "scaleBy": "none"
+  },
+  "shots": [
+    {
+      "kind": "view",
+      "durationSec": 5,
+      "view": {
+        "type": "fixed",
+        "index": 9
+      }
+    },
+    {
+      "kind": "view",
+      "durationSec": 4,
+      "view": {
+        "type": "fixed",
+        "index": 7
+      }
+    },
+    {
+      "kind": "view",
+      "durationSec": 4,
+      "view": {
+        "type": "fixed",
+        "index": 5
+      }
+    }
+  ]
+}

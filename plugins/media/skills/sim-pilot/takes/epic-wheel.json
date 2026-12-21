@@ -1,0 +1,51 @@
+{
+  "format": "shot-director/take",
+  "version": 5,
+  "id": "epic-wheel",
+  "title": "Wheel",
+  "description": "Beside the main wheel, a hand above the runway.",
+  "author": "clement75000",
+  "license": "CC0-1.0",
+  "tags": [
+    "epic"
+  ],
+  "when": {},
+  "fit": {
+    "wingspanM": 11,
+    "lengthM": 8.3,
+    "noseM": 2.4,
+    "scaleBy": "wingspan"
+  },
+  "shots": [
+    {
+      "kind": "path",
+      "durationSec": 14,
+      "keys": [
+        [
+          -5.2,
+          -0.5,
+          -5.5
+        ],
+        [
+          -4.6,
+          -0.55,
+          -4.2
+        ],
+        [
+          -4.4,
+          -0.4,
+          -2.6
+        ]
+      ],
+      "look": {
+        "kind": "target",
+        "point": [
+          -0.9,
+          -0.8,
+          0.2
+        ]
+      },
+      "ease": "inOut"
+    }
+  ]
+}

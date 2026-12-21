@@ -1,0 +1,41 @@
+{
+  "format": "shot-director/take",
+  "version": 5,
+  "id": "epic-under-pass",
+  "title": "Under pass",
+  "description": "A still camera below the path: the aircraft goes right over it.",
+  "author": "clement75000",
+  "license": "CC0-1.0",
+  "tags": [
+    "epic"
+  ],
+  "when": {
+    "onGround": false
+  },
+  "fit": {
+    "wingspanM": 11,
+    "lengthM": 8.3,
+    "noseM": 2.4,
+    "scaleBy": "wingspan"
+  },
+  "shots": [
+    {
+      "kind": "fixed",
+      "durationSec": 12,
+      "anchor": {
+        "aheadSec": 5.5,
+        "side": 4,
+        "up": -14,
+        "aboveGround": false
+      },
+      "look": {
+        "kind": "target",
+        "point": [
+          0,
+          0.3,
+          0
+        ]
+      }
+    }
+  ]
+}

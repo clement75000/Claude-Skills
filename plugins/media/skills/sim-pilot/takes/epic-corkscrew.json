@@ -1,0 +1,73 @@
+{
+  "format": "shot-director/take",
+  "version": 5,
+  "id": "epic-corkscrew",
+  "title": "Corkscrew",
+  "description": "Spirals in from far behind, over the wing, to the cockpit side.",
+  "author": "clement75000",
+  "license": "CC0-1.0",
+  "tags": [
+    "epic"
+  ],
+  "when": {
+    "onGround": false
+  },
+  "fit": {
+    "wingspanM": 11,
+    "lengthM": 8.3,
+    "noseM": 2.4,
+    "scaleBy": "wingspan"
+  },
+  "shots": [
+    {
+      "kind": "path",
+      "durationSec": 17,
+      "keys": [
+        [
+          -23.94,
+          -4,
+          -65.78
+        ],
+        [
+          -51.68,
+          2,
+          -18.81
+        ],
+        [
+          -36.37,
+          8,
+          21.0
+        ],
+        [
+          -5.56,
+          13,
+          31.51
+        ],
+        [
+          15.43,
+          16,
+          18.39
+        ],
+        [
+          18.0,
+          14,
+          0.0
+        ],
+        [
+          9.64,
+          8,
+          -11.49
+        ]
+      ],
+      "look": {
+        "kind": "target",
+        "point": [
+          0,
+          0.3,
+          0
+        ]
+      },
+      "ease": "inOut"
+    }
+  ]
+}
