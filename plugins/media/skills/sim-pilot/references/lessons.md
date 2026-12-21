@@ -42,6 +42,7 @@ Everything below was seen in MSFS 2020 (Steam) with the Asobo C172 G1000, Decemb
 | "The simulator does not know" an airport it knew a minute before | SimConnect was silent for about a minute, for every program, while the picture kept moving | `Sim.wait_alive` before the first request, in every script; the director waits for Shot Director's status | "no answer" in `sim.py` |
 | The aircraft took off again after it was put back on the runway | It was moved while its pilot was still flying | `stage.py` refuses while the pilot's heartbeat file is fresh | message from `stage.py` |
 | The aircraft flew on with nobody at the controls | A `timeout` around the pilot killed it before it could hand back | Never wrap `pilot.py` in a short timeout. End it with the plan or a `STOP` file | none: a rule |
+| The World Map's departure stayed empty though `ui.py airport` said "set" | In a new session a click on the box did not open its list, and a click on a result only closed it | Open with the arrow (`.DropButton`), pick with the result's own `Validate()`; check the box shows the airport | `ui.py airport` then read the box |
 
 ## Flying
 
