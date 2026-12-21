@@ -1,0 +1,40 @@
+{
+  "format": "shot-director/take",
+  "version": 5,
+  "id": "epic-silhouette",
+  "title": "Silhouette",
+  "description": "Low ahead, close: the aircraft against the sky.",
+  "author": "clement75000",
+  "license": "CC0-1.0",
+  "tags": [
+    "epic"
+  ],
+  "when": {
+    "onGround": false
+  },
+  "fit": {
+    "wingspanM": 11,
+    "lengthM": 8.3,
+    "noseM": 2.4,
+    "scaleBy": "wingspan"
+  },
+  "shots": [
+    {
+      "kind": "orbit",
+      "durationSec": 14,
+      "radius": 26,
+      "height": -5,
+      "fromDeg": 20,
+      "toDeg": 68,
+      "ease": "inOut",
+      "look": {
+        "kind": "target",
+        "point": [
+          0,
+          0.3,
+          0
+        ]
+      }
+    }
+  ]
+}

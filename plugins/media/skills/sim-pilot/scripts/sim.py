@@ -101,6 +101,18 @@ class Sim:
         self.frames = 0
         self.dll.SimConnect_SubscribeToSystemEvent(self.h, 1, b"Frame")
 
+    def wait_alive(self, seconds=120):
+        """Waits until the simulator answers: it can go silent for a minute while still drawing."""
+        end, waited = time.perf_counter() + seconds, False
+        while True:
+            try:
+                self.read([("SIM ON GROUND", "bool")], timeout=2)
+                return waited
+            except SimError:
+                waited = True
+                if time.perf_counter() > end:
+                    raise SimError(f"the simulator has not answered for {seconds} s: is a flight loaded?")
+
     def close(self):
         if self.h:
             self.dll.SimConnect_Close(self.h)
@@ -268,7 +280,17 @@ class Sim:
         16: ("TAXI_PATH", [("TYPE", "i"), ("WIDTH", "f"), ("START", "i"), ("END", "i")]),
     }
 
-    def airport(self, icao, timeout=10):
+    def airport(self, icao, tries=3):
+        """Runways, taxi network and stands. Asks again: a good airport is sometimes unknown once."""
+        for left in reversed(range(tries)):
+            try:
+                return self._airport(icao)
+            except SimError:
+                if not left:
+                    raise
+                self.pump(1.5)
+
+    def _airport(self, icao, timeout=10):
         d = self._id()
 
         def add(s):

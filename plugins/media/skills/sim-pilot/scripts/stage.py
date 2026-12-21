@@ -288,6 +288,7 @@ def main():
             if args[0] == "load":
                 load(sim, scene, args[2])
             else:
+                sim.wait_alive()
                 p = start_point(sim, scene["start"])
                 if p["ground"]:
                     sim.event("THROTTLE_SET", 0)  # a pilot that was killed left its power on

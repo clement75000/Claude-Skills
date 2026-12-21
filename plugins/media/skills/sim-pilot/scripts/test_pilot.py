@@ -290,11 +290,26 @@ class Novelty(unittest.TestCase):
         s["story"]["beats"].reverse()
         self.assertTrue(any("in that order" in p for p in SC.story_problems(s)))
 
+    def test_too_few_takes_are_refused(self):
+        self.assertTrue(SC.shot_problems({"shots": [{"name": "a", "take": "side-arc"}, {"name": "b", "head": {}}]}))
+        rich = [{"take": f"epic-{i}"} for i in range(6)] + [{"take": f"t{i}"} for i in range(9)] + [{"head": {}}] * 3
+        self.assertEqual(SC.shot_problems({"shots": rich}), [])
+
     def test_ledger_round_trip(self):
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "scenarios.jsonl")
             SC.remember(self.A, path)
             self.assertEqual(SC.ledger(path)[0]["slug"], "a")
+
+
+class Trimming(unittest.TestCase):
+    def test_undoes_what_an_autopilot_left(self):
+        trim = P.Trim(81, 15)
+        self.assertEqual(trim.step(True, 1, 0, 0.1), 15)
+        trim = P.Trim(81, 15)
+        for _ in range(600):  # neutral at 19 %: the elevator holds the rest
+            trim.step(False, 300, (19 - trim.pct) / 80, 0.1)
+        self.assertAlmostEqual(trim.pct, 19, delta=6)
 
 
 class Head(unittest.TestCase):

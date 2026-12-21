@@ -1,0 +1,69 @@
+---
+name: sim-pilot
+description: Invents a new flight in Microsoft Flight Simulator, flies it by itself with real physics, films it and hands over a YouTube video and Shorts. Every scenario is a story for the viewer (a question, a turn, a payoff) set in a spectacular place, and must differ from the ones already filmed. It sets the scene off camera (aircraft, place, time, weather), then taxis, takes off, flies a route, approaches, lands and parks while Shot Director takes and a cockpit view with natural head movement are filmed, only when the aircraft is steady. The cut, thumbnails and copy come from the studio skill, the score from the music skill. It keeps every solved problem as a lesson for the next run. Use when the user asks to fly, pilot or take the controls, for a cinematic flight, a new scenario or "another one", or for flight footage they don't want to fly themselves.
+argument-hint: '[new | another | scenario.json | fly | film | lessons] [place, aircraft or idea]'
+---
+
+# Sim pilot: invent it, fly it, film it
+
+`P` = this skill's folder, `${CLAUDE_SKILL_DIR}`. Write it out in full in commands. Run every
+command from the repository the user is in: output goes to its `out/media/<date>-<slug>/`.
+Run Python as `python -B -I`.
+
+## Before anything
+
+1. Read [references/lessons.md](references/lessons.md), and `.claude/skill-notes/sim-pilot.md` in
+   the user's repository if it exists. They hold every problem already solved.
+2. The simulator must run with Shot Director installed, and nobody on the controls. Dev Mode is only
+   needed to start from the main menu. `sim.py` prints the state.
+
+## Hard rules
+
+- **A story for the viewer, first.** No story, no flight: [references/scenarios.md](references/scenarios.md).
+- **Real physics on film.** Repositioning, freezing, time and weather changes happen off camera.
+- **Film steady flight.** Use cues and `"stable": true`. Setup and wobbles are cut, unless they
+  serve the story.
+- **Learn.** When a problem is solved, fix the script, then write the lesson, before going on.
+- **Safety.** Never wrap `pilot.py` in a short timeout: a killed pilot leaves the aircraft flying.
+  Stop it with a file named `STOP` in its `--out` folder. Check that terrain clearance passes.
+- Never close the simulator, never upload or post anything, never encode while filming.
+- Run unattended. Stop only for the **music pick**, then for the user's review of the finals.
+- Say what is true: name only what was flown, credit livery authors, and ask when one is unknown.
+
+## A run
+
+| Step | Command |
+| --- | --- |
+| 1. What exists, what was done | `scenario.py inventory [words]`, `scenario.py history` |
+| 2. Invent `scenario.json`, check it | `scenario.py check <scenario.json>` until it passes |
+| 3. Keep the user's flight | `stage.py backup <dir>` |
+| 4. Set the scene, off camera | `stage.py load <scene.json> <dir>`; `stage.py jump` to re-fly |
+| 5. Film (start this first, in the background) | `studio/scripts/director.py <shots.json> --record` |
+| 6. Fly (in the background) | `pilot.py <flight.json> --out <project>/pilot` |
+| 7. Review | contact sheets, `logs/*.shots.jsonl` (`steady`, `flight`), then re-fly bad phases, 3 tries at most |
+| 8. Cut, thumbnails, copy | the `studio` skill: one 16:9 video, at least two 9:16 Shorts |
+| 9. Music | the `music` skill: samples, **the user picks**, full score on the story's beats |
+| 10. Close | `scenario.py remember`, `stage.py restore <dir>`, lessons written |
+
+`scenario.json` holds the scene, the flight's `legs`, the `shots` and the `story`. Each script's
+docstring gives its format.
+
+## Shots
+
+A shot waits for a cue from the pilot (`roll`, `rotate`, `wp-<name>`, `final-500ft`, `touchdown`…),
+then plays a Shot Director take, or films **from the pilot's seat**:
+
+```json
+{ "name": "climb", "take": "side-arc", "cue": "flaps-up", "delaySec": 2, "stable": true }
+{ "name": "roll-cockpit", "cue": "roll", "sec": 22,
+  "head": { "aircraft": "c172", "looks": [{ "at": 9, "look": "panel", "sec": 1 }] } }
+```
+
+`head.py` moves the pilot's head: it looks into turns, stays partly level in a bank, sinks with g,
+shakes on the ground and drifts a little. Add one or two glances where a pilot would look (airspeed
+before rotation, the runway before turning final). More than that looks nervous.
+
+## Aircraft
+
+A profile in `aircraft/<name>.json` holds speeds, gains, seat and limits. `tested` says when it was
+flown live. Fly each phase once before filming with an untested one, and say so to the user.

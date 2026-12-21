@@ -1,0 +1,58 @@
+{
+  "format": "shot-director/take",
+  "version": 5,
+  "id": "epic-swoop",
+  "title": "Swoop",
+  "description": "Falls from high ahead to a close pass at the nose.",
+  "author": "clement75000",
+  "license": "CC0-1.0",
+  "tags": [
+    "epic"
+  ],
+  "when": {
+    "onGround": false
+  },
+  "fit": {
+    "wingspanM": 11,
+    "lengthM": 8.3,
+    "noseM": 2.4,
+    "scaleBy": "wingspan"
+  },
+  "shots": [
+    {
+      "kind": "path",
+      "durationSec": 14,
+      "keys": [
+        [
+          95,
+          80,
+          230
+        ],
+        [
+          55,
+          40,
+          130
+        ],
+        [
+          22,
+          12,
+          52
+        ],
+        [
+          7,
+          2.2,
+          14
+        ]
+      ],
+      "look": {
+        "kind": "target",
+        "point": [
+          0,
+          0.3,
+          0
+        ]
+      },
+      "ease": "inOut"
+    }
+  ]
+}

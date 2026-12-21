@@ -1,0 +1,53 @@
+{
+  "format": "shot-director/take",
+  "version": 5,
+  "id": "epic-top-down",
+  "title": "Top down",
+  "description": "Straight above: the aircraft's shape sliding over the land.",
+  "author": "clement75000",
+  "license": "CC0-1.0",
+  "tags": [
+    "epic"
+  ],
+  "when": {
+    "onGround": false
+  },
+  "fit": {
+    "wingspanM": 11,
+    "lengthM": 8.3,
+    "noseM": 2.4,
+    "scaleBy": "wingspan"
+  },
+  "shots": [
+    {
+      "kind": "path",
+      "durationSec": 13,
+      "keys": [
+        [
+          0,
+          75,
+          -9
+        ],
+        [
+          0,
+          60,
+          -8
+        ],
+        [
+          0,
+          48,
+          -7
+        ]
+      ],
+      "look": {
+        "kind": "target",
+        "point": [
+          0,
+          0,
+          2
+        ]
+      },
+      "ease": "linear"
+    }
+  ]
+}

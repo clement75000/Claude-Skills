@@ -42,3 +42,19 @@ Then five beats, in this order. Each one names its shots and says what the viewe
   ]
 }
 ```
+
+## The shots: many, varied, on a grand scale
+
+The user's verdict on the first test (December 2026): more takes, and spectacular ones.
+
+- Film **at least 14 different takes** and cut the best: `check` refuses fewer. At least 5 are
+  large-scale (`takes/epic-*.json`), and at most a third are from the cockpit. Shot Director's own
+  presets give the rest (`presets.mjs` in studio lists them).
+- **Fly beside something big.** A ridge as high as the aircraft, a river, a coast, a city. The best
+  test frame was `epic-wide-orbit` from 160 m, along a ridge at sunset, with the river below.
+- **Change the scale at every cut**: vast, close, medium. Never two alike in a row.
+- **Light**: the sun low, to the side or behind the subject. An hour before sunset beats midday.
+- Film take-off and landing on **several passes** (re-stage, fly again) and cut between the angles on
+  the same action. Light, weather and livery stay the same, so the cut is honest.
+- In a leg, run the takes back to back with `"gapSec": 0.3`, on a straight steady `hold` or `route`.
+- A shot stays 4 to 6 s on screen. Keep its best part, not its whole length.

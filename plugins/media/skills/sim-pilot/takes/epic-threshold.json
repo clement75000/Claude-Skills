@@ -1,0 +1,39 @@
+{
+  "format": "shot-director/take",
+  "version": 5,
+  "id": "epic-threshold",
+  "title": "Threshold",
+  "description": "On the ground beside the runway: the aircraft goes past at speed.",
+  "author": "clement75000",
+  "license": "CC0-1.0",
+  "tags": [
+    "epic"
+  ],
+  "when": {},
+  "fit": {
+    "wingspanM": 11,
+    "lengthM": 8.3,
+    "noseM": 2.4,
+    "scaleBy": "wingspan"
+  },
+  "shots": [
+    {
+      "kind": "fixed",
+      "durationSec": 13,
+      "anchor": {
+        "aheadSec": 6,
+        "side": -14,
+        "up": 1.4,
+        "aboveGround": true
+      },
+      "look": {
+        "kind": "target",
+        "point": [
+          0,
+          0.3,
+          0
+        ]
+      }
+    }
+  ]
+}

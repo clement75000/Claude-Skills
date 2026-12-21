@@ -25,6 +25,7 @@ Everything below was seen in MSFS 2020 (Steam) with the Asobo C172 G1000, Decemb
 | Every load is ignored at the main menu | The menu refuses them (camera state 15) | Start any flight first by clicking World Map and Fly through the Dev Mode debugger (`leave_menu`) | same |
 | "Ready" was reported before the new flight had loaded | The old position was close to the new one | A loading screen must have been seen first | `wait_ready` |
 | After a pilot was killed, the repositioned aircraft drove off at 64 kt | Its climb power stays set | `stage.py jump` to the ground closes the throttle | speed shown after the jump |
+| "The simulator does not know" an airport it knew a minute before | SimConnect was silent for about a minute, for every program, while the picture kept moving | `Sim.wait_alive` before the first request, in every script; the director waits for Shot Director's status | "no answer" in `sim.py` |
 | The aircraft took off again after it was put back on the runway | It was moved while its pilot was still flying | `stage.py` refuses while the pilot's heartbeat file is fresh | message from `stage.py` |
 | The aircraft flew on with nobody at the controls | A `timeout` around the pilot killed it before it could hand back | Never wrap `pilot.py` in a short timeout. End it with the plan or a `STOP` file | none: a rule |
 
@@ -34,6 +35,9 @@ Everything below was seen in MSFS 2020 (Steam) with the Asobo C172 G1000, Decemb
 | --- | --- | --- | --- |
 | "Controls taken" at take-off, with nobody touching them | The pitch loop oscillated, so the surfaces lagged the last command | Lower pitch gains; compare with the last 16 commands | offline tests |
 | Throttle cut just after lift-off when the pilot stopped | The hand-back set cruise power | Climb power below 150 m above ground | `hand_back` |
+| Full nose-down elevator, and the nose still at 13.7° after take-off | The autopilot engaged by an earlier hand-back had wound the trim to 81 % nose up | `Trim` in `pilot.py`: set on the ground, then unloads the elevator | trim test; `c[0]` near 0 in the log |
+| The nose bobs ±1° to ±3° every 8 s, and flight is never "steady" | The measured angle of attack fed back into the pitch command too fast | `alpha_tau` 1.2 → 4 s, `vs_p` 0.8 → 0.4: spread 2.88° → 0.24° | share of steady time in a 50 s `hold` |
+| A dive at 1,150 ft/min just after a waypoint | Still turning onto the next line, it aimed at that line's final height | `Route` keeps the start height until the line begins | vertical speed in the log |
 | The flare ballooned; the nose then dropped and bounced to 70 ft | Pitch was commanded directly; the elevator jumped at touchdown | Flare on flight path plus angle of attack; lower the nose with the pitch loop | touchdown rate in the log |
 | No braking, whatever is written | `BRAKE LEFT POSITION` can't be set | `AXIS_LEFT_BRAKE_SET` and `AXIS_RIGHT_BRAKE_SET`, -16383 to 16383 | landing ends in `stopped` |
 
@@ -57,4 +61,7 @@ Everything below was seen in MSFS 2020 (Steam) with the Asobo C172 G1000, Decemb
 
 ## Open
 
+- Why SimConnect goes silent for a minute (seen twice, 21 December 2026). Not the cause: a hung
+  simulator (it kept drawing, and Windows saw it responding). It came back about 8 s after the
+  stuck clients were closed, which may be a coincidence.
 - Livery packages without a type show as "?" in `scenario.py inventory`.

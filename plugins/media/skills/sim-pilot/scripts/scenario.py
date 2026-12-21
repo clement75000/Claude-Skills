@@ -24,6 +24,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 LEDGER = os.environ.get("MEDIA_LEDGER") or os.path.join("out", "media", "scenarios.jsonl")
 AXES = ("terrain", "light", "weather", "story", "season")
 BEATS = ("promise", "world", "effort", "turn", "payoff")
+MIN_TAKES, MIN_EPIC = 14, 5
 RECENT = 8  # how far back a scenario must differ
 
 
@@ -177,6 +178,20 @@ def story_problems(scenario):
     return bad
 
 
+def shot_problems(scenario):
+    """Spectacle needs choice: many different takes, most of them outside, several on a grand scale."""
+    shots, bad = scenario.get("shots", []), []
+    takes = [s["take"] for s in shots if s.get("take")]
+    if len(set(takes)) < MIN_TAKES:
+        bad.append(f"{len(set(takes))} different takes: plan at least {MIN_TAKES}, the cut keeps the best")
+    if sum(t.startswith("epic-") for t in set(takes)) < MIN_EPIC:
+        bad.append(f"plan at least {MIN_EPIC} large-scale takes (../takes/epic-*.json)")
+    if len(shots) - len(takes) > len(shots) / 3:
+        bad.append("more than a third of the shots are from the cockpit")
+    bad += [f"take {t!r} is used more than twice" for t in sorted(set(takes)) if takes.count(t) > 2]
+    return bad
+
+
 def check(scenario):
     """(problems, notes)"""
     bad, notes = [], []
@@ -190,7 +205,7 @@ def check(scenario):
             bad.append(f"axes.{a} is empty")
     if len(scenario["shorts"]) < 2:
         bad.append("plan at least two Shorts")
-    bad += story_problems(scenario)
+    bad += story_problems(scenario) + shot_problems(scenario)
     bad += too_close(scenario, ledger())
     titles = {t for t, _, _ in aircraft()}
     for t in [scenario["title"]] + [o["title"] for o in scenario.get("others", [])]:

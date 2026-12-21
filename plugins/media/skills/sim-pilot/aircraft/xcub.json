@@ -1,0 +1,19 @@
+{
+  "name": "CubCrafters XCub (Asobo)",
+  "titles": ["Asobo XCub"],
+  "icao": "CC19",
+  "tested": null,
+  "cg_height_m": 1.35,
+  "seat": null,
+  "trim_takeoff": 10,
+  "needs_m": { "takeoff": 300, "land": 350 },
+  "speeds": { "rotate": 44, "climb": 64, "cruise": 100, "pattern": 70, "approach": 55, "min": 46 },
+  "throttle": { "cruise": 0.6, "climb": 1.0 },
+  "flaps": { "positions": 3, "takeoff": 1, "approach": 1, "land": 3 },
+  "limits": { "bank": 35, "bank_cruise": 20, "pitch_min": -10, "pitch_max": 14, "climb_ms": 4.0, "descent_ms": 4.0, "min_agl_m": 60 },
+  "gains": { "bank_p": 0.016, "bank_d": 0.008, "bank_i": 0.004, "pitch_p": 0.022, "pitch_d": 0.012, "pitch_i": 0.012, "vs_p": 0.4, "alpha_tau": 4.0, "speed_p": 0.03, "speed_i": 0.006, "beta_p": 0.03 },
+  "takeoff": { "pitch": 8, "roll_pitch": 4, "elevator_start": 0.3, "elevator_free_kt": 20, "steer_p": 0.05, "steer_d": 0.035, "rudder": 0.05 },
+  "land": { "glide_deg": 4, "aim_m": 120, "final_m": 3000, "flare_m": 5, "touch_ms": 0.5, "flare_p": 0.9, "flare_lead": 0.4, "pitch_max": 9, "decrab_p": 0.05, "roll_pitch": 9, "elevator_free_kt": 30, "roll_elevator": 0.5, "brake": 0.35, "brake_below_kt": 30 },
+  "taxi": { "kt": 10, "look_m": 9, "lineup_m": 40, "turn_radius_m": 11, "throttle": 0.15, "throttle_max": 0.4, "elevator": 0.4, "diff_brake": 0.4 },
+  "stable": { "sec": 3, "bank_rate": 3, "pitch_rate": 1.5, "kt": 6, "bank": 3, "alt_m": 25, "line_m": 4 }
+}

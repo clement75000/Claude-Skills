@@ -111,7 +111,7 @@ class Loops:
         if s["tas"] > 25:
             gamma = math.degrees(math.asin(clamp(s["vs"] / (s["tas"] * KT), -0.7, 0.7)))
             now = s["pitch"] - gamma
-            self.alpha = now if self.alpha is None else self.alpha + clamp(dt / 1.2, 0, 1) * (now - self.alpha)
+            self.alpha = now if self.alpha is None else self.alpha + clamp(dt / self.k.get("alpha_tau", 1.2), 0, 1) * (now - self.alpha)
         self.last = s
         return dt
 
@@ -462,8 +462,9 @@ class Route(Phase):
             lead = min(radius * math.tan(math.radians(min(turn, 150) / 2)) + v * 2, length * 0.6)
         goal = p.get("alt_ft", self.a_alt / FT) * FT
         slope = (goal - self.a_alt) / max(length, 1)
-        if abs(slope) * max(v, 20) < lim["climb_ms"] * 0.8 and 0 <= gone < length:
-            want, path_vs = self.a_alt + slope * gone, slope * v
+        if abs(slope) * max(v, 20) < lim["climb_ms"] * 0.8 and gone < length:
+            # Still turning onto the line (gone < 0): keep its starting height, don't dive to its end.
+            want, path_vs = self.a_alt + slope * max(gone, 0.0), slope * v if gone > 0 else 0.0
         else:
             want, path_vs = goal, 0.0
         out = self.fly(s, dt, line_track(right, s["gs"], course), want,
@@ -771,6 +772,22 @@ def set_brakes(sim, left, right):
     sim.event("AXIS_RIGHT_BRAKE_SET", round(-16383 + 32766 * right))
 
 
+class Trim:
+    """Elevator trim in percent (nose up positive): the profile's value on the ground, then moved
+    slowly in the air until the elevator rests near neutral. Whatever was left there is undone."""
+
+    def __init__(self, now, takeoff):
+        self.pct, self.takeoff, self.load = now, takeoff, 0.0
+
+    def step(self, ground, agl_m, elevator, dt):
+        self.load += clamp(dt, 0, 0.2) / 1.5 * (elevator - self.load)
+        if ground:
+            self.pct, self.load = self.takeoff, 0.0
+        elif agl_m > 25:  # not in the flare
+            self.pct = clamp(self.pct + dt * clamp(6 * self.load, -3, 3), -100, 100)
+        return self.pct
+
+
 def send(sim, c, last):
     for key, name in (("ele", "AXIS_ELEVATOR_SET"), ("ail", "AXIS_AILERONS_SET"), ("rud", "AXIS_RUDDER_SET")):
         sim.event(name, round(-16383 * c[key]))
@@ -808,6 +825,7 @@ def main():
         os.remove(stop)
     profile = load_profile(plan["aircraft"])
     sim = Sim("Sim pilot")
+    sim.wait_alive()
     # Airports first: a request in the air would stall the loop.
     airports = {i: sim.airport(i) for i in {leg["airport"] for leg in plan["legs"] if leg.get("airport")}}
     log = open(os.path.join(out_dir, "pilot.jsonl"), "a", encoding="utf-8")
@@ -832,7 +850,8 @@ def main():
     sim.event("AUTOPILOT_OFF")
     if profile.get("mixture", True):
         sim.event("MIXTURE_SET", 16383)
-    watch = sim.watch(VARS)
+    trim = Trim(sim.read([("ELEVATOR TRIM PCT", "percent")])["ELEVATOR TRIM PCT"], profile.get("trim_takeoff", 0))
+    watch, trimmed = sim.watch(VARS), time.perf_counter()
     last, seen, s = {}, time.perf_counter(), None
     asked = collections.deque(maxlen=16)
     began, logged, printed, beat, fought, code = time.time(), 0.0, 0.0, 0.0, 0.0, 0
@@ -867,6 +886,11 @@ def main():
                 continue
             send(sim, c, last)
             asked.append((c["ail"], c["ele"]))
+            tick = time.perf_counter()
+            if tick - trimmed > 0.1:
+                pct = trim.step(s["ground"], s["agl"], c["ele"], tick - trimmed)
+                sim.event("ELEVATOR_TRIM_SET", round(163.83 * pct))
+                trimmed = tick
             now = time.time()
             if now - beat > 1:
                 beat = now

@@ -1,0 +1,50 @@
+{
+  "format": "shot-director/take",
+  "version": 5,
+  "id": "epic-lead-in",
+  "title": "Lead in",
+  "description": "Behind the shoulder, looking where the aircraft looks: into the landscape.",
+  "author": "clement75000",
+  "license": "CC0-1.0",
+  "tags": [
+    "epic"
+  ],
+  "when": {
+    "onGround": false
+  },
+  "fit": {
+    "wingspanM": 11,
+    "lengthM": 8.3,
+    "noseM": 2.4,
+    "scaleBy": "wingspan"
+  },
+  "shots": [
+    {
+      "kind": "path",
+      "durationSec": 15,
+      "keys": [
+        [
+          16,
+          9,
+          -62
+        ],
+        [
+          11,
+          6.5,
+          -42
+        ],
+        [
+          7,
+          4.6,
+          -26
+        ]
+      ],
+      "look": {
+        "kind": "direction",
+        "pitch": -5,
+        "heading": -7
+      },
+      "ease": "inOut"
+    }
+  ]
+}

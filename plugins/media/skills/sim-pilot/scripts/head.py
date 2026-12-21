@@ -135,6 +135,7 @@ def main():
         sys.exit(f"{o.aircraft} has no `seat` yet: find it with --still --seat '[x,y,z]' and screenshots")
     sim = Sim("Sim pilot head")
     try:
+        sim.wait_alive(20)
         n = film(sim, seat, o.sec, json.loads(o.looks), o.strength, o.still)
         print(f"{n} frames in {o.sec:g} s")
     except KeyboardInterrupt:

@@ -1,0 +1,40 @@
+{
+  "format": "shot-director/take",
+  "version": 5,
+  "id": "epic-wide-orbit",
+  "title": "Wide orbit",
+  "description": "Tiny against the mountains: a slow arc from 160 m away.",
+  "author": "clement75000",
+  "license": "CC0-1.0",
+  "tags": [
+    "epic"
+  ],
+  "when": {
+    "onGround": false
+  },
+  "fit": {
+    "wingspanM": 11,
+    "lengthM": 8.3,
+    "noseM": 2.4,
+    "scaleBy": "wingspan"
+  },
+  "shots": [
+    {
+      "kind": "orbit",
+      "durationSec": 20,
+      "radius": 160,
+      "height": 22,
+      "fromDeg": 125,
+      "toDeg": 185,
+      "ease": "linear",
+      "look": {
+        "kind": "target",
+        "point": [
+          0,
+          0.3,
+          0
+        ]
+      }
+    }
+  ]
+}

@@ -86,6 +86,9 @@ os.makedirs(os.path.join(project, "raw"), exist_ok=True)
 
 def load_take(ref):
     path = ref if ref.endswith(".json") else os.path.join(takes_dir, f"{ref}.json")
+    if not os.path.exists(path):  # sim-pilot's large-scale takes, by name
+        own = os.path.join(HERE, "..", "..", "sim-pilot", "takes", f"{ref}.json")
+        path = own if os.path.exists(own) else path
     if not os.path.exists(path) and not ref.endswith(".json"):
         # A preset id: export it from the repo's take-format package.
         subprocess.run(["node", os.path.join(HERE, "presets.mjs"), takes_dir, ref], check=True,
@@ -240,6 +243,9 @@ def matches(when):
 # Recording -----------------------------------------------------------------------------------
 video = audio = None
 video_start = audio_start = None
+deadline = time.time() + 90  # the simulator can go silent for a minute: don't film that
+while not status and time.time() < deadline:
+    pump(0.5)
 raw = os.path.join(project, "raw")
 if RECORD:
     ffmpeg = shutil.which("ffmpeg") or "ffmpeg"
