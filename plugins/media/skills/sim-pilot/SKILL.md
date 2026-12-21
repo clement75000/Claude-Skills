@@ -69,6 +69,12 @@ it to users later. The folder and the repo's rules are in its `.claude/skill-not
 without one, ask where. Validate each take and commit on a branch with a Conventional Commit. The
 pack takes the licence of the built-in presets (Shot Director: CC0), unless the note says otherwise.
 
+**Viewers must be able to import what the video shows.** When the video names the product, every
+take on screen is a built-in preset or in the pack, and the description carries the pack as a share
+code (`SD1.…`) with how to import it. Write the pack and the code at the **oldest released format
+version that holds its takes**, then check that the released version's own take-format code reads
+it (`git archive <tag> packages/take-format`): a dev-only version won't import in what viewers have.
+
 `head.py` moves the pilot's head: it looks into turns, stays partly level in a bank, sinks with g,
 shakes on the ground and drifts a little. Add one or two glances where a pilot would look (airspeed
 before rotation, the runway before turning final). More than that looks nervous.
