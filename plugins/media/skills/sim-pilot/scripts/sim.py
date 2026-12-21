@@ -96,6 +96,7 @@ class Sim:
         self.data, self.strings, self.objects = {}, {}, {}
         self.exceptions = []
         self.facility = {}
+        self.traffic, self._bytype = [], {}
         self.on_quit = False
         self.fps = None
         self.frames = 0
@@ -157,6 +158,15 @@ class Sim:
                 else:
                     self.data[req] = dict(zip(names, struct.unpack_from(f"<{len(names)}d", r, 40)))
                     self.data[req]["_at"] = time.perf_counter()
+        elif kind == 9:  # data on every object of a type in a radius, one message each
+            req, obj = struct.unpack_from("<II", r, 12)
+            entry, out_of = struct.unpack_from("<II", r, 28)
+            seen = self._bytype.setdefault(req, {})
+            names = self._reads.get(req) or []
+            if len(r) >= 40 + 8 * len(names) and names:
+                seen[obj] = dict(zip(names, struct.unpack_from(f"<{len(names)}d", r, 40)))
+            if entry >= out_of:
+                self.traffic = list(self._bytype.pop(req, {}).values())
         elif kind == 12:
             req, obj = struct.unpack_from("<II", r, 12)
             self.objects[req] = obj
@@ -165,6 +175,19 @@ class Sim:
             self.facility.setdefault(req, {"rows": [], "end": False})["rows"].append((typ, index, r[40:]))
         elif kind == 29:
             self.facility.setdefault(struct.unpack_from("<I", r, 12)[0], {"rows": []})["end"] = True
+
+    # Other aircraft --------------------------------------------------------------------------------
+    def request_traffic(self, radius_m=5000):
+        """Asks for every aircraft within radius_m (the user's included); `self.traffic` holds the
+        latest answer: [{"PLANE LATITUDE", "PLANE LONGITUDE", "SIM ON GROUND"}…]. Does not wait."""
+        if not hasattr(self, "_traffic_def"):
+            self._traffic_def = self._id()
+            for name, unit in (("PLANE LATITUDE", "degrees"), ("PLANE LONGITUDE", "degrees"), ("SIM ON GROUND", "bool")):
+                self.dll.SimConnect_AddToDataDefinition(self.h, self._traffic_def, name.encode(), unit.encode(), F64,
+                                                        C.c_float(0), UNUSED)
+        req = self._id()
+        self._reads[req] = ["PLANE LATITUDE", "PLANE LONGITUDE", "SIM ON GROUND"]
+        self.dll.SimConnect_RequestDataOnSimObjectType(self.h, req, self._traffic_def, int(radius_m), 1)
 
     # Variables -----------------------------------------------------------------------------------
     def watch(self, variables, period=3, obj=0):

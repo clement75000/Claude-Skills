@@ -177,6 +177,18 @@ def speed_cap(ias, speeds):
     return 0.3 * (ias - floor) if ias < speeds["climb"] else float("inf")
 
 
+def runway_busy(traffic, e, margin_m=15.0):
+    """An aircraft on the ground on the runway, from 100 m before its threshold to 100 m past its end.
+    Live traffic parked an airliner on Innsbruck 26 under a landing at 120 ft (21 December 2026)."""
+    for a in traffic:
+        if not a.get("SIM ON GROUND"):
+            continue
+        x, right = track_error((e["lat"], e["lon"]), e["heading"], (a["PLANE LATITUDE"], a["PLANE LONGITUDE"]))
+        if -100 < x < e["length_m"] + 100 and abs(right) < e["width_m"] / 2 + margin_m:
+            return True
+    return False
+
+
 def line_track(right_m, gs_kt, heading, look_s=9.0, floor_m=120.0):
     """The track that brings an aircraft `right_m` off a line back onto it, without overshoot."""
     return heading - math.degrees(math.atan2(right_m, max(gs_kt * KT * look_s, floor_m)))
@@ -604,11 +616,14 @@ class Land(Phase):
         if x > 0:
             self.once("threshold")
         off = abs(right) > max(self.e["width_m"] * 0.4, 6) or abs(s["alt"] - path) > 14 or s["ias"] > kt + 15
-        if h < 45 and off and close and not self.leg.get("no_go_around"):
+        busy = close and 10 < h < 150 and runway_busy(self.pilot.traffic(), self.e)
+        if busy and self.tries >= 2:
+            raise Abort("runway-busy")
+        if busy or (h < 45 and off and close and not self.leg.get("no_go_around")):
             self.tries += 1
             self.cue("go-around")
             self.pilot.note({"go_around": {"right_m": round(right, 1), "path_m": round(s["alt"] - path, 1),
-                                           "ias": round(s["ias"], 1)}})
+                                           "ias": round(s["ias"], 1), "runway_busy": busy}})
             if self.tries > 2:
                 raise Abort("unstable-approach")
             self.state = "around"
@@ -687,13 +702,14 @@ PHASES = {c.name: c for c in (Taxi, Takeoff, Route, Circuit, Hold, Orbit, Land)}
 class Pilot:
     """The state machine. It needs only readings in and controls out, so a fake aircraft can fly it."""
 
-    def __init__(self, profile, legs, airport, cue=None, event=None, flaps=None, note=None):
+    def __init__(self, profile, legs, airport, cue=None, event=None, flaps=None, note=None, traffic=None):
         self.profile, self.legs, self.airport = profile, legs, airport
         self.loops = Loops(profile)
         self.cue = cue or (lambda name: None)
         self.event = event or (lambda name, value=0: None)
         self.flaps = flaps or (lambda n: None)
         self.note = note or (lambda d: None)
+        self.traffic = traffic or (lambda: [])  # other aircraft: [{"PLANE LATITUDE", "PLANE LONGITUDE", "SIM ON GROUND"}]
         for leg in legs:
             if leg.get("do") not in PHASES:
                 raise SimError(f"unknown leg {leg.get('do')!r}: one of {', '.join(PHASES)}")
@@ -859,7 +875,16 @@ def main():
         write(d)
         say("  ", json.dumps(d))
 
-    pilot = Pilot(profile, plan["legs"], airports.__getitem__, cue=cue, event=sim.event, note=note,
+    traffic_at = [0.0]
+
+    def traffic():
+        """The latest answer; a new question every 2 s, without waiting for it."""
+        if time.perf_counter() - traffic_at[0] > 2:
+            traffic_at[0] = time.perf_counter()
+            sim.request_traffic(6000)
+        return sim.traffic
+
+    pilot = Pilot(profile, plan["legs"], airports.__getitem__, cue=cue, event=sim.event, note=note, traffic=traffic,
                   flaps=lambda n: sim.event("FLAPS_SET", int(16383 * n / max(profile["flaps"]["positions"], 1))))
     sim.event("AUTOPILOT_OFF")
     if profile.get("mixture", True):

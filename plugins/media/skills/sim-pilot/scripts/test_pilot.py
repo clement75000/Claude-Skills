@@ -319,6 +319,23 @@ class Leaning(unittest.TestCase):
         self.assertEqual(P.lean(30000), 0.6)
 
 
+class BusyRunway(unittest.TestCase):
+    E = {"lat": 47.2600, "lon": 11.3600, "heading": 262.0, "length_m": 2000, "width_m": 45}
+
+    def at(self, metres, right=0.0, ground=True):
+        lat, lon = P.along(self.E["lat"], self.E["lon"], self.E["heading"], metres, right)
+        return {"PLANE LATITUDE": lat, "PLANE LONGITUDE": lon, "SIM ON GROUND": 1.0 if ground else 0.0}
+
+    def test_an_aircraft_on_the_runway_makes_it_busy(self):
+        self.assertTrue(P.runway_busy([self.at(800)], self.E))
+
+    def test_beside_it_flying_or_far_away_does_not(self):
+        self.assertFalse(P.runway_busy([self.at(800, right=120)], self.E))
+        self.assertFalse(P.runway_busy([self.at(800, ground=False)], self.E))
+        self.assertFalse(P.runway_busy([self.at(2600)], self.E))
+        self.assertFalse(P.runway_busy([], self.E))
+
+
 class Staging(unittest.TestCase):
     def test_another_aircrafts_systems_are_removed(self):
         text = "\n[Main]\nTitle=x\n\n[Sim.0]\nSim=Big jet\n\n[Engine Parameters.2.0]\nA=1\n\n[FuelSystem.0]\nB=2\n\n[SimVars.0]\nC=3\n"
