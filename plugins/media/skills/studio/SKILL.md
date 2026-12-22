@@ -62,7 +62,7 @@ and copy it again after a rebuild.
 | Sound dropouts per take (compose fixes them)                            | `node $K/scripts/dropouts.mjs <session dir \| game.wav> [--fix]`                |
 | Join beats with a soft transition at every join, timeline kept exact    | `python -I $K/scripts/xfade_join.py <joins.json> <out.mkv>`                      |
 | The flight cut from an EDL (+ chapters)                                 | `node $K/scripts/edit.mjs <project> <edl.json> [--out final.mp4] [--plan]`      |
-| Vertical 1080×1920 short                                                | `node $K/scripts/short.mjs <project> <short.json>`                              |
+| Vertical 1080×1920 short (`grid` first: frame each exterior on the aircraft) | `node $K/scripts/short.mjs [grid] <project> <short.json>`                       |
 | Every miniature: thumbnail, short cover, card, square (laid out, checked) | `node $K/scripts/thumb.mjs <spec.json> …` · `thumb.mjs grid <video> <t>`       |
 
 Templates are in `$K/templates/`: `teaser-build.py` (a teaser built from a list of beats; run it with
@@ -89,7 +89,10 @@ one copy happens to be.
   outro**, Shorts included: the intro opens the video at 0:00, and the outro card with the CTA
   closes it. **No raw cuts**: every join is a short dissolve with the sound crossfaded
   (`scripts/xfade_join.py`). **The product's own windows are shown whole**, never cropped or
-  zoomed, with the surroundings dimmed and the window outlined. See `references/editing.md` for
+  zoomed, with the surroundings dimmed and the window outlined. **So is the aircraft in an
+  exterior view**: every reframe (a vertical crop, a crop-zoom, a cover) keeps it whole, wingtip to
+  wingtip, fin to wheels, with air around it; when a 9:16 column would cut it, show a wider band
+  over a blurred fill (`short.mjs` frames shorts by the aircraft's measured box). See `references/editing.md` for
   shot lengths, cuts, montage and transitions.
 - **Who does what.** You plan, drive the product, record, edit and design. The user does what tools
   can't: load a flight, set time and weather in the sim menus, fly or taxi, press keys, open the

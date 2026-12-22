@@ -215,8 +215,10 @@ Templates in `templates/`. Copy one per use, change the text, keep the brand (`p
 
 ## Vertical (Shorts / TikTok / Reels)
 
-- Exterior: `crop=ih*9/16:ih:(iw-ow)*X:0,scale=1080:1920` (X = the aircraft's horizontal position,
-  0–1). Check a frame with the aircraft inside. A wide aircraft in a side view needs the wider
+- Exterior: the aircraft stays whole (wingtips, fin, wheels, with a margin). `short.mjs` does it
+  from the measured `"subject"` box; by hand: `crop=ih*9/16:ih:(iw-ow)*X:0,scale=1080:1920`
+  (X = the aircraft's horizontal position, 0–1) only when the aircraft fits in the column with
+  space around it on every frame of the clip. A wide aircraft in a side view needs the wider
   shot in a band over a blurred fill:
   `split[a][b];[a]scale=1080:-2[fg];[b]crop=ih*9/16:ih,scale=1080:1920,boxblur=20[bg];[bg][fg]overlay=0:(H-h)*0.6`.
 - Stacked: the sim (1080×608) on top, the panel crop below, the logo under the panel.
