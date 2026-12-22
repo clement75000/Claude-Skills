@@ -127,13 +127,18 @@ def aircraft(name, wait=4):
 
 
 def airport(icao, wait=3):
-    _plan("(()=>{const d=document.querySelector('drop-down-search-airport drop-down');d.click()})()")
-    time.sleep(1)
+    # The arrow opens the list (a click on the box itself does not, in some sessions); it toggles.
+    if not _plan("(document.getElementById('SearchDeparture')||{}).offsetParent!==null"):
+        _plan("document.querySelector('drop-down-search-airport .DropButton').click()")
+        time.sleep(1)
     _plan(_search("document.getElementById('SearchDeparture')", icao))
     time.sleep(wait)
-    return _plan("(()=>{const r=[...document.querySelectorAll('search-result-airport')]"
+    picked = _plan("(()=>{const r=[...document.querySelectorAll('search-result-airport')]"
                  ".find(x=>x.offsetParent!==null&&x.innerText.trim().startsWith(" + json.dumps(icao.upper()) + "));"
-                 "if(!r)return false;r.click();return true})()")
+                 "if(!r)return false;r.Validate?r.Validate():r.click();return true})()")
+    time.sleep(1)
+    shown = _plan("(document.querySelector('drop-down-search-airport')||{}).innerText||''") or ""
+    return bool(picked) and shown.strip().upper().startswith(icao.upper())  # what the box shows, not the click
 
 
 def weather(preset, wait=3):

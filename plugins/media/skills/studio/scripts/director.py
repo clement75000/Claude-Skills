@@ -45,6 +45,7 @@ Ctrl+C: the take in progress is stopped and the recording closed properly.
 import ctypes as C
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -295,6 +296,19 @@ def stop_recording():
     cmd += ["-c:v", "copy", mp4]
     subprocess.run(cmd, check=True)
     log("recorded", mp4)
+    if audio and os.path.exists(wav):
+        warn_if_silent(wav)
+
+
+def warn_if_silent(wav):
+    """A capture can run without an error and hear nothing (the simulator restarted on another
+    output, or muted): say so now, while the pass can still be flown again."""
+    r = subprocess.run([shutil.which("ffmpeg") or "ffmpeg", "-hide_banner", "-nostdin", "-i", wav,
+                        "-af", "volumedetect", "-f", "null", "-"], capture_output=True, text=True)
+    m = re.search(r"max_volume: (-?[\d.]+) dB", r.stderr)
+    if m and float(m.group(1)) < -60:
+        log(f"SILENT: the sound peaks at {m.group(1)} dB. Check the simulator's output device and "
+            "volume against audioDevice, then record this pass again")
 
 
 # The shots ------------------------------------------------------------------------------------

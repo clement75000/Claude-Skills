@@ -69,13 +69,18 @@ Use the product's built-in takes and your own. Make a new take when no preset gi
 built-in presets) to the product repo as a take pack, in its own folder: an installer will ship
 it to users later. The folder and the repo's rules are in its `.claude/skill-notes/sim-pilot.md`;
 without one, ask where. Validate each take and commit on a branch with a Conventional Commit. The
-pack takes the licence of the built-in presets (Shot Director: CC0), unless the note says otherwise.
+pack takes the licence of the built-in presets (Shot Director: CC0), unless the note says otherwise. Give each take a title no built-in take
+uses: the library lists both, and two of one name can't be told apart.
 
 **Viewers must be able to import what the video shows.** When the video names the product, every
-take on screen is a built-in preset or in the pack, and the description carries the pack as a share
-code (`SD1.…`) with how to import it. Write the pack and the code at the **oldest released format
-version that holds its takes**, then check that the released version's own take-format code reads
-it (`git archive <tag> packages/take-format`): a dev-only version won't import in what viewers have.
+take on screen is a built-in preset or in the pack, and the description carries a **download link**
+to the pack file as an asset of the latest release (`gh release upload <tag> <file>`, after asking;
+link `…/releases/download/<tag>/<file>`; check it answers `Content-Disposition: attachment`: a
+`raw/` link only shows the file as text in the browser) with how to import it, not the share code (a long `SD1.…` line buries the
+description; the user's call, 2026-12-22). The Shorts' pinned comments carry the same link. Write
+the pack at the **oldest released format version that holds its takes**, then check that the
+released version's own take-format code reads it (`git archive <tag> packages/take-format`): a
+dev-only version won't import in what viewers have.
 
 `head.py` moves the pilot's head: it looks into turns, stays partly level in a bank, sinks with g,
 shakes on the ground and drifts a little. Add one or two glances where a pilot would look (airspeed

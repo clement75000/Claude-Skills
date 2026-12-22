@@ -42,6 +42,7 @@ Everything below was seen in MSFS 2020 (Steam) with the Asobo C172 G1000, Decemb
 | "The simulator does not know" an airport it knew a minute before | SimConnect was silent for about a minute, for every program, while the picture kept moving | `Sim.wait_alive` before the first request, in every script; the director waits for Shot Director's status | "no answer" in `sim.py` |
 | The aircraft took off again after it was put back on the runway | It was moved while its pilot was still flying | `stage.py` refuses while the pilot's heartbeat file is fresh | message from `stage.py` |
 | The aircraft flew on with nobody at the controls | A `timeout` around the pilot killed it before it could hand back | Never wrap `pilot.py` in a short timeout. End it with the plan or a `STOP` file | none: a rule |
+| The World Map's departure stayed empty though `ui.py airport` said "set" | In a new session a click on the box did not open its list, and a click on a result only closed it | Open with the arrow (`.DropButton`), pick with the result's own `Validate()`; check the box shows the airport | `ui.py airport` then read the box |
 
 ## Flying
 
@@ -73,6 +74,8 @@ Everything below was seen in MSFS 2020 (Steam) with the Asobo C172 G1000, Decemb
 | The cockpit flashes at the end of the last shot | The take ends before `t1` in the log | Cut 0.4 to 0.9 s inside `t0` and `t1` | look at the last second, frame by frame |
 | Cockpit head moves look at the wrong place | `CameraSetRelative6DOF` starts from the aircraft's centre point, not the pilot's seat | Add the seat offset | a still at rest |
 | `xfade` refuses its duration | It wants `0.5`, not `.5` | Write the zero | ffmpeg error |
+| A whole pass recorded without a sound (-90 dB), no error | After a simulator restart its sound no longer reached the recorded `audioDevice` | Check the output device and volume after every restart; until re-flown, take the sound of the same moment from a matching pass | `director.py` logs `SILENT` after recording |
+| The score lurches at a section change ("raw", "weird") | The section started 0.33 s after a bar line; the bar count restarted, leaving a stub bar | Sections on the bar grid (240/bpm s), only where the energy changes; hits on beats | every interval in `music.json` `bars` is a whole bar |
 
 ## Open
 
