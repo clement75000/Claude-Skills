@@ -62,8 +62,9 @@ as a stock library for the other formats.
 | Release            | Version banner, 3 fast beats, CTA                                                                                                               |
 
 The vertical layout stacks the sim on top (1080×608 from a 16:9 crop, or a 9:16 crop following the
-aircraft) and the panel below (a crop of the toolbar panel, scaled). Use a `full` 9:16 crop for
-exteriors. Keep text out of the top 130 px and the bottom 330 px, and away from the right-hand
+aircraft) and the panel below (a crop of the toolbar panel, scaled). Exteriors fill the screen,
+framed so the aircraft is whole: a 9:16 column on it when it fits, else a wider band over a
+blurred fill (`short.mjs`, `"subject"`; `flight-cut.md`). Never crop into the aircraft. Keep text out of the top 130 px and the bottom 330 px, and away from the right-hand
 buttons. The last frame should loop cleanly into the first. Reels covers get cropped to 4:5 in the
 grid.
 

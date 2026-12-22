@@ -201,7 +201,7 @@ cockpit and app was turned down ("more external view, less cockpit/app view"). W
 user's rules after two rounds:
 
 - **Exterior-led.** Nearly every clip is `"layout": "full"`: the best camera takes, golden light,
-  the aircraft whole in the 9:16 column (`"x"` centres it; check a frame). The app gets at most
+  the aircraft whole (framing, below). The app gets at most
   two ~5 s `split` clips (the moments it is the story: the taxi route, ground services), and one
   cockpit clip only where it carries sound (the real callouts on short final).
 - **4–6 s per shot, ~90 s.** 2–3 s cuts were "too short" (the user): each shot holds long enough
@@ -221,7 +221,20 @@ user's rules after two rounds:
 - **The score is music-led** (the music skill), arranged on the voices: energy 1 under them, 3 on
   the takeoff and the rollout, a hit on the hook's first cut, the rotation, the touchdown and the
   outro. Samples in 3–4 contrasting styles first; the full score only from the one the user picks.
-- **Check before handing over**: frames at 10 % and 90 % of every clip, `speech.mjs` on the
+- **The aircraft is never cut by the frame.** In an exterior view the viewer sees the whole
+  aircraft, wingtip to wingtip, fin to wheels, with air around it: a 9:16 column blindly cut out
+  of a 16:9 side view loses both wings. So every `full` clip is framed by its `"subject"`, the
+  aircraft's box in source pixels over the whole clip: run `short.mjs grid <project> <short.json>`,
+  Read each `edit/short/grid-NN.png` (frames at 10, 50 and 90 % with a 100 px grid) and write the
+  box that holds the aircraft in all three. `short.mjs` then centres a 9:16 column on it when it
+  fits with a margin (≤ 86 % of the window), or shows a wider window as a band across the middle
+  over a blurred fill (a side view, a wide aircraft, a pass across the frame). A clip without a
+  subject is refused. Run `grid` again: the white window must hold the green box on every frame,
+  with space around it. A clip where the aircraft runs off the source frame itself (enters,
+  leaves, a camera too close) is trimmed to where it is whole, or replaced; a clip where the
+  aircraft fills only a band of a wide shot is better as a column on a tighter take.
+- **Check before handing over**: frames at 10 % and 90 % of every clip (the aircraft whole in
+  every exterior), `speech.mjs` on the
   finished mix (every line readable, no stray PA fragment), no silence over 2 s.
 - `"layout": "split"` where the app is used: a yellow `label` (phase · key fact) and one or two
   white `text` lines, the game at 1080×640, the full `app.mkv` below it at 920 px, the logo
