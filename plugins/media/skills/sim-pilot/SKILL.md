@@ -74,8 +74,9 @@ uses: the library lists both, and two of one name can't be told apart.
 
 **Viewers must be able to import what the video shows.** When the video names the product, every
 take on screen is a built-in preset or in the pack, and the description carries a **download link**
-to the pack file in the repo (GitHub `raw/<branch>/<path>`, on a branch where it is merged; check the
-link answers 200) with how to import it, not the share code (a long `SD1.…` line buries the
+to the pack file as an asset of the latest release (`gh release upload <tag> <file>`, after asking;
+link `…/releases/download/<tag>/<file>`; check it answers `Content-Disposition: attachment`: a
+`raw/` link only shows the file as text in the browser) with how to import it, not the share code (a long `SD1.…` line buries the
 description; the user's call, 2026-12-22). The Shorts' pinned comments carry the same link. Write
 the pack at the **oldest released format version that holds its takes**, then check that the
 released version's own take-format code reads it (`git archive <tag> packages/take-format`): a
