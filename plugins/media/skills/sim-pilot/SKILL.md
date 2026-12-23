@@ -82,12 +82,20 @@ the pack at the **oldest released format version that holds its takes**, then ch
 released version's own take-format code reads it (`git archive <tag> packages/take-format`): a
 dev-only version won't import in what viewers have.
 
-`head.py` moves the pilot's head: it looks into turns, stays partly level in a bank, sinks with g,
-shakes on the ground and drifts a little. Add one or two glances where a pilot would look (airspeed
-before rotation, the runway before turning final). More than that looks nervous.
+**A cockpit view is never perfectly still**, because a real pilot's head isn't. Every cockpit
+shot is a `head` shot. Never film the sim's own fixed cockpit view, or `head.py --still`, which is
+only for checking `seat`. The head always moves, whatever it does: it drifts and breathes, leads
+into a roll and looks into the turn, stays partly level in a bank, sags with g, shakes on the
+ground and buzzes slightly in the air. Every look, at the instruments, out of a window or at a
+place, turns in and out on a smooth curve, never a snap. Between your looks it makes small ones of
+its own, as a pilot scans (`"scan": false` turns those off). `strength` scales it all but never
+goes to zero. Add one or two looks of your own where a pilot would look (airspeed before rotation,
+the runway before turning final). More than that looks nervous. The looks are listed in
+`head.py`'s docstring, a place by `lat`/`lon` among them.
 
 *Advice, not a rule:* a **scenic look**, a glance toward a peak, a coast, a city or a sunset off to
-one side, can lift a cockpit shot. It tends to work when the aircraft is steady and the moment is
+one side, can lift a cockpit shot. A look at its `lat`/`lon` keeps the eyes on it as the aircraft
+moves. It tends to work when the aircraft is steady and the moment is
 calm (cruise, an orbit, a long turn), and less well on the takeoff roll or on final. Picking the
 side of an orbit or circuit can put the view on the pilot's side, so the turn's own head movement
 shows it. A slow turn of the head, a moment on the view, then back to the front usually reads as
