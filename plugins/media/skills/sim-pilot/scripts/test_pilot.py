@@ -416,13 +416,54 @@ class Head(unittest.TestCase):
 
     def test_a_glance_arrives_without_a_jump(self):
         neck, last, top = H.Neck(), 0.0, 0.0
-        for i in range(90):
+        for i in range(120):  # back ahead a second after the look, on its eased return
             t = i / 30
             p = neck.step(H.aim(self.D, t, [{"at": 1, "look": "left", "sec": 1.4}]), 1 / 30)
             self.assertLess(abs(p["yaw"] - last), 7)
             last, top = p["yaw"], min(top, p["yaw"])
         self.assertLess(top, -50)
         self.assertGreater(last, -12)
+
+    def test_never_perfectly_still(self):
+        level = dict(self.D, **{"SIM ON GROUND": 0})
+        for strength in (1.0, 0.0):  # even asked for none, it keeps a little
+            neck, yaws = H.Neck(), []
+            for i in range(300):
+                yaws.append(neck.step(H.aim(level, i / 30, strength=strength), 1 / 30)["yaw"])
+            self.assertGreater(max(yaws) - min(yaws), 0.4)
+            self.assertLess(max(abs(a - b) for a, b in zip(yaws, yaws[1:])), 0.5)
+
+    def test_a_glance_starts_and_stops_gently(self):
+        neck, speeds = H.Neck(), []
+        for i in range(120):
+            p = neck.step(H.aim(self.D, i / 30, [{"at": 1, "look": "right", "sec": 1.5}]), 1 / 30)
+            speeds.append(p["yaw"])
+        steps = [abs(b - a) for a, b in zip(speeds, speeds[1:])]
+        self.assertLess(steps[30], 0.6)  # the first frame of the turn barely moves
+        self.assertGreater(max(steps), 2)
+
+    def test_looks_at_a_place_as_the_aircraft_moves(self):
+        d = dict(self.D, **{"SIM ON GROUND": 0, "PLANE LATITUDE": 46.0, "PLANE LONGITUDE": 8.0,
+                            "PLANE ALTITUDE": 9000, "PLANE HEADING DEGREES TRUE": 0, "PLANE PITCH DEGREES": 0})
+        east, south = S.offset(46.0, 8.0, 0, 5000), S.offset(46.0, 8.0, -5000, 0)
+        yaw, pitch = H.target({"at": 0, "look": {"lat": east[0], "lon": east[1], "alt_ft": 9000 + 1640}}, d)
+        self.assertAlmostEqual(yaw, 90, delta=1)
+        self.assertAlmostEqual(pitch, 5.7, delta=0.5)  # 500 m up, 5 km away
+        yaw, _ = H.target({"at": 0, "look": {"lat": south[0], "lon": south[1]}}, d)
+        self.assertEqual(abs(yaw), H.REACH)  # behind: as far round as a belted pilot turns
+
+    def test_leads_into_a_roll(self):
+        air = dict(self.D, **{"SIM ON GROUND": 0})
+        self.assertGreater(H.aim(dict(air, _roll=10), 0)["yaw"], H.aim(air, 0)["yaw"] + 3)
+
+    def test_scans_between_scripted_looks(self):
+        mine = [{"at": 10, "look": "left", "sec": 2}]
+        glances = H.scan(40, mine, seed=3)
+        self.assertTrue(2 <= len(glances) <= 5)
+        for g in glances:
+            self.assertFalse(7 < g["at"] < 15)
+            self.assertLess(abs(g["look"]["yaw"]), 33)
+        self.assertEqual(H.scan(40, mine, seed=3), glances)
 
 
 if __name__ == "__main__":

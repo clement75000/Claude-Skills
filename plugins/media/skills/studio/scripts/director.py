@@ -25,6 +25,7 @@ and "steady": the share of the shot the pilot called steady.
 
 A shot from the pilot's seat, with a head that moves (sim-pilot's head.py), has no take:
   {"name": "roll-cockpit", "sec": 14, "head": {"aircraft": "c172", "looks": [{"at": 3, "look": "panel"}]}}
+  (head.py's docstring lists the looks; "strength" and "scan": false are passed on to it)
 
 For each shot: wait (waitWhen) until the aircraft matches the take's `when` (ground/air, ground
 speed, aircraft type), send `play` to the "ShotDirector.Command" client data area, see it start in
@@ -346,7 +347,8 @@ try:
             log(s["name"], "playing head")
             p = subprocess.Popen([sys.executable, "-B", "-I", HEAD, "--aircraft", s["head"]["aircraft"],
                                   "--sec", str(s["sec"]), "--looks", json.dumps(s["head"].get("looks", [])),
-                                  "--strength", str(s["head"].get("strength", 1.0))],
+                                  "--strength", str(s["head"].get("strength", 1.0))]
+                                 + ([] if s["head"].get("scan", True) else ["--no-scan"]),
                                  stdout=subprocess.DEVNULL)
             while p.poll() is None:
                 pump(0.1)
