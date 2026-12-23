@@ -86,6 +86,13 @@ dev-only version won't import in what viewers have.
 shakes on the ground and drifts a little. Add one or two glances where a pilot would look (airspeed
 before rotation, the runway before turning final). More than that looks nervous.
 
+*Advice, not a rule:* a **scenic look**, a glance toward a peak, a coast, a city or a sunset off to
+one side, can lift a cockpit shot. It tends to work when the aircraft is steady and the moment is
+calm (cruise, an orbit, a long turn), and less well on the takeoff roll or on final. Picking the
+side of an orbit or circuit can put the view on the pilot's side, so the turn's own head movement
+shows it. A slow turn of the head, a moment on the view, then back to the front usually reads as
+natural. Whether to add one, and its angle and timing, is your call for each shot.
+
 ## Aircraft
 
 A profile in `aircraft/<name>.json` holds speeds, gains, seat and limits. `tested` says when it was
