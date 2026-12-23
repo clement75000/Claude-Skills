@@ -6,7 +6,7 @@
 //   - no skill points back into a repository's .claude/skills folder or climbs out of the plugin
 //     (`../../../..`): plugins are copied to a cache, so such paths break;
 //   - every .mjs passes `node --check`, every .py compiles, every .json parses.
-// Usage: node scripts/validate.mjs   (exit 1 on any problem)
+// Usage: node scripts/validate.mjs   (exit 1 on any problem; Python: $PYTHON, else python3, python, py)
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { basename, dirname, join, relative } from 'node:path';
@@ -23,6 +23,23 @@ function walk(dir, out = []) {
     else out.push(p);
   }
   return out;
+}
+
+// The first Python that runs: $PYTHON alone when set, else python3, python, py. Windows' Store shortcuts named
+// python3 and python exist but fail, so each one is tried rather than looked up.
+let found;
+function python() {
+  if (found === undefined) {
+    found = (process.env.PYTHON ? [process.env.PYTHON] : ['python3', 'python', 'py']).find((cmd) => {
+      try {
+        execFileSync(cmd, ['-c', 'import sys; sys.exit(sys.version_info < (3,))'], { stdio: 'pipe' });
+        return true;
+      } catch {
+        return false;
+      }
+    }) ?? null;
+  }
+  return found;
 }
 
 function json(file) {
@@ -91,7 +108,8 @@ for (const file of files) {
   try {
     if (file.endsWith('.mjs')) execFileSync(process.execPath, ['--check', file], { stdio: 'pipe' });
     if (file.endsWith('.py'))
-      execFileSync(process.env.PYTHON ?? 'python3', ['-c', 'import ast,sys; ast.parse(open(sys.argv[1], encoding="utf-8").read())', file], { stdio: 'pipe' });
+      if (python()) execFileSync(python(), ['-c', 'import ast,sys; ast.parse(open(sys.argv[1], encoding="utf-8").read())', file], { stdio: 'pipe' });
+      else fail(file, process.env.PYTHON ? `PYTHON (${process.env.PYTHON}) does not run` : 'no Python found (tried python3, python, py; or set PYTHON)');
   } catch (e) {
     fail(file, String(e.stderr || e.message).trim().split('\n').slice(-3).join(' | '));
   }
