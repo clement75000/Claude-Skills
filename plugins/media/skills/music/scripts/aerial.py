@@ -3,12 +3,17 @@
     <venv python> -I aerial.py mix <video> <music.wav> --out <file> [--voice t0-t1,...]
                                    [--insert a-b@d,... --source <video with the lines>] [--mute t0-t1,...]
                                    [--game-under 7] [--voice-up 7] [--music-duck 10]
+                                   [--sfx <sfx.json>]
 
 The music leads at -16 LUFS; the game sound sits --game-under LU below it. In each --voice window
 (the captain's announcements) the game sound comes up --voice-up dB and the music ducks --music-duck dB,
 with 0.4 s ramps. --insert lays a line lifted from --source (a-b, source time) at d. --mute takes the
-game sound down 18 dB. Mastered to -14 LUFS with a peak limiter; the video is copied.
+game sound down 18 dB. --sfx adds sound effects: a list of {"file", "at" (cut time), "for" (seconds; none: to the
+file's end), "from", "role", "gain" (dB), "dip" (dB the music steps back)}, as sim-pilot's sounds.py place
+writes it. An "accent" sits at -18 LUFS (by its peak when under 1 s: too short to measure); an "ambience" at
+-30, looped with crossfades to its length. Mastered to -14 LUFS with a peak limiter; the video is copied.
 """
+import json
 import os
 import subprocess
 import sys
@@ -18,6 +23,8 @@ import music as M  # noqa: E402
 import numpy as np  # noqa: E402
 
 SR = M.SR
+SFX_LUFS = {"accent": -18.0, "ambience": -30.0}
+SFX_PEAK = 10 ** (-6 / 20)  # no effect peaks above this before the master
 
 
 def decode(path, n=None):
@@ -29,7 +36,63 @@ def decode(path, n=None):
     return a
 
 
-def mix(video, music, out, voice, game_under, voice_up, music_duck, inserts=(), source=None, mute=()):
+def looped(y, n):
+    """y repeated to n samples, each repeat crossfaded over the last (equal power)."""
+    xf = min(SR, y.shape[1] // 4)
+    if y.shape[1] >= n or xf < 1:
+        return y[:, :n]
+    up = np.sin(np.linspace(0, np.pi / 2, xf))
+    step = y.shape[1] - xf
+    out = np.zeros((2, n + y.shape[1]))
+    i = 0
+    while i < n:
+        part = y.copy()
+        if i:
+            part[:, :xf] *= up
+        part[:, -xf:] *= up[::-1]
+        out[:, i:i + y.shape[1]] += part
+        i += step
+    return out[:, :n]
+
+
+def effects(cues, n, tmp):
+    """(their sound over the whole cut, how far the music steps back in dB at each sample)"""
+    out, dips = np.zeros((2, n)), np.zeros(n)
+    for c in cues:
+        role = c.get("role", "accent")
+        i = int(round(c["at"] * SR))
+        y = decode(c["file"])[:, int(c.get("from", 0) * SR):]
+        if not 0 <= i < n or not y.shape[1]:
+            sys.exit(f"effect {c.get('id', c['file'])}: nothing to play at {c['at']} s")
+        if c.get("for"):
+            want = int(c["for"] * SR)
+            y = looped(y, want) if role == "ambience" else y[:, :want]
+        y = y[:, :n - i]
+        k = y.shape[1]
+        peak = np.abs(y).max()
+        if peak < 1e-5:
+            sys.exit(f"effect {c.get('id', c['file'])} is silent there: another \"from\"?")
+        gain = SFX_PEAK / peak
+        if k >= SR:
+            M.write_wav(tmp, y)
+            lufs, _ = M.loudness(tmp)
+            os.remove(tmp)
+            if np.isfinite(lufs) and lufs > -70:
+                gain = min(gain, 10 ** ((SFX_LUFS[role] - lufs) / 20))
+        elif role == "ambience":
+            gain *= 10 ** (-12 / 20)
+        fade_in, fade_out = (1.0, 1.5) if role == "ambience" else (0.005, 0.08)
+        s = np.arange(k) / SR
+        shape = np.clip(s / min(fade_in, k / SR / 3), 0, 1) * np.clip((k / SR - s) / min(fade_out, k / SR / 3), 0, 1)
+        out[:, i:i + k] += y * gain * 10 ** (c.get("gain", 0) / 20) * shape
+        if c.get("dip"):
+            t = np.arange(n) / SR
+            a, b = i / SR, (i + k) / SR
+            dips = np.maximum(dips, abs(c["dip"]) * np.minimum(np.clip((t - a + 0.3) / 0.3, 0, 1), np.clip((b + 0.6 - t) / 0.6, 0, 1)))
+    return out, dips
+
+
+def mix(video, music, out, voice, game_under, voice_up, music_duck, inserts=(), source=None, mute=(), sfx=()):
     vdur = M.probe_duration(video)
     n = int(round(vdur * SR))
     g = decode(video, n)
@@ -68,8 +131,12 @@ def mix(video, music, out, voice, game_under, voice_up, music_duck, inserts=(), 
         wm = np.maximum(wm, np.minimum(np.clip((t - a) / 0.15, 0, 1), np.clip((b - t) / 0.15, 0, 1)))
     g *= 10 ** ((voice_up * w - 5 * wi - 18 * wm) / 20)
     m *= 10 ** (-music_duck * np.maximum(w, wi) / 20)
-    x = g + m + vox
     tmp = out + ".mix.wav"
+    if sfx:
+        fx, dips = effects(sfx, n, tmp)
+        m *= 10 ** (-dips / 20)
+        vox += fx
+    x = g + m + vox
     M.write_wav(tmp, np.clip(x, -1, 1))
     li, _ = M.loudness(tmp)
     x *= 10 ** ((-14.0 - li) / 20)
@@ -78,7 +145,7 @@ def mix(video, music, out, voice, game_under, voice_up, music_duck, inserts=(), 
                     "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", out], check=True)
     os.remove(tmp)
     lo, pk = M.loudness(out)
-    print(f"game {lg:.1f} LUFS -> {-16 - game_under:.1f}, music {lm:.1f} -> -16.0, voice windows {voice}; "
+    print(f"game {lg:.1f} LUFS -> {-16 - game_under:.1f}, music {lm:.1f} -> -16.0, voice windows {voice}, {len(sfx)} effects; "
           f"out {lo:.1f} LUFS, peak {pk:.1f} dBFS -> {out}")
 
 
@@ -92,6 +159,7 @@ if __name__ == "__main__":
     ins = M.opt("--insert", "")
     mut = M.opt("--mute", "")
     src = M.opt("--source")
+    fx = M.opt("--sfx")
     if len(sys.argv) >= 4 and sys.argv[1] == "mix":
         win = [tuple(float(v) for v in p.split("-")) for p in voice.split(",") if p]
         insl = []
@@ -101,6 +169,7 @@ if __name__ == "__main__":
                 a, b = rng_.split("-")
                 insl.append((float(a), float(b), float(d)))
         mix(sys.argv[2], sys.argv[3], out or os.path.splitext(sys.argv[2])[0] + "-music.mp4", win, gu, vu, md, insl, src,
-            [tuple(float(v) for v in p.split("-")) for p in mut.split(",") if p])
+            [tuple(float(v) for v in p.split("-")) for p in mut.split(",") if p],
+            json.load(open(fx, encoding="utf-8")) if fx else ())
     else:
         sys.exit(__doc__)

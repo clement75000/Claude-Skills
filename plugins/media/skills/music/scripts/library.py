@@ -12,6 +12,7 @@ track they hold the rights to).
     <venv python> -I library.py fit <track.mp3|wav> (<spec.json> | --duration S) --out <dir>
                                     --licence standard|cc-by|cc0|own [--credit "text"] [--source "text"]
                                     [--start S] [--end fade|natural]
+    ... fit ... --phrases "0-48,16-48,48-end"
     <venv python> -I library.py analyse <track.mp3|wav>
 
 search: music, from every provider (--from narrows it), whose licence lets a video use it, edited and on any platform, commercial
@@ -31,6 +32,9 @@ fit: the track at the cut's exact `duration`. Longer than the cut: one edit take
   music.json (bpm, bars, the edits, the licence and credit), the pictures, and credit.txt when the
   licence needs a credit. For a file of the user's, `--licence` is required and `cc-by` needs
   `--credit`; a folder from `search` brings its own.
+  `--phrases`: the stretches to play, by bar number (`analyse` numbers them; 0 is the file's start, "end" its
+  end), instead of the automatic edit. A steady beat can still hide a melody cut in two: join only where a
+  phrase starts (most often every 8 bars). Longer than the cut: it fades out; shorter: silence follows.
 analyse: tempo, beats and downbeats (bar starts), loudness.
 """
 import json
@@ -157,9 +161,40 @@ def align(env, a, b, fps, w=2.0, slack=0.4):
     return best[1] / fps, best[0]
 
 
-def fit(path, dur, out_dir, licence, credit, source, start, end, meta=None):
+def play_phrases(x, bars, spec):
+    """The stretches "0-48,16-48,48-end" (bar numbers) one after the other, 40 ms crossfades → (sound, joins)."""
+    L, xf = x.shape[1] / SR, int(0.04 * SR)
+
+    def at(b):
+        if b == "end":
+            return L
+        if not b.isdigit() or int(b) >= len(bars):
+            sys.exit(f"--phrases: no bar {b!r}, this track has bars 0 to {len(bars) - 1}, and \"end\"")
+        return bars[int(b)] if int(b) else 0.0
+
+    y, joins = None, []
+    for part in spec.split(","):
+        ends = part.strip().split("-")
+        if len(ends) != 2 or at(ends[1]) <= at(ends[0]):
+            sys.exit(f"--phrases: {part!r} should be <first bar>-<bar it stops before>")
+        a, b = (int(at(e) * SR) for e in ends)
+        if y is None:
+            y = x[:, a:b + xf // 2]
+        else:
+            joins.append((y.shape[1] - xf // 2) / SR)
+            y = xfade_join(y, x[:, max(0, a - xf // 2):b + xf // 2], xf)
+    return y, joins
+
+
+def fit(path, dur, out_dir, licence, credit, source, start, end, meta=None, phrases=None):
     x, info = analyse(path)
-    if start:
+    if phrases:
+        x, joins = play_phrases(x, info["bars"], phrases)
+        total = x.shape[1] / SR
+        print(f"phrases {phrases}: {total:.2f} s for a cut of {dur:.2f} s, joins at "
+              + (", ".join(f"{j:.2f}" for j in joins) or "none"))
+        end = "fade" if total > dur + 0.05 else end
+    elif start:
         x = x[:, int(start * SR):]
     env, low = onset_env(x)
     fps = SR / HOP
@@ -167,7 +202,10 @@ def fit(path, dur, out_dir, licence, credit, source, start, end, meta=None):
     xf = int(0.15 * SR)
     edits = []
     grid = [b - start for b in info["beats"] if b >= start]
-    if abs(L - dur) < 0.05 or end == "fade":
+    if phrases:
+        edits.append({"phrases": phrases, "joins": [round(j, 3) for j in joins], "music": round(L, 3)})
+        y = x
+    elif abs(L - dur) < 0.05 or end == "fade":
         y = x[:, :int(dur * SR)]
         if y.shape[1] < int(dur * SR):
             y = np.pad(y, ((0, 0), (0, int(dur * SR) - y.shape[1])))
@@ -601,6 +639,7 @@ if __name__ == "__main__":
     source = M.opt("--source")
     start = float(M.opt("--start", "0"))
     end = M.opt("--end", "natural")
+    phrases = M.opt("--phrases")
     pos = [a for i, a in enumerate(sys.argv[1:], 1)
            if not a.startswith("--") and not sys.argv[i - 1].startswith("--")]
 
@@ -618,7 +657,7 @@ if __name__ == "__main__":
     if cmd == "analyse" and len(pos) == 2:
         _, info = analyse(pos[1])
         print(f"{info['bpm']} bpm, {info['duration']} s, {len(info['bars'])} bars, {info['lufs']:.1f} LUFS")
-        print("  bars: " + ", ".join(f"{b:.2f}" for b in info["bars"]))
+        print("  bars: " + ", ".join(f"{n}: {b:.2f}" for n, b in enumerate(info["bars"])))
     elif cmd == "search" and len(pos) >= 2:
         if not out:
             sys.exit("--out <dir>")
@@ -638,12 +677,12 @@ if __name__ == "__main__":
         dur = cut_length()
         if os.path.isdir(pos[1]):
             track, licence, credit, source, meta = folder_track(pos[1])
-            fit(track, dur, out, licence, credit, source, start, end, meta)
+            fit(track, dur, out, licence, credit, source, start, end, meta, phrases)
         else:
             if licence not in ("standard", "cc-by", "cc0", "own"):
                 sys.exit("--licence standard | cc-by | cc0 | own: the track's licence, as its source shows it")
             if licence == "cc-by" and not credit:
                 sys.exit("a CC BY track needs --credit: the attribution text its source gives")
-            fit(pos[1], dur, out, licence, credit, source, start, end)
+            fit(pos[1], dur, out, licence, credit, source, start, end, phrases=phrases)
     else:
         sys.exit(__doc__)
