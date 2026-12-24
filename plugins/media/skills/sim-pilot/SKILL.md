@@ -1,6 +1,6 @@
 ---
 name: sim-pilot
-description: Invents a new flight in Microsoft Flight Simulator, flies it by itself with real physics, films it and hands over a YouTube video and Shorts. Every scenario is a story for the viewer (a question, a turn, a payoff) set in a spectacular place, and must differ from the ones already filmed. It sets the scene off camera (aircraft, place, time, weather), then taxis, takes off, flies a route, approaches, lands and parks while Shot Director takes and a cockpit view with natural head movement are filmed, only when the aircraft is steady. The cut, thumbnails and copy come from the studio skill, the score from the music skill. It keeps every solved problem as a lesson for the next run. Use when the user asks to fly, pilot or take the controls, for a cinematic flight, a new scenario or "another one", or for flight footage they don't want to fly themselves.
+description: Invents a new flight in Microsoft Flight Simulator, flies it by itself with real physics, films it and hands over a YouTube video and Shorts. Every scenario is a story for the viewer (a question, a turn, a payoff) set in a spectacular place, and must differ from the ones already filmed. It sets the scene off camera (aircraft, place, time, weather), then taxis, takes off, flies a route, approaches, lands and parks while Shot Director takes and a cockpit view with natural head movement are filmed, only when the aircraft is steady. It gives the user a short list of music and sound effects to find in the YouTube Audio Library, and places them in the cuts. The cut, thumbnails and copy come from the studio skill, a composed score from the music skill. It keeps every solved problem as a lesson for the next run. Use when the user asks to fly, pilot or take the controls, for a cinematic flight, a new scenario or "another one", or for flight footage they don't want to fly themselves.
 argument-hint: '[new | another | scenario.json | fly | film | lessons] [place, aircraft or idea]'
 ---
 
@@ -27,7 +27,8 @@ Run Python as `python -B -I`.
 - **Safety.** Never wrap `pilot.py` in a short timeout: a killed pilot leaves the aircraft flying.
   Stop it with a file named `STOP` in its `--out` folder. Check that terrain clearance passes.
 - Never close the simulator, never upload or post anything, never encode while filming.
-- Run unattended. Stop only for the **music pick**, then for the user's review of the finals.
+- Run unattended. Stop only before the cut, for **sounds still missing** or a **music pick**, then for
+  the user's review of the finals.
 - Say what is true: name only what was flown, credit livery authors, and ask when one is unknown.
   Every description (long form and Shorts) says the aircraft was flown by an automated pilot
   script, not by hand, and any scripted formation aircraft too.
@@ -38,18 +39,47 @@ Run Python as `python -B -I`.
 | --- | --- |
 | 1. What exists, what was done | `scenario.py inventory [words]`, `scenario.py history` |
 | 2. Invent `scenario.json`, check it | `scenario.py check <scenario.json>` until it passes |
+| 2b. Give the user the sound list, then go on | `sounds.py list <scenario.json>` |
 | 3. Keep the user's flight | `stage.py backup <dir>` |
 | 4. Set the scene, off camera | `stage.py load <scene.json> <dir>`; `stage.py jump` to re-fly |
 | 5. Film (start this first, in the background) | `studio/scripts/director.py <shots.json> --record` |
 | 6. Fly (in the background) | `pilot.py <flight.json> --out <project>/pilot` |
 | 7. Review | contact sheets, `logs/*.shots.jsonl` (`steady`, `flight`), then re-fly bad phases, 3 tries at most |
+| 7b. Settle the sounds, before the cut | `sounds.py scan`, `assign`, `skip` |
 | 8. Cut, thumbnails, copy | the `studio` skill: one 16:9 video, at least two 9:16 Shorts |
-| 9. Music | the `music` skill: samples, **the user picks**, full score on the story's beats |
+| 9. Music and effects | the user's track fitted to each cut, `sounds.py place`, then the mix (below). Music skipped: the `music` skill's samples, **the user picks**, full score on the story's beats |
 | 10. Close | `scenario.py remember`, `stage.py restore <dir>`, lessons written |
 | 11. Take pack | the takes you made this session go to the product repo (below) |
 
-`scenario.json` holds the scene, the flight's `legs`, the `shots` and the `story`. Each script's
+`scenario.json` holds the scene, the flight's `legs`, the `shots`, the `story` and the `sounds`. Each script's
 docstring gives its format.
+
+## Sounds
+
+The music and the effects come first from the **YouTube Audio Library**. It has no API and needs the
+user's sign-in: they search and download, you say what to look for. A scenario asks for one music
+track and three to six effects at most, in `sounds` (format in `sounds.py`'s docstring, how to choose
+them in [references/scenarios.md](references/scenarios.md)).
+
+1. **Ask, once the scenario is chosen.** Run `sounds.py list` and give the user the list in your
+   message: for each sound the tab, two or three search words in English, the filters, the length, what to
+   listen for and where it will be heard. Name the folder: `in/media/` of their repository. Never name
+   a track as if you knew it is there: you can't see the library. A file already in the folder may do;
+   say which. Then **go on filming** while they download.
+2. **Settle, before the cut.** `sounds.py scan` shows what arrived. Match the files to the requests by title
+   and length, `assign` them, and tell the user what you matched. Ask only about what is unclear or missing, and
+   wait for the answer: a file, or `skip`. The licence is what the user read in Studio: `standard` when they
+   filtered on "Attribution not required", `cc-by` with the attribution text otherwise. If they didn't say, ask.
+3. **Fit the music** to each cut, the Shorts too: `library.py fit <in/media/track> --duration <cut> --licence …
+   --phrases …` (the music skill). Their download is their pick: no samples. When they skip the music,
+   offer the composed samples instead.
+4. **Place the effects** in each cut: `sounds.py place <scenario.json> <timeline.json> --out <sfx.json>`, then
+   `aerial.py mix … --sfx <sfx.json>`. The timeline must name each beat's or clip's `shot`.
+5. **Say so in the kit.** Every CC BY credit (`place` prints those of the effects) goes in the descriptions of
+   the videos that use it. The `standard` licence is for videos **on YouTube**: list in "Before posting", in
+   `publish/README.md`, each video that uses such a sound, as not cleared for TikTok, Instagram or Facebook.
+
+Library files are never committed or passed on: `in/` belongs in the repository's `.gitignore`.
 
 ## Shots
 

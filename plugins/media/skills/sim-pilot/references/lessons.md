@@ -76,6 +76,7 @@ Everything below was seen in MSFS 2020 (Steam) with the Asobo C172 G1000, Decemb
 | `xfade` refuses its duration | It wants `0.5`, not `.5` | Write the zero | ffmpeg error |
 | A whole pass recorded without a sound (-90 dB), no error | After a simulator restart its sound no longer reached the recorded `audioDevice` | Check the output device and volume after every restart; until re-flown, take the sound of the same moment from a matching pass | `director.py` logs `SILENT` after recording |
 | The score lurches at a section change ("raw", "weird") | The section started 0.33 s after a bar line; the bar count restarted, leaving a stub bar | Sections on the bar grid (240/bpm s), only where the energy changes; hits on beats | every interval in `music.json` `bars` is a whole bar |
+| A library track "glitches" where nothing seems wrong | `library.py fit` joined two half phrases: the beat held (0.96), the melody jumped | `fit --phrases`, joins only where a phrase starts (bars from `library.py analyse`, usually every 8) | listen to 5 s around every join |
 
 ## Open
 

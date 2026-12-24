@@ -19,6 +19,7 @@ import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sim import FT, Sim, SimError, along, bearing_dist, runway_ends
+from sounds import sound_problems
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LEDGER = os.environ.get("MEDIA_LEDGER") or os.path.join("out", "media", "scenarios.jsonl")
@@ -205,7 +206,9 @@ def check(scenario):
             bad.append(f"axes.{a} is empty")
     if len(scenario["shorts"]) < 2:
         bad.append("plan at least two Shorts")
-    bad += story_problems(scenario) + shot_problems(scenario)
+    bad += story_problems(scenario) + shot_problems(scenario) + sound_problems(scenario)
+    if not scenario.get("sounds"):
+        notes.append("no sounds asked for: music and effects the user could download (sounds.py)")
     bad += too_close(scenario, ledger())
     titles = {t for t, _, _ in aircraft()}
     for t in [scenario["title"]] + [o["title"] for o in scenario.get("others", [])]:

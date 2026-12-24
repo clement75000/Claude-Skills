@@ -70,6 +70,10 @@ files; `package/` keeps only the plans and the scoring.
 Placeholders the user fills in are written `[FLIGHTSIM.TO LINK]`, `[LIVERY CREDITS]` and so on, in
 capitals between brackets. The check lists them, and README.md repeats them in "Before posting".
 
+A video with a sound under the YouTube Audio Library's `standard` licence is for YouTube only: say so in
+"Before posting" in README.md, naming the video and the sounds, and in the notes at the top of its copy file,
+above the text to paste.
+
 ## Building into it
 
 The builds keep writing where they always do: `cut-narrated.mp4` in the project, miniatures in

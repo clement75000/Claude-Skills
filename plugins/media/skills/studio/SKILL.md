@@ -78,7 +78,8 @@ one copy happens to be.
 - **Truth.** Show only what ships or works on screen. Check features and numbers against the
   product's truth sources (`product.md`). Don't promise roadmap items as features.
 - **Music** is an original score from the music skill (samples first, a full track only from the
-  one the user picked) or a track the user supplies, never one taken off the web. The score is synthesised by its scripts (no samples, no AI model), so it is the
+  one the user picked) or a track the user supplies (in `in/media/`), never one taken off the web.
+  Sound effects the same way: the user's files, or none. The score is synthesised by its scripts (no samples, no AI model), so it is the
   user's and needs no licence.
 - **Never imply endorsement** by Microsoft, Asobo, aircraft makers, add-on makers or airlines, and
   never use their logos. Credit aircraft, liveries and scenery by name. Ask the user for livery
@@ -179,7 +180,8 @@ picture → music (`aerial.py mix`: music-led, the game sound 7 LU under, up for
 
 Read `references/editing.md` (the craft) and `references/edit-recipes.md` (the tested ffmpeg for
 each effect). Write `06-editing-timeline.md` first (t, source in/out, layer, transition, speed,
-audio, graphic, purpose). Then build in this order: beats, joins, logo, narration, loudness. For a
+audio, graphic, purpose). In a cut's `timeline.json`, give every beat or clip the name of its `shot`:
+sound effects are placed by it. Then build in this order: beats, joins, logo, narration, loudness. For a
 teaser or showcase, start from `templates/teaser-build.py`. The joins into and out of the intro and
 outro follow "Intro and outro joins" in `references/editing.md`. List every graphic in
 `07-motion-graphics.md` and render each one with `graphic.mjs` from `templates/`. **Check it
