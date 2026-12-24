@@ -43,6 +43,21 @@ Then five beats, in this order. Each one names its shots and says what the viewe
 }
 ```
 
+## The sounds: few, and true
+
+The engine, the wind and the tyres the simulator recorded are the film's sound. Library sounds help them;
+they don't replace them.
+
+- **One music track** for the film and its Shorts. Ask for its feel, its build and its length, not a title: a
+  steady beat and clear sections are easier to fit. No vocals over a story told in captions.
+- **Three to six effects**, each with a job in a beat: `ambience` for the size of a place (wind over a
+  canyon, surf, birds at a quiet stand), an `accent` on the one or two cuts that carry the turn or the
+  payoff. A sound on every cut is noise.
+- **Never fake the flight.** No stall horn, alert, radio call, engine failure or thunder that did not happen in
+  it. The viewer would take it for the simulator's.
+- Leave the take-off roll and the touchdown to the aircraft.
+- Search words are plain English nouns ("wind", "waves", "whoosh"), the simplest first; the library is small.
+
 ## The shots: many, varied, on a grand scale
 
 The user's verdict on the first test (December 2026): more takes, and spectacular ones.

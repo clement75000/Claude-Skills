@@ -17,7 +17,7 @@ Two ways to music, both samples first:
   the track is the user's: no licence, no credit, and Content ID has nothing to match.
 - **A library track** (`library.py`): Creative Commons music found on Openverse or the Internet
   Archive, or a track the user
-  downloaded themselves (YouTube Audio Library…), fitted to the cut. Offer it when the user asks
+  downloaded themselves (YouTube Audio Library…, in `in/media/` of their repository), fitted to the cut. Offer it when the user asks
   for "real" recorded music or a library track, or when no score sample pleased them.
 
 Any other music is off limits: never take a track from anywhere else on the web, and never one
@@ -80,6 +80,7 @@ out/media/.venv/Scripts/python -m pip install numpy      # bin/python outside Wi
 | A track the user downloaded, fitted to the cut              | `$VENV -I $M/scripts/library.py fit <track.mp3> <spec.json> --out <dir> --licence …`  |
 | Candidate hits from a video (scene cuts) or a timeline      | `$VENV -I $M/scripts/music.py cuts <video \| timeline.json> [--min 0.8]`              |
 | Mix: music-led with voice ducking, inserts, mutes           | `$VENV -I $M/scripts/aerial.py mix <cut> <music.wav> --out <file> …`                  |
+| The same, with sound effects                                | `… aerial.py mix <cut> <music.wav> --out <file> --sfx <sfx.json>`                     |
 | Mix: bed under the cut's sound, or `--lead`                 | `$VENV -I $M/scripts/music.py mix <cut> <music.wav> [--under 8] [--duck 4] [--lead]`  |
 
 ## Workflow
@@ -261,6 +262,9 @@ $VENV -I $M/scripts/aerial.py mix <cut.mp4> <project>/music/full/music.wav --out
   `--voice-up` 7 dB and the music ducks `--music-duck` 10 dB, with 0.4 s ramps.
 - `--insert a-b@d` with `--source`: a line lifted from the source (a-b, source time) and laid at d,
   band-passed and normalised to −15 LUFS, the music ducked under it.
+- `--sfx <sfx.json>`: sound effects at their time in the cut (format in `aerial.py`'s docstring; sim-pilot's
+  `sounds.py place` writes it). An accent sits near the music, an ambience far under it, looped to its length;
+  `gain` moves one, `dip` makes the music step back for it. Listen: neither may cover the engine.
 - `--mute a-b`: the game sound down 18 dB where a clip carries half a sentence you are not telling.
 
 **Bed** (showcases, tutorials when asked): `music.py mix`. The music sits `--under` LU below the
@@ -325,7 +329,13 @@ least the cut's, the licence), then fit it with the licence Studio shows: `stand
 only; on other platforms prefer a CC BY track or a score), `cc-by` with `--credit` (Studio's "Copy
 attribution"), `cc0`, or `own`. Never tell the user a track is cleared on your own judgement.
 
-**How fit edits it.** A longer track loses one stretch from its middle and keeps its own intro and
+**Phrases first.** The automatic edit below matches the beat, not the melody: it once cut half a phrase into
+another, and the user heard a glitch. For music with a tune, number the bars with `library.py analyse`,
+find where its phrases start (most often every 8 bars), and name the stretches yourself: `fit …
+--phrases "0-48,16-48,48-end"` joins only there. Choose them so that the total comes just under the cut's
+length and the track keeps its own ending; a Short may start at a later phrase.
+
+**How fit edits it otherwise.** A longer track loses one stretch from its middle and keeps its own intro and
 ending; a shorter one repeats a stretch of its middle. Each edit lands where the groove and the
 sound match best, with a crossfade, and reports its rhythm match: **under 0.6, warn the user and
 have them listen to the edit**, or use `--end fade` (no edit, a fade-out) or another `--start`.

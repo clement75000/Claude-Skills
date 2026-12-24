@@ -14,6 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pilot as P
 import head as H
 import scenario as SC
+import sounds as SO
 import stage as ST
 import sim as S
 import stage as ST
@@ -464,6 +465,88 @@ class Head(unittest.TestCase):
             self.assertFalse(7 < g["at"] < 15)
             self.assertLess(abs(g["look"]["yaw"]), 33)
         self.assertEqual(H.scan(40, mine, seed=3), glances)
+
+
+class Sounds(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.media = os.path.join(self.tmp.name, "in")
+        os.makedirs(self.media)
+        for name in ("Desert Wind.mp3", "Camera Shutter.wav", "Dune.mp3", "notes.txt"):
+            with open(os.path.join(self.media, name), "wb"):
+                pass
+        self.path = os.path.join(self.tmp.name, "scenario.json")
+        self.sc = {"slug": "x", "mine": {"é": 1}, "shots": [{"name": "wide"}, {"name": "close"}, {"name": "last"}], "sounds": [
+            {"id": "music", "kind": "music", "search": ["cinematic"], "length": [60, 200]},
+            {"id": "wind", "kind": "effect", "role": "ambience", "search": ["winds"], "use": [{"shot": "wide"}, {"shot": "close"}]},
+            {"id": "click", "kind": "effect", "search": ["shutter"], "use": [{"shot": "last", "at": 1, "dip": 3}]}]}
+        SO.write(self.path, self.sc)
+
+    def settle(self):
+        SO.assign(self.path, "music", "Dune.mp3", "standard", None, self.media)
+        SO.assign(self.path, "wind", "Desert Wind.mp3", "cc-by", "Wind by A", self.media)
+        SO.assign(self.path, "click", "Camera Shutter.wav", "standard", None, self.media)
+        return SO.read(self.path)
+
+    def test_problems(self):
+        self.assertEqual(SC.sound_problems(self.sc), [])
+        self.assertEqual(SC.sound_problems({"shots": []}), [])
+        self.assertTrue(SC.sound_problems({"sounds": {"a": 1}}))
+        self.assertTrue(SC.sound_problems({"sounds": ["wind"]}))
+        for n, change, word in ((1, {"use": [{"shot": "gone"}]}, "gone"), (1, {"id": "click"}, "twice"), (0, {"search": []}, "search"),
+                                (0, {"kind": "noise"}, "kind"), (2, {"use": []}, "no shot"), (2, {"kind": "music"}, "one music"),
+                                (1, {"length": [9, 2]}, "length"), (1, {"role": "loud"}, "role"), (1, {"use": [{"shot": "wide", "at": "2"}]}, "numbers")):
+            sounds = [dict(s, **change) if i == n else s for i, s in enumerate(self.sc["sounds"])]
+            self.assertTrue(any(word in p for p in SC.sound_problems(dict(self.sc, sounds=sounds))), change)
+
+    def test_a_choice_keeps_the_rest_of_the_file(self):
+        got = self.settle()
+        self.assertEqual((got["mine"], got["shots"]), (self.sc["mine"], self.sc["shots"]))
+        self.assertEqual(got["sounds"][1]["credit"], "Wind by A")
+        SO.change(self.path, "wind", skip=True)
+        self.assertEqual(SO.state(SO.read(self.path)["sounds"][1], set()), "skipped")
+        with self.assertRaises(SO.SoundError):
+            SO.change(self.path, "nothing", skip=True)
+
+    def test_licences(self):
+        with self.assertRaises(SO.SoundError):
+            SO.assign(self.path, "wind", "Desert Wind.mp3", "cc-by", None, self.media)
+        with self.assertRaises(SO.SoundError):
+            SO.assign(self.path, "wind", "Desert Wind.mp3", None, None, self.media)
+        with self.assertRaises(SO.SoundError):
+            SO.assign(self.path, "wind", "../scenario.json", "own", None, self.media)
+        self.settle()
+        SO.assign(self.path, "wind", "Desert Wind.mp3", None, None, self.media)  # said once, known for the next flights
+        self.assertEqual(SO.read(self.path)["sounds"][1]["credit"], "Wind by A")
+        self.assertEqual(SO.state({"file": "Dune.mp3", "licence": "cc-by"}, {"Dune.mp3"}), "licence")
+        self.assertEqual(SO.state({"file": "Gone.mp3", "licence": "own"}, {"Dune.mp3"}), "missing")
+
+    def test_suggestions_and_list(self):
+        found = SO.files(self.media)
+        self.assertEqual(len(found), 3)
+        self.assertEqual(SO.suggest(self.sc["sounds"][1], found), ["Desert Wind.mp3"])
+        self.assertEqual(SO.suggest(self.sc["sounds"][0], found), [])
+        text = SO.shopping_list(self.sc, self.media)
+        for part in (self.media, "`cinematic`", "1:00 to 3:20", "wide, close", "`Desert Wind.mp3`"):
+            self.assertIn(part, text)
+
+    def test_place_in_a_long_cut(self):
+        sc = self.settle()
+        cut = {"beats": [{"shot": "wide", "at": 5, "dur": 4}, {"shot": "close", "at": 9, "dur": 6}, {"shot": "other", "at": 15, "dur": 3},
+                         {"shot": "wide", "at": 18, "dur": 4}, {"shot": "last", "at": 22, "dur": 5}]}
+        cues, left, credits = SO.place(sc, cut, self.media)
+        self.assertEqual([(c["id"], c["at"], c["for"]) for c in cues], [("wind", 5, 10), ("wind", 18, 4), ("click", 23, None)])
+        self.assertEqual((left, credits, cues[2]["dip"]), ([], ["Wind by A"], 3))
+
+    def test_place_in_a_short(self):
+        cues, left, credits = SO.place(self.settle(), {"clips": [{"shot": "last", "at": 0, "dur": 4}]}, self.media)
+        self.assertEqual([(c["id"], c["at"]) for c in cues], [("click", 1)])
+        self.assertEqual((len(left), credits), (1, []))
+        with self.assertRaises(SO.SoundError):
+            SO.place(self.settle(), {"clips": [{"at": 0, "dur": 4}]}, self.media)
+        with self.assertRaises(SO.SoundError):
+            SO.place(self.sc, {"clips": [{"shot": "last", "at": 0, "dur": 4}]}, self.media)
 
 
 if __name__ == "__main__":

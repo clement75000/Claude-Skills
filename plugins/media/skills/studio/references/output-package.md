@@ -44,7 +44,8 @@ voice and rate. Pronunciations to check: "A32NX" ("A-thirty-two-N-X"), ICAO code
 The samples offered (`music/samples/<style>-s<seed>/`: style, key, bpm, one line of feel), which one
 the user picked (`approved.json`), the sections and hits with their times in the cut (and the moment
 each one marks), the full track's `music.json` (bpm, hit errors), and the mix (`--under` / `--lead`,
-voice windows). See the music skill.
+voice windows). See the music skill. Library sounds: each file, its licence and credit, and where each effect
+plays (`sfx.json`).
 
 ## 06-editing-timeline.md
 
