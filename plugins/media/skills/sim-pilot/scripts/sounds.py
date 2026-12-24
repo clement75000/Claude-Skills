@@ -65,7 +65,7 @@ def sound_problems(scenario):
     if not isinstance(scenario["sounds"], list) or len(requests(scenario)) != len(scenario["sounds"]):
         return ["sounds should be a list of requests"]
     bad, seen, music = [], set(), 0
-    shots = {s.get("name") for s in scenario.get("shots") or [] if isinstance(s, dict)}
+    shots = [s.get("name") for s in scenario.get("shots") or [] if isinstance(s, dict)]
     for n, s in enumerate(scenario["sounds"]):
         name = s.get("id")
         if not name or not isinstance(name, str):
