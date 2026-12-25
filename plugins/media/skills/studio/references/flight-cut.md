@@ -237,15 +237,19 @@ user's rules after two rounds:
   - The question is on screen from **frame 0**, in big type: a white line and a yellow line
     that slams in at ~0.3 s; the second shot answers or sharpens it. No calm title, no route name.
   - The logo and name are a small line at the top for ≤ 1.6 s. They never delay the question.
-  - The music starts at full power (its strongest section), drops out as the cold open ends, and
-    rises again on the story's turn.
+  - The music starts at full power, on a downbeat of its strongest section, and plays on as **one
+    uncut stretch** of the track to the final fade. Never splice two sections or drop the music out
+    after the cold open: the user heard it as a "bad music arrangement at 00:03" (2026-12-26).
   - Neither shot may stutter: a picture held 3 frames or more reads as lag.
 - **Only one inside sequence per short** (user, 2026-12-26: "only one remote cockpit app or cockpit
   camera sequence by short"). The app and the cockpit camera count together: one unbroken
-  sequence, 5–9 s, at the moment it matters most. Everything else is exterior. A `split` clip
+  sequence, 4–9 s, at the moment it matters most. Everything else is exterior. A `split` clip
   shows the cockpit and the app together, so it gives both in that one sequence. Mark a cockpit
   view shown as a `full` clip with `"inside": true`; `short.mjs` refuses a second sequence.
   If the story seems to need two, tell the other step with a caption over an exterior.
+  Never put it right after the cold open ("coming too soon", the user): show at least one exterior
+  of 4 s or more first. Best is a **brief** (~4 s) `split` whose game half is itself an external view:
+  look in the take's inputs log for app taps made while an outside camera was running.
 - **4–6 s per shot after the cold open.** 2–3 s cuts were "too short" (the user): each shot holds
   long enough to see the movement. One clip per step, chronological, never two from the same take
   back to back, unless it is one continuous movement. A voice-led short (below) can run to ~90 s.
