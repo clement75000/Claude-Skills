@@ -95,6 +95,25 @@ is, what the app just did, and never feel the film rushing. The script enforces 
   with the credits line; it adds the phases flown unless `"recap": false`. Both titles stay up for
   the whole shot, with no inset and no strip. Titles must never cover the aircraft: check a frame
   and set `"titleAt": "top" | "middle" | "bottom"` to put them in the empty sky or ground.
+- **A full flight opens and closes on designed screens** (user, 2026-12-25: "more spectacular", "a
+  dedicated intro and outro designed screen"). Copy `$K/templates/bookends.example.json` into the
+  project and build both with `bookends.mjs`: look at the `--still` pictures first, then build
+  (about 4 min, kept until the page changes) and paste the two EDL lines it prints
+  (`"drawn": true`: `edit.mjs` adds no title of its own).
+  - **Opener, 20–25 s**: 4–5 best takes of 2.5–4 s under wide-screen bars, then the title screen,
+    where the aircraft flies the route on a map of the real coastlines (8.3 s). Vary them (flyby,
+    from above, low pass, runway) and put the most striking one first.
+  - **The first shot must be smooth.** The user saw at once that a head-on pass lagged (19 % repeated
+    frames, held up to 3 in a row). The tool prints both numbers for every shot and warns from a
+    hold of 3; a render can't repair it, so take another shot. Single repeats at an even pace pass.
+  - **The title lands on the music's drop.** Take a track that builds up, find where its level jumps
+    (RMS per 0.1 s), give that second as `opener.drop` and adjust the shots until the tool
+    agrees. If the track comes back later in the film, start it from another build-up.
+  - **Outro, 12–18 s**: YouTube's end screen covers the last 5–20 s. Its video element goes over the
+    framed picture, Subscribe under it; the frame shows the flight, so nothing looks empty without
+    them. End the last track on its final chord about 3 s before the end, not in silence.
+  - Leave out shots with the sim's toolbar arrow or a view change in them, and check that no label
+    sits on an island (`"label"` moves it).
 - **Real time, no fast-forward — except taxi.** `speed` > 1 outside a taxi clip is refused. Cut the
   dead time out instead (split the clip around the wait). Taxi straights ×4–×6, with a `» ×6`
   badge. Full cut: aim for 12–15 min; the cruise gets only a few minutes (a few cockpit and

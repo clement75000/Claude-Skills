@@ -187,6 +187,10 @@ Templates in `templates/`. Copy one per use, change the text, keep the brand (`p
   the logo's arc draws left to right (SVG `stroke-dashoffset`), the camera fades up, then
   "SHOT DIRECTOR" and the tagline. The outro: the logo, "Free · MSFS 2020 & 2024", where to get
   it, 4–6 s. Save new templates here when they turn out well.
+- **Long or heavy pages**: no `filter: blur()` on something that moves. It repaints the whole page
+  on every frame and Edge stops answering; draw a glow as two or three wide translucent strokes.
+  Render more than ~3 s in parts, side by side (`--from <s> --dur <s>`, then a concat), as
+  `bookends.mjs` does.
 - Read a frame of each graphic before you overlay it: `--png` keeps the frames, or render a still
   with `out.png --at <s>`.
 - **One animation per element** (in, hold and out as one keyframes rule with percentages). Two

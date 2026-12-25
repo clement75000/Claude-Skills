@@ -3,5 +3,8 @@
   "repo": "clement75000/Remote-Cockpit",
   "logo": "logo-1024.png",
   "accent": "0xFFC21A",
-  "frame": "0xE2E7EB"
+  "frame": "0xE2E7EB",
+  "route": "0x3DDC84",
+  "button": "0x216DC8",
+  "sea": ["0x16528F", "0x0E386A"]
 }

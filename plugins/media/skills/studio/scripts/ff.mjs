@@ -79,6 +79,10 @@ export const BRAND = {
   /** The one accent colour of headlines and labels (Remote Cockpit's aircraft yellow). */
   yellow: brand.accent,
   frame: brand.frame,
+  /** Optional, for the title and end screens: the route line, the button, the sea (light, dark). */
+  route: brand.route,
+  button: brand.button,
+  sea: brand.sea,
 };
 export const FONTS = {
   black: 'C\\:/Windows/Fonts/seguibl.ttf',

@@ -21,6 +21,8 @@ request.
 | On-screen title                               | 3.6 s or more on screen (2.6 s was too short), on a ≥ 4 s shot |
 | Intro card                                    | 5 s (3 s was "barely visible")                                 |
 | Outro card                                    | 6 s                                                            |
+| Full flight: cold open + title screen         | 20–25 s (shots 2.5–4 s each, title 8 s)                        |
+| Full flight: end screen                       | 12–18 s (YouTube's elements cover the last 5–20 s)             |
 
 Double a cut by moving its in-point earlier and its out-point later **inside the same take**
 (`t0`/`t1` in `logs/<pass>.shots.jsonl`), never across the camera switch at either end. If the
@@ -63,7 +65,9 @@ take is shorter, take what it has and say so.
   take labels, ending on a wide.
 - **Intro and outro: always, in every video, Shorts included** (user, 2026-12-16). The intro
   opens the video at 0:00, never after the cold open (the user: "not even at the beginning of the
-  video"). Long form: the intro card (5 s) at 0:00, the outro card at the end. Shorts: the intro is
+  video"). Teasers, tutorials and showcases: the intro card (5 s) at 0:00, the outro card at the end.
+  **Full flights**: the opener of `bookends.mjs`, a cold open of ≤ 15 s that ends on the title screen,
+  and its end screen (`flight-cut.md`; the user asked for it on 2026-12-25). Shorts: the intro is
   the logo and name over the moving first shot for ≤ 1.6 s from 0:00 (a separate card would kill
   the 2 s hook), and the outro is a vertical end card (logo, tagline, where to get it), 3–4 s.
 - **Intro and outro joins** (the 2026-12 teaser v2 and v3 dipped and glitched here):
