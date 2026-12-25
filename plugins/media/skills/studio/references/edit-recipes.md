@@ -60,7 +60,7 @@ Tested here (ffmpeg 7/8): `fade`, `dissolve`, `fadeblack`, `fadewhite`, `hblur`,
 
 | Feel               | xfade `transition=` (duration)                                                                    |
 | ------------------ | ------------------------------------------------------------------------------------------------- |
-| Clean product cut  | a hard cut (concat); `fade`/`dissolve` 0.5–1 s for time passing; `fadeblack` 0.5 s chapters       |
+| Clean product cut  | `fade` 0.4–0.5 s at every join; `fade`/`dissolve` 0.5–1 s for time passing; `fadeblack` chapters  |
 | Whip               | `hblur` 0.2–0.3 s between two fast shots moving the same way (a strong horizontal smear)          |
 | Flash              | `fadewhite` 0.1–0.15 s on a hit (2–4 white frames)                                                |
 | Zoom transition    | `zoomin` ≤ 0.3 s, from a centred ▶: it dives into shot A's centre and shows a flat colour mid-way |

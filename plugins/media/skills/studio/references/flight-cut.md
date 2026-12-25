@@ -68,7 +68,7 @@ Before writing an EDL, know the footage:
   log first (autopilot mode changes, HDG pulled and pushed back to NAV, a leg the FMS flew wrong),
   then confirm on `app.mkv` frames: the app's status bar shows the leg, heading and modes every
   second. Cut from the last normal moment before it to the first one after it (aircraft back on
-  the route), inside the same phase with a hard cut, and name the stretch in a comment in the EDL
+  the route), inside the same phase with a dissolve, and name the stretch in a comment in the EDL
   source; don't caption it in the video.
 - **No manual drone moves.** Outside the travelling plans, the pilot flies the drone or free
   camera by hand to set up the next shot (after a plan "gives the camera back", between plans, the
@@ -106,8 +106,15 @@ is, what the app just did, and never feel the film rushing. The script enforces 
   bar per phase; `edl.phases` fixes the list, `"progress": false` hides it.
 - **Explain** with `notes` (`[{ "at": <segment s>, "text", "for": 4 }]`): short captions under the
   strip where the picture alone does not say it, one every 20–40 s.
-- **Cuts**: fades through black only between phases and around intro/outro; hard cuts inside a
-  phase.
+- **Joins**: never a raw cut (`editing.md`). `edit.mjs` dissolves every join inside a phase
+  (`edl.transition`, 0.5 s), dips to black between phases and around the intro and outro
+  (`edl.phaseTransition`, 0.8 s), and crossfades the sound. A camera change inside a clip is a join
+  too. Clips overlap, so each join shortens the film by its length: place music and effects from
+  the `at` times `--plan` prints, never by adding up clip lengths. Not every camera change is
+  found (two similar skies, the sim's quick sweep to another cockpit view): look at the change
+  frame by frame and list it in `edl.cuts` (`add`; `skip` for a head movement taken for a cut).
+  A shot where the camera passes through an object (walk-around, crane) flashes it: start the clip
+  after it.
 - **The app inset shows while the app is used, and only then.** `"pip": "auto"` reads the log
   (`pressed`, `checklist`, `page`, `tap`, `input`, `key`), slides in 2.5 s before each use and out
   4 s after; gaps under 12 s keep it up, it stays ≥ 6 s, and never slides out-and-in across a cut.
@@ -155,7 +162,7 @@ is, what the app just did, and never feel the film rushing. The script enforces 
   second with `astats` and pick a stretch with no voice, click or camera change) with a `gain` in
   dB that sits ~10 dB under the scene's normal level, and the clip says `"bed": "<name>"` (or
   `{ "name", "gain" }`). The bed is looped with 2 s crossfades, ducked by the clip's own sound
-  (sidechain), and runs on across hard cuts. Re-run silencedetect after the render: what remains
+  (sidechain), and runs on across the joins. Re-run silencedetect after the render: what remains
   should be under 2 s.
 
 Check frames before handing over (`ffmpeg -ss <t> -i final.mp4 -frames:v 1 x.png`): the intro, a
@@ -196,7 +203,7 @@ first), with the captain's announcements as inserts and captions (the music skil
 asks.
 
 **Vertical short** (YouTube Shorts, TikTok, Reels): `short.json` → `short.mjs` → `short.mp4`,
-1080×1920, hard cuts. It must be **spectacular**: the first short of a flight that was mostly
+1080×1920, a 0.3 s dissolve at every join (`transition`). It must be **spectacular**: the first short of a flight that was mostly
 cockpit and app was turned down ("more external view, less cockpit/app view"). What worked, the
 user's rules after two rounds:
 

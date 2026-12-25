@@ -89,7 +89,7 @@ one copy happens to be.
   2–3 s too short to see the movement). Hook in the first 2 s (Shorts) or 8 s (long form). **Every video has an intro and an
   outro**, Shorts included: the intro opens the video at 0:00, and the outro card with the CTA
   closes it. **No raw cuts**: every join is a short dissolve with the sound crossfaded
-  (`scripts/xfade_join.py`). **The product's own windows are shown whole**, never cropped or
+  (`edit.mjs` and `short.mjs` do it, `xfade_join.py` for beats). **The product's own windows are shown whole**, never cropped or
   zoomed, with the surroundings dimmed and the window outlined. **So is the aircraft in an
   exterior view**: every reframe (a vertical crop, a crop-zoom, a cover) keeps it whole, wingtip to
   wingtip, fin to wheels, with air around it; when a 9:16 column would cut it, show a wider band
