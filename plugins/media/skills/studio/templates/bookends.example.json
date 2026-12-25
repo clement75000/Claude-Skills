@@ -1,0 +1,75 @@
+{
+  "opener": {
+    "drop": 14.6,
+    "shots": [
+      {
+        "seg": "91-full-flight",
+        "in": 4218.8,
+        "out": 4222.8
+      },
+      {
+        "seg": "91-full-flight",
+        "in": 561,
+        "out": 564.2
+      },
+      {
+        "seg": "91-full-flight",
+        "in": 4347.6,
+        "out": 4350.8
+      },
+      {
+        "seg": "91-full-flight",
+        "in": 5411.2,
+        "out": 5413.8
+      },
+      {
+        "seg": "91-full-flight",
+        "in": 5511.5,
+        "out": 5515.2
+      }
+    ],
+    "title": {
+      "lines": [
+        "MADEIRA TO",
+        "TENERIFE"
+      ],
+      "sub": "AF7755 · A320neo · FL370 · FLOWN WITH REMOTE COCKPIT",
+      "dur": 8.3,
+      "from": {
+        "lat": 32.698,
+        "lon": -16.774,
+        "code": "LPMA",
+        "sub": "Gate A5 · Runway 23"
+      },
+      "to": {
+        "lat": 28.044,
+        "lon": -16.572,
+        "code": "GCTS",
+        "sub": "Runway 07"
+      }
+    }
+  },
+  "outro": {
+    "shots": [
+      {
+        "seg": "91-full-flight",
+        "in": 3586.8,
+        "out": 3595.3
+      },
+      {
+        "seg": "91-full-flight",
+        "in": 4691,
+        "out": 4699
+      }
+    ],
+    "tagline": [
+      "Free tablet companion",
+      "for the FlyByWire A32NX"
+    ],
+    "cta": "Download link in the description",
+    "thanks": [
+      "Thanks for watching, and thanks to the FlyByWire Simulations team",
+      "Fan-made add-on, for flight simulation only"
+    ]
+  }
+}

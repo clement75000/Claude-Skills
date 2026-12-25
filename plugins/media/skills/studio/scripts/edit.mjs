@@ -10,6 +10,8 @@
 //             "outro": { "seg", "in", "out", "title": "…", "sub": "…", "recap": true, "titleAt": "top" },  // both required
 //               ("titleAt": top | middle | bottom — put the titles where they don't cover the aircraft)
 //               (centred titles, no inset or strip; the outro adds the phases flown: GATE › … › CLIMB)
+//               ("drawn": true — the segment carries its own titles (bookends.mjs): none are added, its
+//                dissolves are not taken for camera cuts, and "title" only names the chapter)
 //             "phases": ["GATE", "PLANNING", …],          // optional: the progress strip's list
 //             "progress": true,                            // false: no progress strip
 //             "logo": true,                                // the product logo, small, top right (not on intro/outro)
@@ -164,7 +166,9 @@ const listed = [
 // dropped; an edge that runs straight into the next clip of the same segment is not a cut.
 const MIN_SHOT = edl.minShot ?? 1;
 const cutCache = new Map();
+const drawn = new Set([edl.intro, edl.outro].filter((c) => c.drawn).map((c) => c.seg));
 const camCuts = (seg) => {
+  if (drawn.has(seg)) return [];
   if (!cutCache.has(seg)) {
     const g = segFile(seg, 'game');
     const { add = [], skip = [] } = edl.cuts?.[seg] ?? {};
@@ -676,7 +680,7 @@ for (const [k, p] of plan.entries()) {
       `drawtext=fontfile='${SUB_FONT}':textfile='${textFile(`n-${k}-${j}.txt`, note.text)}':fontsize=28:fontcolor=white:x=48:y=${p.center ? 48 : 128}:alpha='${fadeAlpha(a, b)}':box=1:boxcolor=black@0.5:boxborderw=12`,
     );
   }
-  if (p.title) {
+  if (p.title && !p.drawn) {
     const tFile = textFile(`t-${k}.txt`, p.title);
     const sFile = textFile(`s-${k}.txt`, p.sub ?? '');
     // Centred titles (intro, outro) stay up for the whole shot; lower thirds hold ~4 s.

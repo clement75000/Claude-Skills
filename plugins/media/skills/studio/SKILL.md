@@ -61,12 +61,14 @@ and copy it again after a rebuild.
 | Contact sheets / full-size stills                                       | `node $K/scripts/sheet.mjs <video> [--every 30]` · `frames.mjs <video> <t> …`   |
 | Sound dropouts per take (compose fixes them)                            | `node $K/scripts/dropouts.mjs <session dir \| game.wav> [--fix]`                |
 | Join beats with a soft transition at every join, timeline kept exact    | `python -I $K/scripts/xfade_join.py <joins.json> <out.mkv>`                      |
+| Opener (cold open + route-map title) and YouTube end screen of a long cut | `node $K/scripts/bookends.mjs <project> <bookends.json> [--still]`             |
 | The flight cut from an EDL (+ chapters)                                 | `node $K/scripts/edit.mjs <project> <edl.json> [--out final.mp4] [--plan]`      |
 | Vertical 1080×1920 short (`grid` first: frame each exterior on the aircraft) | `node $K/scripts/short.mjs [grid] <project> <short.json>`                       |
 | Every miniature: thumbnail, short cover, card, square (laid out, checked) | `node $K/scripts/thumb.mjs <spec.json> …` · `thumb.mjs grid <video> <t>`       |
 
 Templates are in `$K/templates/`: `teaser-build.py` (a teaser built from a list of beats; run it with
-`MEDIA_STUDIO=$K`), `lower-third.html`, `thumbnail.html`, `edl.example.json`. The scripts find ffmpeg
+`MEDIA_STUDIO=$K`), `lower-third.html`, `thumbnail.html`, `edl.example.json`,
+`bookends.example.json`. The scripts find ffmpeg
 on PATH or in WinGet (`winget install --id Gyan.FFmpeg -e`). They find Edge and the SDK's
 `SimConnect.dll` in their usual install folders; set `EDGE_PATH`, `SIMCONNECT_DLL` (or `MSFS_SDK`) or
 `MEDIA_VENV_PY` when they're elsewhere. Never write a machine path or a dated project folder into

@@ -3,5 +3,6 @@
   "repo": "clement75000/Shot-Director",
   "logo": "logo-1024.png",
   "accent": "0x5CB2FF",
-  "frame": "0x2A3846"
+  "frame": "0x2A3846",
+  "sea": ["0x2A3846", "0x16202A"]
 }

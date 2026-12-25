@@ -4,6 +4,7 @@
 //
 //   node graphic.mjs <page.html> <out.mov> [--size 1920x1080] [--fps 30] [--dur 4]   # animation
 //   node graphic.mjs <page.html> <out.png> [--size 1280x720] [--at 1.2]              # one frame
+//   add --from <s> to start an animation later: long ones render in parts, side by side
 //   add --png to an animation to keep its frames as a PNG folder instead of a .mov
 //
 // The page draws on a transparent background (html, body { background: transparent }) and animates
@@ -83,11 +84,12 @@ const [w, h] = opt('--size', still ? '1280x720' : '1920x1080')
   .map(Number);
 const fps = Number(opt('--fps', '30'));
 const durArg = opt('--dur');
+const from = Number(opt('--from', '0'));
 const atArg = opt('--at');
 const [html, out] = args;
 if (!html || !out) {
   console.error(
-    'node graphic.mjs <page.html> <out.mov|out.png> [--size WxH] [--fps 30] [--dur s] [--at s] [--png]',
+    'node graphic.mjs <page.html> <out.mov|out.png> [--size WxH] [--fps 30] [--dur s] [--from s] [--at s] [--png]',
   );
   process.exit(2);
 }
@@ -304,13 +306,13 @@ try {
     await frameAt(atArg != null ? Number(atArg) : longest, out);
     console.log(`${out}: ${w}x${h} at ${atArg ?? longest} s`);
   } else {
-    const dur = durArg ? Number(durArg) : longest || 3;
+    const dur = durArg ? Number(durArg) : longest - from || 3;
     const frames = Math.round(dur * fps);
     const work = makeTemp('frames');
     const dir = keepPng ? out.replace(/\.[^.]+$/, '') : work;
     mkdirSync(dir, { recursive: true });
     const frameFile = (i) => join(dir, `f${String(i).padStart(5, '0')}.png`);
-    for (let i = 0; i < frames; i++) await frameAt(i / fps, frameFile(i));
+    for (let i = 0; i < frames; i++) await frameAt(from + i / fps, frameFile(i));
     // Verify: a frame that jumps away from both neighbours while they agree is a bad capture (a
     // blank or half-drawn frame can come back identical twice, so the settle check misses it).
     // Shoot those frames again until the sequence is clean.
@@ -320,7 +322,7 @@ try {
       if (!bad.length) break;
       if (pass === 3) throw new Error(`frames still bad after 3 re-takes: ${bad.join(', ')}`);
       for (const i of bad) {
-        await frameAt(i / fps, frameFile(i), 150);
+        await frameAt(from + i / fps, frameFile(i), 150);
         repaired++;
       }
     }
