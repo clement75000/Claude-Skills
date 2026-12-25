@@ -226,16 +226,30 @@ asks.
 cockpit and app was turned down ("more external view, less cockpit/app view"). What worked, the
 user's rules after two rounds:
 
-- **Exterior-led.** Nearly every clip is `"layout": "full"`: the best camera takes, golden light,
-  the aircraft whole (framing, below). The app gets at most
-  two ~5 s `split` clips (the moments it is the story: the taxi route, ground services), and one
-  cockpit clip only where it carries sound (the real callouts on short final).
-- **4–6 s per shot, ~90 s.** 2–3 s cuts were "too short" (the user): each shot holds long enough
-  to see the movement. About 18–20 clips, one per step, chronological, never two from the same
-  take back to back.
-- **A hook in the first 2 s**: the most striking exterior (into the sun, a glint, a low pass)
-  with the route as `title` and one short `sub`. One-line titles only; a two-line title collided
-  with the sub. The closing shot is a calm exterior with "REMOTE COCKPIT" (the outro).
+- **It tells a story** (user, 2026-12-25: "make them a stories"): a question, a turn, a payoff, in
+  30–60 s ("Why is this A320 going the wrong way?" → the taxiway joins too far along → it turns
+  around by the sea and takes off). Not a list of highlights. Every caption moves the story on, and
+  every one is true: check it against the log, the app's screen and the chart.
+- **The first 3 seconds catch the viewer** (user, 2026-12-26): a cold open of **two** shots of
+  ~2 s, the most dramatic exteriors of the flight, with movement in both.
+  - They may come from later in the flight. The rest is chronological.
+  - The two shots contrast (still fan / spinning fan, empty ocean / low over the houses).
+  - The question is on screen from **frame 0**, in big type: a white line and a yellow line
+    that slams in at ~0.3 s; the second shot answers or sharpens it. No calm title, no route name.
+  - The logo and name are a small line at the top for ≤ 1.6 s. They never delay the question.
+  - The music starts at full power (its strongest section), drops out as the cold open ends, and
+    rises again on the story's turn.
+  - Neither shot may stutter: a picture held 3 frames or more reads as lag.
+- **Only one inside sequence per short** (user, 2026-12-26: "only one remote cockpit app or cockpit
+  camera sequence by short"). The app and the cockpit camera count together: one unbroken
+  sequence, 5–9 s, at the moment it matters most. Everything else is exterior. A `split` clip
+  shows the cockpit and the app together, so it gives both in that one sequence. Mark a cockpit
+  view shown as a `full` clip with `"inside": true`; `short.mjs` refuses a second sequence.
+  If the story seems to need two, tell the other step with a caption over an exterior.
+- **4–6 s per shot after the cold open.** 2–3 s cuts were "too short" (the user): each shot holds
+  long enough to see the movement. One clip per step, chronological, never two from the same take
+  back to back, unless it is one continuous movement. A voice-led short (below) can run to ~90 s.
+- The closing shot is a calm exterior, then the outro card.
 - **The captain's voice is the spine** (the music skill, Aerial): the welcome PA on the gate shots,
   "arm doors and cross-check" on the push, "prepare for takeoff" on the lineup, the cruise PA over
   the cruise, "prepare the cabin for arrival" on the descent, the "50, 40, 30, 20, retard"

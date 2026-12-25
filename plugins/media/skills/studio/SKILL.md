@@ -88,7 +88,9 @@ one copy happens to be.
   authors, and never invent one.
 - **Pacing.** No static shot (a picture that doesn't move) over 5 s. Shorts change the picture every
   1.5–3 s in a teaser montage, but a flight short holds each exterior shot 4–6 s (the user found
-  2–3 s too short to see the movement). Hook in the first 2 s (Shorts) or 8 s (long form). **Every video has an intro and an
+  2–3 s too short to see the movement) after a 3 s cold open of two dramatic shots with the question
+  on screen from frame 0. A short tells one story and has **only one inside sequence**, app or
+  cockpit (`references/flight-cut.md`). Hook in the first 3 s (Shorts) or 8 s (long form). **Every video has an intro and an
   outro**, Shorts included: the intro opens the video at 0:00, and the outro card with the CTA
   closes it. **No raw cuts**: every join is a short dissolve with the sound crossfaded
   (`edit.mjs` and `short.mjs` do it, `xfade_join.py` for beats). **The product's own windows are shown whole**, never cropped or

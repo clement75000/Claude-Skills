@@ -88,7 +88,7 @@ camera, flyby, replay, showcase camera), the aircraft, long-tail phrases. Plus 3
 
 ## 12-shorts-plan.md
 
-2–4 Shorts from the same footage. For each: type, the hook (first 2 s), beats with times in the
+2–4 Shorts from the same footage. For each: type, the story (question, turn, payoff), the hook (first 3 s), its one inside sequence (app or cockpit), beats with times in the
 master, layout (full / stacked), on-screen text, the loop point, length, cover idea, title (≤ 100),
 caption, tags and hashtags per platform (YouTube Shorts, TikTok with 3–5 hashtags, Reels with up
 to 30, minding the 4:5 grid crop).
