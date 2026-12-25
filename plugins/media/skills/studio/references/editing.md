@@ -45,7 +45,7 @@ take is shorter, take what it has and say so.
 - **Shot size variety.** Alternate wide (high orbit, crane), medium (flyby, chase) and close
   (engine, wing, gear). Two wides in a row read as one; two closes in a row lose the aircraft.
 - **Light continuity.** Don't intercut night, sunset and noon in one sequence without a reason:
-  group by light (day block, sunset block), and change light at a chapter or with a hard cut on a
+  group by light (day block, sunset block), and change light at a chapter or with the join on a
   big sound. Too-dark footage (night taxi) goes, even if it's the only taxi shot.
 - **Cause, then effect.** A feature beat is the panel action (click, slider, paste), then the
   camera result. Cut from the panel at the moment of the click, or a few frames after it, to the
@@ -94,7 +94,8 @@ transition" (2026-12 tutorial): hard cuts between UI shots and cards read as jum
 a short dissolve, `fade` over 0.4–0.5 s, with the sound crossfading over the same time. Join with
 `scripts/xfade_join.py`. Each beat and card is rendered `handle` seconds past its timeline length,
 and the next one fades in over that tail, so every item still starts at its planned time and the
-voice cues stay put. Anything other than the dissolve is punctuation and needs a reason.
+voice cues stay put. Flight cuts and shorts get the same from `edit.mjs` and `short.mjs`, which
+overlap the clips instead (what follows a camera take is the next camera). Anything other than the dissolve is punctuation and needs a reason.
 
 | Join                                         | Use                                                                                                                                                                        |
 | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -109,7 +110,7 @@ voice cues stay put. Anything other than the dissolve is punctuation and needs a
 | L-cut / J-cut (sound leads or trails)        | Smooths any cut: shot B's engines start under shot A's last second (J), or A's sound trails into B (L).                                                                    |
 
 Avoid: `pixelize`, `radial`, `circleopen` and other novelty wipes in a cinematic piece; stacking
-two transitions back to back; a transition on every cut.
+two transitions back to back; anything showier than the dissolve on every join.
 
 ## Effects and looks
 

@@ -31,7 +31,11 @@
 //   - The viewer always knows the phase: a progress strip top left (n/N, phase name, one bar per
 //     phase), a lower-third title when a phase starts (the phase name unless the clip has its own
 //     title; "title": "" for none), optional captions ("notes", times in segment seconds).
-//     Fades through black only between phases; cuts inside a phase are hard cuts.
+//   - No raw cuts: every join inside a phase is a dissolve ("transition", 0.5 s), every phase change
+//     and the intro and outro dip to black ("phaseTransition", 0.8 s), and the sound crossfades. A
+//     camera change inside a clip is a join too. Clips overlap, so each join shortens the film; a
+//     clip that goes straight on from the one before starts earlier, so its join does not show.
+//     "cuts": { "<seg>": { "add": [s], "skip": [s] } } corrects the camera cuts found in a segment.
 //   - The app inset (PiP) shows while the app is used — taps, checklist checks, screen changes from
 //     logs/<seg>.log and logs/<seg>.inputs.jsonl — slides in 2.5 s before and out 4 s after; gaps
 //     under 12 s stay visible, and windows near a cut join across it, so it never blinks.
@@ -47,7 +51,8 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { BRAND, FFMPEG, esc, keepShots, run, sceneCuts } from './ff.mjs';
+import { BRAND, FFMPEG, esc, keepShots, run, sceneCuts, splitAtCuts } from './ff.mjs';
+import { FPS, ffmpeg, joinFrames, joinSoft, pool, timeline } from './join.mjs';
 
 const session = resolve(process.argv[2]);
 const edl = JSON.parse(readFileSync(resolve(process.argv[3]), 'utf8'));
@@ -65,8 +70,8 @@ const f3 = (n) => n.toFixed(3);
 // PiP layout (same as compose.mjs) and timing, in seconds of the final cut.
 const MARGIN = 28;
 const PIP = { lead: 2.5, tail: 4, merge: 12, edge: 3, slide: 0.5, min: 6 };
-const FADE = 0.4; // through black, between phases
-const HARD = 0.04; // audio only, at a hard cut (no click)
+const FADE = 0.4; // from and to black, at the start and the end of the film
+const HARD = 0.005; // audio only, at a clip's edge under the crossfade (no click)
 
 const segFile = (seg, kind) => join(session, 'segments', `${seg}${kind ? `.${kind}` : ''}.mp4`);
 
@@ -162,7 +167,14 @@ const cutCache = new Map();
 const camCuts = (seg) => {
   if (!cutCache.has(seg)) {
     const g = segFile(seg, 'game');
-    cutCache.set(seg, sceneCuts(existsSync(g) ? g : segFile(seg)));
+    const { add = [], skip = [] } = edl.cuts?.[seg] ?? {};
+    const found = sceneCuts(existsSync(g) ? g : segFile(seg));
+    cutCache.set(
+      seg,
+      [...found.filter((t) => !skip.some((x) => Math.abs(x - t) < 0.05)), ...add].sort(
+        (x, y) => x - y,
+      ),
+    );
   }
   return cutCache.get(seg);
 };
@@ -188,6 +200,11 @@ for (const [i, c] of listed.entries()) {
     shotLog.push(`clip ${c.seg} ${c.in}-${c.out}: only shots under ${MIN_SHOT} s, left out`);
     continue;
   }
+  // A camera change inside a clip is a join like the others; no part runs into the next camera.
+  // (A sliver left between a camera change and an edge shared with the next clip goes too.)
+  const parts = keep.flatMap((r) => splitAtCuts(camCuts(c.seg), r.in, r.out));
+  const long = parts.filter((r) => (r.out - r.in) / speed >= MIN_SHOT);
+  keep = long.length ? long : parts;
   // Intro and outro stay one shot: the longest part.
   if (c.style === 'center' && keep.length > 1)
     keep = [keep.reduce((x, y) => (y.out - y.in > x.out - x.in ? y : x))];
@@ -242,14 +259,40 @@ const plan = allClips.map((c, i) => {
   const title = c.title !== undefined ? c.title : phaseStart ? phase : '';
   return { ...c, i, phase, speed, center, title, dur: (c.out - c.in) / speed };
 });
-// Fades through black at a phase change (and around the opening and closing titles) only.
+// Joins: a dip to black at a phase change and around the opening and closing titles, a dissolve
+// everywhere else. A clip that goes straight on from the one before starts earlier by the length of
+// the join, so both show the same frames during it and nothing is seen.
+const JOIN = edl.transition ?? 0.5;
+const PHASE_JOIN = edl.phaseTransition ?? 0.8;
 for (const [k, p] of plan.entries()) {
   const prev = plan[k - 1];
-  const next = plan[k + 1];
-  const boundary = (a, b) => !a || !b || a.phase !== b.phase || a.center || b.center;
-  p.fadeIn = boundary(prev, p);
-  p.fadeOut = boundary(p, next);
+  p.fadeIn = !prev;
+  p.fadeOut = k === plan.length - 1;
+  // Whole frames: in on a frame of the source, out right after the last one shown.
+  p.in = Math.max(0, Math.round(p.in * FPS) / FPS - 0.008);
+  p.n = Math.max(1, Math.floor(((p.out - p.in) / p.speed) * FPS + 0.01));
+  p.out = p.in + (p.n * p.speed) / FPS;
+  p.black = !prev || prev.phase !== p.phase || prev.center || p.center;
+  if (prev) {
+    p.join = {
+      type: p.black ? 'fadeblack' : 'fade',
+      n: joinFrames(p.black ? PHASE_JOIN : JOIN, prev.n, p.n),
+    };
+    const goesOn = !p.black && prev.seg === p.seg && prev.speed === 1 && p.speed === 1;
+    const cut = camCuts(p.seg).some((t) => t > prev.out - 0.02 && t < p.in + 0.02);
+    if (goesOn && !cut && Math.abs(prev.out - p.in) < 0.05) {
+      p.in -= p.join.n / FPS;
+      p.n += p.join.n;
+      if (p.still) {
+        p.still.from = (p.still.from ?? 0.8) + p.join.n / FPS;
+        if (p.still.to !== undefined) p.still.to += p.join.n / FPS;
+      }
+    }
+  }
+  p.dur = p.n / FPS;
 }
+const { starts, total: totalFrames } = timeline(plan);
+for (const [k, p] of plan.entries()) p.at = starts[k] / FPS;
 const phases = edl.phases ?? [...new Set(plan.map((p) => p.phase).filter(Boolean))];
 
 let warnedBaked = false;
@@ -305,7 +348,7 @@ for (const p of plan)
   }
 for (const [k, p] of plan.entries()) {
   const next = plan[k + 1];
-  if (!next || p.fadeOut) continue;
+  if (!next || next.black) continue;
   const last = p.windows.at(-1);
   const first = next.windows[0];
   const upAtEnd = last && last[1] > p.dur;
@@ -443,15 +486,15 @@ for (const p of plan) {
 }
 writeFileSync(cachePath, JSON.stringify(cache));
 
-const total = plan.reduce((s, p) => s + p.dur, 0);
+const total = totalFrames / FPS;
 for (const p of plan) {
   const win = p.windows.map(
     ([a, b]) => `${Math.max(0, a).toFixed(0)}-${Math.min(p.dur, b).toFixed(0)}`,
   );
   console.log(
-    `clip ${String(p.i).padStart(2)} ${p.seg} ${p.in}-${p.out}${p.speed !== 1 ? ` ×${p.speed}` : ''} → ` +
+    `clip ${String(p.i).padStart(2)} ${p.seg} ${p.in.toFixed(2)}-${p.out.toFixed(2)}${p.speed !== 1 ? ` ×${p.speed}` : ''} → ` +
       `${p.dur.toFixed(1)} s  [${p.phase ?? '—'}]${p.title ? ` "${p.title}"` : ''}` +
-      `  pip ${!p.layered ? 'baked' : !p.hasPip ? 'none' : win.length ? `${win.join(',')} ${p.corner}${p.pipW !== 576 ? ` ${p.pipW}px` : ''}` : 'hidden'}${p.fadeIn ? '  fade-in' : ''}`,
+      `  pip ${!p.layered ? 'baked' : !p.hasPip ? 'none' : win.length ? `${win.join(',')} ${p.corner}${p.pipW !== 576 ? ` ${p.pipW}px` : ''}` : 'hidden'}  at ${p.at.toFixed(2)}${p.join ? ` (${p.join.type} ${(p.join.n / FPS).toFixed(1)} s)` : ''}`,
   );
 }
 console.log(
@@ -459,13 +502,13 @@ console.log(
 );
 // YouTube chapters: the intro at 0:00, then each phase's first clip (needs ≥ 3, each ≥ 10 s).
 const chapters = [];
-let at = 0;
 for (const p of plan) {
+  // The chapter starts once its picture is in, not in the middle of the dip to black.
+  const at = p.at + (p.join ? p.join.n / FPS / 2 : 0);
   if (p.i === 0 || (p.title && p.phase && !p.center) || (p.center && p.i === plan.length - 1))
     chapters.push(
       `${Math.floor(at / 60)}:${String(Math.floor(at % 60)).padStart(2, '0')} ${p.i === 0 || p.center ? p.title : p.phase}`,
     );
-  at += p.dur;
 }
 const chaptersFile = join(dirname(out), `${basename(out, '.mp4')}.chapters.txt`);
 writeFileSync(chaptersFile, `${chapters.join('\n')}\n`);
@@ -515,7 +558,7 @@ const hasSound = (seg) =>
 // (edl.beds: { "<name>": { "seg", "in", "out" (segment s of steady, clean ambience), "gain" (dB) } },
 // and "bed": "<name>" | { "name", "gain" } on a clip) is looped seamlessly (2 s crossfades) and
 // mixed under the clip's own sound, ducked by it: it fills the gaps and steps back when the game
-// speaks. Its offset follows the cut's running time, so it flows on across hard cuts.
+// speaks. Its offset follows the cut's running time, so it flows on across the joins.
 const BED_XFADE = 2;
 const bedSpec = (p) => {
   if (!p.bed) return undefined;
@@ -618,10 +661,9 @@ function progressStrip(p, k) {
 }
 
 const clips = [];
-let tOut = 0;
+const encodes = [];
 for (const [k, p] of plan.entries()) {
-  const clipStart = tOut;
-  tOut += p.dur;
+  const clipStart = p.at;
   const file = join(work, `clip-${String(k).padStart(2, '0')}.mp4`);
   const timed = `setpts=(PTS-STARTPTS)/${p.speed},fps=30`;
   const vf = [];
@@ -671,9 +713,9 @@ for (const [k, p] of plan.entries()) {
   // Inputs: 0 = picture (game layer, or the baked preview segment), 1 = PiP layer, then ambient.
   const inputs = [
     '-ss',
-    String(p.in),
+    f3(p.in),
     '-to',
-    String(p.out),
+    f3(p.out),
     '-i',
     segFile(p.seg, p.layered ? 'game' : ''),
   ];
@@ -742,19 +784,25 @@ for (const [k, p] of plan.entries()) {
   const aFadeIn = p.fadeIn ? FADE : HARD;
   const aFadeOut = p.fadeOut ? FADE : HARD;
   graph += `;${aMix},afade=t=in:st=0:d=${aFadeIn},afade=t=out:st=${f3(Math.max(0, p.dur - aFadeOut))}:d=${aFadeOut},aresample=48000[a]`;
-  run([
+  const args = [
     ...inputs,
     '-filter_complex',
     graph,
     ...['-map', '[v]', '-map', '[a]', '-t', f3(p.dur)],
-    ...['-c:v', 'h264_nvenc', '-preset', 'p6', '-cq', '21', '-pix_fmt', 'yuv420p', '-r', '30'],
+    ...['-c:v', 'h264_nvenc', '-preset', 'p6', '-cq', '16', '-pix_fmt', 'yuv420p', '-r', '30'],
     ...['-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-ac', '2'],
     file,
-  ]);
-  console.log(`encoded clip ${k}`);
+  ];
+  encodes.push(async () => {
+    await ffmpeg(args);
+    console.log(`encoded clip ${k}`);
+  });
   clips.push(file);
 }
-const list = join(work, 'list.txt');
-writeFileSync(list, clips.map((f) => `file '${f.replaceAll('\\', '/')}'`).join('\n'));
-run(['-f', 'concat', '-safe', '0', '-i', list, '-c', 'copy', '-movflags', '+faststart', out]);
+await pool(encodes);
+await joinSoft(
+  plan.map((p, k) => ({ file: clips[k], n: p.n, join: p.join })),
+  out,
+  work,
+);
 console.log(`final: ${out}`);

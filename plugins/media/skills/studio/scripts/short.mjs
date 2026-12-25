@@ -1,4 +1,4 @@
-// Vertical short (YouTube Shorts, TikTok, Reels): 1080×1920, hard cuts, game sound.
+// Vertical short (YouTube Shorts, TikTok, Reels): 1080×1920, game sound, a soft join between clips.
 //
 //   node short.mjs <project dir> <short.json> [--out short.mp4]
 //   node short.mjs grid <project dir> <short.json>
@@ -22,6 +22,7 @@
 // clear of the right-hand buttons for the important parts).
 //
 // spec: { "out": "short.mp4",
+//         "transition": 0.3,   // the dissolve at each join, seconds; clips overlap by that much
 //         "clips": [
 //           { "seg": "91-full-flight", "in": 31, "out": 35, "layout": "full",
 //             "subject": [690, 380, 1240, 640],
@@ -30,7 +31,8 @@
 //             "text": "Brakes off, tug speed\nset from the tablet" } ] }
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { BRAND, FONTS, esc, keepShots, opt, run, sceneCuts } from './ff.mjs';
+import { BRAND, FONTS, esc, keepShots, opt, run, sceneCuts, splitAtCuts } from './ff.mjs';
+import { FPS, joinFrames, joinSoft, timeline } from './join.mjs';
 
 const gridMode = process.argv[2] === 'grid';
 const argv = gridMode ? process.argv.slice(1) : process.argv;
@@ -82,12 +84,16 @@ const clips = (spec.clips ?? []).map((c, i) => {
   if (!cutCache.has(game)) cutCache.set(game, sceneCuts(game));
   const { keep } = keepShots(cutCache.get(game), c.in, c.out, { min: spec.minShot ?? 1 });
   if (!keep.length) throw new Error(`clip ${i} (${c.seg} ${c.in}-${c.out}): no shot of a second`);
-  const best = keep.reduce((x, y) => (y.out - y.in > x.out - x.in ? y : x));
+  // Split at the camera changes, each part ending a frame before the next camera.
+  const parts = keep.flatMap((r) => splitAtCuts(cutCache.get(game), r.in, r.out));
+  const best = parts.reduce((x, y) => (y.out - y.in > x.out - x.in ? y : x));
   if (best.in > c.in + 0.01 || best.out < c.out - 0.01)
     console.log(
       `clip ${i}: camera change, trimmed ${c.in}-${c.out} → ${best.in.toFixed(2)}-${best.out.toFixed(2)}`,
     );
-  return { ...c, in: Number(best.in.toFixed(2)), out: Number(best.out.toFixed(2)) };
+  const n = Math.floor((best.out - best.in) * FPS + 0.01);
+  const start = Math.max(0, Math.round(best.in * FPS) / FPS - 0.008);
+  return { ...c, n, in: Number(start.toFixed(3)), out: Number((start + n / FPS).toFixed(3)) };
 });
 // Where the subject is, which window of the game a "full" clip shows, and how.
 //   column: a COLUMN-wide, full-height window centred on the subject, scaled to fill 1080×1920;
@@ -176,9 +182,14 @@ if (gridMode) {
 const frames = clips.map((c, i) => (c.layout === 'full' ? framing({ ...c }, i) : null));
 const parts = [];
 clips.forEach((c, i) => {
-  const dur = c.out - c.in;
+  const dur = c.n / FPS;
   const game = join(project, 'segments', `${c.seg}.game.mp4`);
-  const fade = `afade=t=in:d=0.08,afade=t=out:st=${(dur - 0.12).toFixed(2)}:d=0.12`;
+  // The joins crossfade the sound; only the first and last clips fade from and to silence.
+  const fade = [
+    'anull',
+    ...(i === 0 ? ['afade=t=in:d=0.08'] : []),
+    ...(i === clips.length - 1 ? [`afade=t=out:st=${(dur - 0.12).toFixed(2)}:d=0.12`] : []),
+  ].join(',');
   const inputs = ['-ss', String(c.in), '-t', String(dur), '-i', game];
   let graph;
   if (c.layout === 'full') {
@@ -241,7 +252,7 @@ clips.forEach((c, i) => {
     '-preset',
     'p5',
     '-cq',
-    '20',
+    '16',
     '-pix_fmt',
     'yuv420p',
     '-r',
@@ -257,11 +268,15 @@ clips.forEach((c, i) => {
     part,
   ]);
   parts.push(part);
-  console.log(`clip ${i} ${c.seg} ${c.in}-${c.out} (${dur} s) ${c.layout ?? 'split'}`);
+  console.log(`clip ${i} ${c.seg} ${c.in}-${c.out} (${dur.toFixed(1)} s) ${c.layout ?? 'split'}`);
 });
 
-const list = join(work, 'list.txt');
-writeFileSync(list, parts.map((p) => `file '${p.replaceAll('\\', '/')}'`).join('\n'));
-run(['-f', 'concat', '-safe', '0', '-i', list, '-c', 'copy', '-movflags', '+faststart', out]);
-const total = clips.reduce((s, c) => s + c.out - c.in, 0);
-console.log(`short ${W}x${H}, ${total} s → ${out}`);
+const items = clips.map((c, k) => ({
+  file: parts[k],
+  n: c.n,
+  join: k ? { type: 'fade', n: joinFrames(spec.transition ?? 0.3, clips[k - 1].n, c.n) } : undefined,
+}));
+await joinSoft(items, out, work);
+const { starts, total } = timeline(items);
+clips.forEach((c, k) => console.log(`at ${(starts[k] / FPS).toFixed(2)} s: clip ${k}`));
+console.log(`short ${W}x${H}, ${(total / FPS).toFixed(2)} s → ${out}`);

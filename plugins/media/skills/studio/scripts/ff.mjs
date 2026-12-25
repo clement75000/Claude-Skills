@@ -89,36 +89,67 @@ export const FONTS = {
 };
 
 /**
- * Camera cuts in a video (seconds): frames whose scene score jumps, i.e. the simulator switching
- * view. Computed once per file (a 192×108 pass) and cached next to it as <file>.cuts.json.
+ * Camera cuts in a video (seconds, the pts of the new camera's first frame): frames whose scene
+ * score jumps, i.e. the simulator switching view. Over CUT_SURE it always counts; over CUT_LOW only
+ * when it stands out from the frames around it, because a change between two skies scores low and
+ * fast motion scores high on many frames in a row. Computed once per file (a 192×108 pass) and
+ * cached next to it as <file>.cuts.json.
  */
-export function sceneCuts(file, threshold = 0.45) {
+const CUT_SURE = 0.45;
+const CUT_LOW = 0.28;
+export function sceneCuts(file) {
   const cache = `${file}.cuts.json`;
+  const rule = `${CUT_SURE}/${CUT_LOW}`;
   if (existsSync(cache)) {
     const c = JSON.parse(readFileSync(cache, 'utf8'));
-    if (c.threshold === threshold && c.size === statSync(file).size) return c.cuts;
+    if (c.rule === rule && c.size === statSync(file).size) return c.cuts;
   }
   console.log(`camera cuts: scanning ${file} (once, cached)…`);
   const r = spawnSync(
     FFMPEG,
     [
-      '-hide_banner',
-      '-nostats',
-      '-i',
-      file,
-      '-an',
-      '-vf',
-      `scale=192:108,select='gt(scene,${threshold})',showinfo`,
-      '-f',
-      'null',
-      '-',
+      ...['-hide_banner', '-loglevel', 'error', '-hwaccel', 'auto', '-i', file, '-an', '-vf'],
+      "scale=192:108:flags=area,format=gray,select='gte(scene,0)',metadata=print:key=lavfi.scene_score:file=-",
+      ...['-f', 'null', '-'],
     ],
-    { encoding: 'utf8', maxBuffer: 1 << 28 },
+    { encoding: 'utf8', maxBuffer: 1 << 29 },
   );
   if (r.status !== 0) throw new Error(`scene scan failed: ${file}`);
-  const cuts = [...r.stderr.matchAll(/pts_time:([\d.]+)/g)].map((m) => Number(m[1]));
-  writeFileSync(cache, JSON.stringify({ threshold, size: statSync(file).size, cuts }));
+  const cuts = pickCuts(
+    [...r.stdout.matchAll(/pts_time:([\d.]+)\s+lavfi\.scene_score=([\d.]+)/g)].map((m) => [
+      Number(m[1]),
+      Number(m[2]),
+    ]),
+  );
+  writeFileSync(cache, JSON.stringify({ rule, size: statSync(file).size, cuts }));
   return cuts;
+}
+
+/** The cuts in per-frame scene scores [[time, score], …]. */
+export function pickCuts(scores) {
+  return scores
+    .filter(([, score], i) => {
+      if (score > CUT_SURE) return true;
+      if (score < CUT_LOW) return false;
+      // The 3rd highest around it: a neighbour or two may be the other half of a double cut.
+      const near = [...scores.slice(Math.max(0, i - 8), i), ...scores.slice(i + 1, i + 9)];
+      const third = near.map(([, v]) => v).sort((x, y) => y - x)[2] ?? 0;
+      return score > 2 * third + 0.05;
+    })
+    .map(([t]) => t);
+}
+
+/**
+ * [a, b] split at the camera cuts inside it, each part ending one frame before the next camera:
+ * a part that ran to the cut itself would show that camera for one frame, a flash.
+ */
+export function splitAtCuts(cuts, a, b, frame = 1 / 30) {
+  const near = (t) => cuts.some((c) => Math.abs(c - t) < frame / 2);
+  const edges = [a, ...cuts.filter((t) => t > a + 0.02 && t < b - 0.02), b];
+  return edges.slice(0, -1).map((s, i) => {
+    const e = edges[i + 1];
+    return { in: s, out: near(e) ? e - frame : e };
+  });
 }
 
 /**
