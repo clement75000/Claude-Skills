@@ -68,8 +68,8 @@ take is shorter, take what it has and say so.
   video"). Teasers, tutorials and showcases: the intro card (5 s) at 0:00, the outro card at the end.
   **Full flights**: the opener of `bookends.mjs`, a cold open of ≤ 15 s that ends on the title screen,
   and its end screen (`flight-cut.md`; the user asked for it on 2026-12-25). Shorts: the intro is
-  the logo and name over the moving first shot for ≤ 1.6 s from 0:00 (a separate card would kill
-  the 2 s hook), and the outro is a vertical end card (logo, tagline, where to get it), 3–4 s.
+  a small line with the logo and name over the moving first shot for ≤ 1.6 s from 0:00 (a separate
+  card would kill the 3 s cold open, `flight-cut.md`), and the outro is a vertical end card (logo, tagline, where to get it), 3–4 s.
 - **Intro and outro joins** (the 2026-12 teaser v2 and v3 dipped and glitched here):
   - The shot before a card **does not fade its sound out**. The card's sound is the same recording
     continuing from the shot's out-point, unbroken, and fades out under the card. A fade-out on

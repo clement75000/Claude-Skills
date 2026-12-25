@@ -18,13 +18,17 @@
 //            if not (a side view, a wide aircraft, a pass across the frame), a wider window, at
 //            most the whole frame, is shown as a band across the middle over a blurred, dimmed
 //            copy of the column. A "full" clip without "subject" is refused.
+// A short has only one inside sequence, app or cockpit (references/flight-cut.md): neighbouring
+// "split" clips count as one, and so does a cockpit view shown "full" when it is marked
+// "inside": true. A second sequence is refused ("maxInside" in the spec changes the limit). The
+// cold open is two shots of ~2 s: a first clip over 2.5 s gets a note.
 // Text stays inside the platforms' safe zone (below the top 130 px, above the bottom ~330 px,
 // clear of the right-hand buttons for the important parts).
 //
 // spec: { "out": "short.mp4",
 //         "transition": 0.3,   // the dissolve at each join, seconds; clips overlap by that much
 //         "clips": [
-//           { "seg": "91-full-flight", "in": 31, "out": 35, "layout": "full",
+//           { "seg": "91-full-flight", "in": 31, "out": 33, "layout": "full",
 //             "subject": [690, 380, 1240, 640],
 //             "title": "MUNICH → LYON", "sub": "A320NEO · NIGHT FLIGHT" },
 //           { "seg": "91-full-flight", "in": 503, "out": 509, "label": "PUSHBACK",
@@ -50,6 +54,22 @@ const SRC = { w: 1920, h: 1080 };
 const COLUMN = 608; // a 9:16 column of the 1080-high game
 const FILL = 0.86; // at most this share of the window's width is aircraft (never cut a wingtip)
 const APP = { y: 1012, w: 920 };
+
+// Only one inside sequence (app or cockpit), and a fast cold open: checked before any work.
+const isInside = (c) => c.layout !== 'full' || c.inside === true;
+const sequences = (spec.clips ?? []).filter((c, i, all) => isInside(c) && !(i && isInside(all[i - 1])));
+const maxInside = spec.maxInside ?? 1;
+if (sequences.length > maxInside)
+  throw new Error(
+    `${sequences.length} inside sequences (app or cockpit), at most ${maxInside} in a short: ` +
+      sequences.map((c) => `${c.seg} ${c.in}-${c.out}`).join(', ') +
+      '. Keep the one the story needs and show exteriors for the others.',
+  );
+const first = spec.clips?.[0];
+if (first && first.out - first.in > 2.5)
+  console.log(
+    `NOTE the first shot lasts ${(first.out - first.in).toFixed(1)} s: open on two shots of ~2 s, so the first 3 s catch the viewer`,
+  );
 
 // marks.jsonl: the app recording's start relative to the game's, per take.
 const marks = new Map();
