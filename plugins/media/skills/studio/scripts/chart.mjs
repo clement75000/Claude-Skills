@@ -79,8 +79,8 @@ function grid(file, crop, scale, out) {
       `<image href="${pathToFileURL(file).href}" width="${full[0] * scale}" height="${full[1] * scale}" x="${-x * scale}" y="${-y * scale}"/>` +
       `<g stroke="#ff7800" stroke-opacity=".55" stroke-width="1" fill="none">${lines.replaceAll(/<text.*?<\/text>/g, '')}</g>` +
       `<g font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#c00000" stroke="#fff" stroke-width="3" paint-order="stroke">${lines.replaceAll(/<path.*?\/>/g, '')}</g></svg>`,
-    w * scale,
-    h * scale,
+    Math.round(w * scale), // a scale under 1 shows a whole chart: a picture has whole pixels
+    Math.round(h * scale),
     out,
   );
   console.log(`${out}: ${w}x${h} at ${x},${y}, ${scale}x, a line every ${step} px`);
