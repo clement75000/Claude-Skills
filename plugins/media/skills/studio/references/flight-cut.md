@@ -7,7 +7,7 @@ product's own UI shown as an inset (Remote Cockpit's tablet app).
 
 A **project** is a folder: a sim-session folder (`.data/sim-sessions/<date>/`, gitignored) or a new
 one under the product's media folder (`products/<product>/product.md`). Everything made goes in it:
-`segments/`, `edit/`, `assets/` (the user's charts, OFP screenshots), `edl.json`, `final.mp4`,
+`segments/`, `edit/`, `assets/` (the charts, OFP screenshots), `edl.json`, `final.mp4`,
 `highlight.mp4`, `package/`, and `publish/`: only what gets posted, in the tree of
 `publish-layout.md`. The finals are copied there as `videos/<slug>.mp4`.
 
@@ -150,10 +150,25 @@ is, what the app just did, and never feel the film rushing. The script enforces 
   nose or the tug; `"pipSize": 420` in br usually clears it.
 - **Documents** (OFP, SID, airport chart): `"still": { "file": "assets/…png", "crop", "from",
 "to" }` shows them centred over the dimmed picture, sound going on. A PDF becomes a PNG first
-  (PyMuPDF in a throwaway venv in the scratchpad: `page.get_pixmap(dpi=200)`). Put each where the
+  (`charts.mjs picture <pdf> assets/plain/<name>.png`; `fetch` below does it too). Put each where the
   flight uses it: OFP in Planning, SID when the departure is loaded, airport chart at Taxi, then
   every arrival chart in order (STAR in Descent; initial/RNAV approach and the final ILS chart in
   Approach), the aerodrome and parking charts at Taxi in. Don't skip one: the user names them.
+  - **Find the charts yourself, gate to gate**, when the user gives none (or one for another runway):
+    1. *What was flown*: both airports, the runways, SID, STAR, approach and stands. Read them off the footage
+       (the app's F-PLN page or the MCDU once the plan is final, the ND in the descent, the painted runway
+       numbers) and the log. Not off SimBrief alone: the arrival is often changed in flight.
+    2. *Where the charts are*: only the official AIP of the country (the national air navigation service, or the
+       FAA's d-TPP), which is free to read. Search "<country> eAIP <ICAO> AD 2" and open the page that lists the
+       airport's charts by title. Never Navigraph or Jeppesen, a pirate copy, or a page behind a sign-in.
+    3. *Which ones*: departure stand or ground chart, the SID that names the procedure and the runway, the STAR, the
+       approach chart of the runway (ILS Y and ILS Z are two charts), the arrival ground chart. When the list does
+       not say which sheet has the procedure, take the two or three that may, look, and delete the others.
+    4. `charts.mjs fetch <project> <list.json>`, names `<airport>-<kind>` (`gcts-star`). Look at each
+       picture: the airport, the runway and the procedure's name must be printed on it. A PDF may have several
+       pages: `"page"` picks one.
+    5. Credit each source in the publish copy ("Charts: AIP España (ENAIRE)"). Say which chart could not be found
+       (a site may be down): the user can give that one. Never put in another runway's chart instead.
   - A still is scaled to fit 1720×1000 and centred; it can land on the progress strip (top left,
     to y≈150 with a caption) or the logo. To move it, make a PNG with a transparent margin (ffmpeg
     `color=c=black@0` canvas + `overlay`) so the chart sits where you want: e.g. a 3440×2000
