@@ -335,6 +335,16 @@ find where its phrases start (most often every 8 bars), and name the stretches y
 --phrases "0-48,16-48,48-end"` joins only there. Choose them so that the total comes just under the cut's
 length and the track keeps its own ending; a Short may start at a later phrase.
 
+**No splice when the track is long enough** (user, 2026-12-26: "bad audio (music) arrangement at 10:10"). A
+fixed `--start 46`, exact for an earlier cut, left the track 3.5 s short when the cut grew: `fit` repeated 15 s
+and trimmed 11 s back out, two joins in the middle of a phrase, at a rhythm match of 1.0.
+- Never keep a `--start` from an earlier length of the cut: work it out, `track length − bed length` to end with
+  the track. `fit` now moves a start that is too late by itself, and says so.
+- In a film with several tracks, only the last needs its own ending. A track that fades under the next one is
+  one uncut stretch: `--end fade`, or a computed `--start`.
+- After each fit, read `edits` in `music.json`. For each edit left, add the bed's place in the film to its
+  time, listen there, and give the user those times. A good rhythm match does not prove a good join.
+
 **How fit edits it otherwise.** A longer track loses one stretch from its middle and keeps its own intro and
 ending; a shorter one repeats a stretch of its middle. Each edit lands where the groove and the
 sound match best, with a crossfade, and reports its rhythm match: **under 0.6, warn the user and

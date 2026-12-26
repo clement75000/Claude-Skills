@@ -161,11 +161,21 @@ is, what the app just did, and never feel the film rushing. The script enforces 
   - Portrait charts whose map labels run sideways (DFS/AIP Germany SIDs): rotate them to
     landscape (`transpose=1`) so the routes read straight and the chart fills the frame.
   - Keep a caption short enough not to run into the still; check the frame.
-  - Draw the flown route on SID, STAR and approach charts so a viewer can follow it: take the
-    waypoints from the MCDU F-PLN frame, find them on the chart (crop with a 100 px grid), and
-    trace a see-through route-green line (`#3DDC84`, ~55 % opacity, light white halo, small
-    waypoint dots; Pillow in the scratchpad venv) over the chart's own lines, so its headings and
-    distances stay readable. Check the crop before placing it.
+  - **Every chart is drawn on before it goes in** (user, 2026-12-26: "the flight path is not drawn",
+    on a STAR and an ILS chart, while the SID of the same cut had it). Use `chart.mjs`, for all of them:
+    - **The flown route, in green, on every SID, STAR and approach chart**, up to the runway: on a STAR
+      that stops at the IAF, go on along the approach to the threshold.
+    - **A red ring round the landing runway, on every chart that shows it**: STAR, approach and the
+      arrival airport's ground chart. Not on the departure airport's charts.
+    - Take the waypoints from the plan that was flown, not from the first one loaded: the app's F-PLN
+      page once it reads "this is the aircraft MCDU plan", or the MCDU. The arrival is often changed at
+      the gate (this one: STAR ORTI2X in the OFP, ORTI1G flown). Check it against the app's map or the
+      ND in the descent; a direct-to skips points.
+    - `chart.mjs grid <chart> W:H:X:Y --scale 3` gives each point's pixels. Write
+      `assets/<chart>.chart.json`, keep the plain chart in `assets/plain/`, draw, then look at the
+      crop: dots on the waypoints, the ring round the right runway, headings still readable.
+    - `edit.mjs --plan` prints `chart not drawn` for each one forgotten. None may be left; `"chart": false` in the
+      `still` is for a picture with nothing to draw (a flight plan, a departure stand chart).
 - **Brand**: `"logo": true` puts the logo small, top right, on every clip but intro and outro.
 - `ambient`: a take whose sound fills takes recorded without sound.
 - **No shot under a second.** A camera change just inside a clip's in or out point (or two close
