@@ -65,7 +65,8 @@
       "in": 168,
       "out": 186,
       "still": {
-        "file": "assets/flight-plan.png"
+        "file": "assets/flight-plan.png",
+        "chart": false
       },
       "pip": "off"
     },

@@ -22,6 +22,9 @@
 //                         "pipAt": "br" | "bl" | "tr", "pipSize": 420,  // corner (default: automatic), width
 //                         "notes": [{ "at": 30, "text": "Engine 2 start", "for": 4 }],
 //                         "still": { "file": "assets/sid.png", "crop": "W:H:X:Y", "from": 1, "to": 14 },
+//                           (a chart is drawn with chart.mjs first: the flown route, a red ring round the
+//                            landing runway; the plan lists each one that is not. "chart": false in the
+//                            still says there is nothing to draw: a flight plan, a departure stand chart)
 //                         "bed": "apron",                  // ambience bed mixed under (see "beds")
 //                         "speed": 1 }],                   // > 1 only in taxi (refused elsewhere)
 //             "beds": { "apron": { "seg", "in", "out", "gain": -12 } },  // steady ambience, looped
@@ -215,6 +218,10 @@ for (const [i, c] of listed.entries()) {
   for (const [a, b] of dropped)
     shotLog.push(
       `shot under ${MIN_SHOT} s cut: ${c.seg} ${a.toFixed(1)}-${b.toFixed(1)} (${(b - a).toFixed(1)} s)`,
+    );
+  if (c.still && c.still.chart !== false && !existsSync(resolve(session, `${c.still.file}.json`)))
+    shotLog.push(
+      `chart not drawn: ${c.still.file} has no flown route or landing runway ring (chart.mjs; "chart": false in the still if there is nothing to draw)`,
     );
   const sa = c.still ? c.in + (c.still.from ?? 0.8) * speed : 0;
   const sb = c.still

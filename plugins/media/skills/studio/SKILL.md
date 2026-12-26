@@ -62,6 +62,7 @@ and copy it again after a rebuild.
 | Sound dropouts per take (compose fixes them)                            | `node $K/scripts/dropouts.mjs <session dir \| game.wav> [--fix]`                |
 | Join beats with a soft transition at every join, timeline kept exact    | `python -I $K/scripts/xfade_join.py <joins.json> <out.mkv>`                      |
 | Opener (cold open + route-map title) and YouTube end screen of a long cut | `node $K/scripts/bookends.mjs <project> <bookends.json> [--still]`             |
+| A chart with the flown route and a red ring round the landing runway    | `node $K/scripts/chart.mjs <spec.json> …` · `chart.mjs grid <chart> [W:H:X:Y] [--scale 3]` |
 | The flight cut from an EDL (+ chapters)                                 | `node $K/scripts/edit.mjs <project> <edl.json> [--out final.mp4] [--plan]`      |
 | Vertical 1080×1920 short (`grid` first: frame each exterior on the aircraft) | `node $K/scripts/short.mjs [grid] <project> <short.json>`                       |
 | Every miniature: thumbnail, short cover, card, square (laid out, checked) | `node $K/scripts/thumb.mjs <spec.json> …` · `thumb.mjs grid <video> <t>`       |

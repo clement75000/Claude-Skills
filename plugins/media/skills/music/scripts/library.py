@@ -27,7 +27,7 @@ fit: the track at the cut's exact `duration`. Longer than the cut: one edit take
   the middle, cutting on a beat and resuming where the rhythm pattern and the sound match best
   (aligned to the frame, 0.15 s crossfade), so the track keeps its own intro and ending. Shorter: a
   stretch of the middle whose end flows back into its start is repeated, the surplus trimmed the
-  same way. Each edit reports its rhythm match (1 = the same groove on both sides). `--end fade`
+  same way; but with --start, the start first moves earlier if the track has the music. Each edit reports its rhythm match (1 = the same groove on both sides). `--end fade`
   fades the last 3 s instead of keeping the track's ending. -> <dir>/music.wav (-16 LUFS),
   music.json (bpm, bars, the edits, the licence and credit), the pictures, and credit.txt when the
   licence needs a credit. For a file of the user's, `--licence` is required and `cc-by` needs
@@ -195,6 +195,12 @@ def fit(path, dur, out_dir, licence, credit, source, start, end, meta=None, phra
               + (", ".join(f"{j:.2f}" for j in joins) or "none"))
         end = "fade" if total > dur + 0.05 else end
     elif start:
+        # too short from there, with unused music before it: start earlier, rather than repeat a stretch
+        short = dur - (x.shape[1] / SR - start)
+        if short > 0.05 and end != "fade":
+            moved = max(0.0, start - short)
+            print(f"  start moved from {start:.2f} to {moved:.2f} s: the track has the music, so nothing is repeated")
+            start = moved
         x = x[:, int(start * SR):]
     env, low = onset_env(x)
     fps = SR / HOP
@@ -255,8 +261,10 @@ def fit(path, dur, out_dir, licence, credit, source, start, end, meta=None, phra
             over = y.shape[1] / SR - dur
             if over > 0.05:  # one more edit takes the surplus out of the repeated stretch
                 cut = b + (k - 1) * (b - a)
+                env_y, _ = onset_env(y)
                 y = xfade_join(y[:, :int((cut - over) * SR) + xf // 2], y[:, int(cut * SR) - xf // 2:], xf)
-                edits.append({"trimmed": round(over, 3), "at": round(cut - over, 3)})
+                c = align(env_y, cut - over, cut, fps, slack=0)[1]
+                edits.append({"trimmed": round(over, 3), "at": round(cut - over, 3), "rhythmMatch": round(c, 2)})
         else:
             y = np.pad(x, ((0, 0), (0, int(need * SR))))
             edits.append({"note": "too short and no repeatable stretch: padded with silence"})
