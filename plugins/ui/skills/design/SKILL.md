@@ -66,6 +66,14 @@ the simulator renders), use the project's preview or test script for screenshots
 which). If nothing renders, say the review is code-only. Measure instead of guessing: contrast
 ratios from the real colour values, target sizes from the CSS, tab order from the DOM order.
 
+**Use data shaped like the user's.** Test fixtures are tidier than real files: a page can look complete
+with them while a real file's content lands in the wrong place, or nowhere. If the user has real data on
+this machine, read it (never write to it), and compare what it holds with what the page shows. Content
+that was expected and is missing must be said on the page, not left out silently.
+
+Note each page's full height at the desktop and phone sizes before you change it. That number says
+which pages are too long, and it is the "before" of the report.
+
 ## 3. Critique
 
 Ground every finding in evidence: a `file:line`, a screenshot observation or a measured value, with
@@ -104,11 +112,27 @@ the pixels to win back. Win height in this order, and stop as soon as it fits:
 2. Use the width: columns, a denser grid (`auto-fit, minmax(…)`), label and value side by side.
 3. Tighten within the rules: one spacing step down, the next smaller size for secondary values.
    Never go below the readability floors or the target size for a control's role.
-4. Progressive disclosure: accordions, tabs, a details sheet. Keep primary content visible.
+4. Progressive disclosure: accordions, tabs (see below), a details sheet. Keep primary content visible.
 5. Move a large secondary feature to its own page. Ask the user first.
 
 Scrolling is acceptable for inherently long lists (logs, flight plans, checklists, tables), and then
 in **one** clearly bounded region. Controls and the dominant element never scroll.
+
+**Tabs instead of a long page**
+
+- Use tabs when a page is long because it holds **separate subjects** (settings, a report's parts).
+  Don't when things must be seen together (an editor and its preview, anything live), and not on a page that
+  already fits. A row of links to anchors on a long page is a sign that it wants tabs.
+- Keep what the user works towards (the preview, the list of what to do) in sight beside the tabs.
+- A closed tab must not hide that something on it needs the user: mark it with a glyph, and say why in
+  text for screen readers.
+- The open tab is in the address, so reload, back and links work. Find every old link and `#anchor` to the
+  page, in the server's messages too, and make each open the right tab.
+- What was typed stays when the tab changes, and the save bar shows on every tab. The browser can't show its
+  message on an invalid field in a closed tab: open that tab first, then report it.
+- Real semantics: `tablist`, `tab`, `tabpanel`, `aria-selected`, arrow keys, Home and End. One shared
+  component, not a copy per page. Buttons that filter or set a mode are not tabs: they keep `aria-pressed`.
+- A panel with `display: flex` or `grid` ignores the `hidden` attribute unless a rule for `[hidden]` wins.
 
 **Touch first (every size class, desktop included)**
 
@@ -122,6 +146,16 @@ in **one** clearly bounded region. Controls and the dominant element never scrol
   hidden under the hand.
 - Set `touch-action` on maps and steppers, `user-select: none` on keys, and `inputMode` on inputs.
   Make sure the on-screen keyboard doesn't cover the field being edited.
+
+**Files that leave the page (downloads, dragging to another site)**
+
+- Offer every file that is shown, not only the chosen one, and on every device: "Show in folder" means
+  nothing on a phone. The server should send `Content-Disposition: attachment`, or a browser may play a video
+  instead of saving it.
+- To drag a picture to another site, use a plain `<img>` whose `src` is the original file: Chrome and Edge hand
+  it over as a file. A file added by script in `dragstart` may arrive as a name only, and Firefox gives a link.
+  Check that nothing invisible (a radio, an overlay) lies on top of the picture and takes the mouse.
+- Dragging is an extra. Show its hint only under `@media (hover: hover)`, and keep a key that does the same.
 
 **Accessibility (WCAG 2.2 AA; cite the criterion)**
 
@@ -209,5 +243,12 @@ the quick wins, or to run the redesign.
    count should improve. Scroll regions remain only where the findings justified them. Look at the
    new screenshots side by side with the old ones. Then run the notes' checks (lint, typecheck, the
    page's tests and e2e specs), and update tests that assert on structure.
-4. **Report**: what changed per size class, the absolute paths of the before and after screenshots,
-   and the remaining issues you chose not to fix and why. Don't commit unless asked.
+   - A key or picture added to a row can break it at one width only: look at that row at every size.
+   - After merging other work on the same page, look at the screenshots again. Two changes that each fit
+     may not fit together, and a rule merged into the middle of a selector list (`a, summary { … }`) quietly
+     restyles something else. Read the merged CSS, and check computed styles when in doubt.
+   - Playwright can't drag to another window, and emulated phones are not phones. Say what was not proven, and
+     give the user the exact steps to try by hand.
+4. **Report**: what changed per size class, page heights before and after, the pages you left alone
+   and why, the absolute paths of the before and after screenshots, and the remaining issues you
+   chose not to fix and why. Don't commit unless asked.
