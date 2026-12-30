@@ -36,3 +36,9 @@ checklist (domain rules, colour semantics, components), styling rules, and the v
 
 Where a throwaway spec goes, the fixtures (pairing, mock data), the command that runs it on isolated
 ports, the viewport projects, the routes, and the gotchas.
+
+## `motion-video-design.md` (read by `motion:motion-video-design`)
+
+The motion tokens (durations, curves, staggers) and where they live, the animation library or renderer,
+the frame rate and formats of the videos, brand rules for motion, what the target renderer can't do, and
+the command that renders or previews a change.

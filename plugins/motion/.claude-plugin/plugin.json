@@ -1,0 +1,9 @@
+{
+  "name": "motion",
+  "description": "Motion and video design direction for any project and any tool: animation, timing and easing, choreography, camera, editing and transitions, interface motion, motion synced to music, and motion critique.",
+  "author": { "name": "clement75000", "url": "https://github.com/clement75000" },
+  "homepage": "https://github.com/clement75000/Claude-Skills",
+  "repository": "https://github.com/clement75000/Claude-Skills",
+  "license": "GPL-3.0-only",
+  "keywords": ["motion-design", "animation", "easing", "cinematography", "video-editing", "storyboard"]
+}
