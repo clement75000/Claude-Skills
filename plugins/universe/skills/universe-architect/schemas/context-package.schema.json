@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Universe Context Package: what one client needs, for one piece of work",
+  "type": "object",
+  "required": ["format", "howToUse", "client", "universe", "request", "global", "entities", "production", "guidance", "omitted", "warnings"],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": "universe-context/1" },
+    "howToUse": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "client": { "enum": ["screenwriting", "motion", "image", "video", "sound", "full"] },
+    "universe": {
+      "type": "object",
+      "required": ["id", "name", "version", "released", "digest"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+        "released": { "description": "False: made from a draft that differs from the version named here.", "type": "boolean" },
+        "digest": { "description": "Fingerprint of the canonical data. Same digest and request, same package.", "type": "string", "pattern": "^[0-9a-f]{16}$" }
+      }
+    },
+    "request": { "description": "The scope asked for. It is enough to make the package again.", "type": "object" },
+    "global": {
+      "type": "object",
+      "required": ["identity", "anchors", "forbidden", "variables", "motifs", "rules"],
+      "additionalProperties": false,
+      "properties": {
+        "identity": { "type": "object", "minProperties": 1 },
+        "anchors": { "description": "Every essential anchor, and the supporting ones of the client's domains.", "type": "object", "minProperties": 1 },
+        "forbidden": { "description": "Every universe-wide prohibition, whatever the client.", "type": "object" },
+        "variables": { "type": "object" },
+        "motifs": { "type": "object" },
+        "rules": { "description": "The universe sections this client works from.", "type": "object" }
+      }
+    },
+    "entities": {
+      "type": "object",
+      "required": ["characters", "locations", "objects"],
+      "additionalProperties": false,
+      "properties": { "characters": { "type": "object" }, "locations": { "type": "object" }, "objects": { "type": "object" } }
+    },
+    "production": {
+      "type": "object",
+      "required": ["continuity"],
+      "additionalProperties": false,
+      "properties": {
+        "episode": { "type": "object" },
+        "scene": { "type": "object" },
+        "scenes": { "type": "array" },
+        "lighting": { "type": "string" },
+        "continuity": { "description": "Facts already true at this point, about the entities in scope or the whole universe.", "type": "object" }
+      }
+    },
+    "guidance": {
+      "type": "object",
+      "required": ["positive", "negative", "references", "variations", "criteria"],
+      "additionalProperties": false,
+      "properties": {
+        "style": { "type": "string" },
+        "positive": { "type": "array", "items": { "type": "string" } },
+        "prompts": { "description": "Prompt-ready description by record, for image and video clients.", "type": "object" },
+        "negative": { "type": "array", "items": { "type": "string" } },
+        "references": { "type": "array", "items": { "type": "object" } },
+        "variations": { "type": "object" },
+        "criteria": { "description": "Yes/no questions to ask of the result.", "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "omitted": { "description": "Ids left out because they are not in scope.", "type": "object" },
+    "warnings": { "type": "array", "items": { "type": "string" } }
+  }
+}

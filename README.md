@@ -17,6 +17,7 @@ up-to-date skills, without copies in each repository.
 | `ui`     | `/ui:verify`                        | Checks a UI change in a real browser on isolated servers, with screenshots.                                                                                                                                                                                                                                                                                                                  |
 | `motion` | `/motion:motion-video-design`       | Directs motion in any project and any tool: animation, timing and easing, choreography, camera and shots, editing and transitions, interface motion, sync to music. Gives specs, storyboards, shot lists, critiques or code.                                                                                                                                                                 |
 | `story`  | `/story:screenwriting-storytelling` | Writes and fixes stories in any audiovisual format: premise, structure, characters, scenes, dialogue, cinematic videos, shorts and trailers. Gives loglines, treatments, scene breakdowns, screenplays, AV scripts, script coverage and rewrites. Hands movement and timing to `motion`.                                                                                                     |
+| `universe` | `/universe:universe-architect`      | Invents original universes for video series and keeps them consistent: identity, visual language, characters, places, motion, sound and story rules as versioned data in the repository, a generated Universe Bible, checks, and context packages for writing, motion, image, video and sound tools.                                                                                       |
 
 Claude also loads a skill on its own when a request matches its description.
 
@@ -49,7 +50,8 @@ The skills are generic; what they can't guess about a repository lives in that r
 `.claude/skill-notes/<skill>.md`: branches, issue kinds and labels, the code map, test layout and
 verify commands for `issue`; the design source of truth and how to serve a page for `design`; the
 throwaway-spec recipe for `verify`; the motion tokens and how to preview for `motion-video-design`;
-the audience, voice and facts for `screenwriting-storytelling`.
+the audience, voice and facts for `screenwriting-storytelling`; the folder, tools and approver for
+`universe-architect`.
 The notes win over the skill where they differ. The format is in
 [docs/skill-notes.md](docs/skill-notes.md).
 

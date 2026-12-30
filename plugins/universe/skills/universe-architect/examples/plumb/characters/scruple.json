@@ -1,0 +1,43 @@
+{
+  "id": "scruple",
+  "name": "Scruple",
+  "status": "approved",
+  "role": "Keeper of the tally: records who hangs where, in knots",
+  "canonical": "Scruple is a flat round disc of pink bisque clay seen face on, with two medium round holes at eye level like a button, and one mustard glaze band around the edge.",
+  "personality": "Exact, and afraid of the day exactness will not be enough",
+  "motivation": "To finish one day with the record and the beam in agreement",
+  "relationships": {
+    "dram": "Disapproves of, and always saves a cord for",
+    "quintal": "Trusts more than the tally, and would never write that down"
+  },
+  "behaviors": ["Turns edge-on to disappear from an awkward scene", "Checks a knot twice, never three times"],
+  "traits": ["Hates round numbers"],
+  "visual": {
+    "shape": "disc",
+    "height": 1.6,
+    "silhouette": "A thick coin face on, a thin line edge on",
+    "proportions": "Height to width 1:1; thickness one sixth of the width",
+    "face": "Slightly above the center of the disc, no other feature",
+    "eyes": "Two medium round holes, two eye-widths apart",
+    "surface": "Matte pink bisque clay, a kiln mark at the lower left",
+    "colors": { "body": "bisque", "band": "mustard" },
+    "features": ["The kiln mark at the lower left", "The mustard band follows the whole edge", "The Tally Cord hangs beside the disc"]
+  },
+  "wardrobe": {},
+  "performance": {
+    "expressions": "Face on is attention; three-quarter is suspicion; edge-on is refusal",
+    "gestures": ["Turn edge-on", "Run the loop down the tally"],
+    "body": "Turns rather than swings",
+    "movement": "Medium cord: 1.4 s per swing, settles in two swings instead of three",
+    "exaggeration": "Turns that stop dead",
+    "limits": "Never swings more than 15 degrees by choice"
+  },
+  "voice": "One flat mid clay note, cut short",
+  "variations": {
+    "visual.features": { "note": "The Tally Cord can be left out when Scruple is off duty" }
+  },
+  "forbidden": {
+    "four-holes": { "rule": "Scruple has two holes, never four: not a shirt button.", "negative": "four-hole button, sewing button, plastic" }
+  },
+  "locks": ["canonical", "visual.shape", "visual.height", "visual.silhouette", "visual.proportions", "visual.face", "visual.eyes", "visual.surface", "visual.colors"]
+}

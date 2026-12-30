@@ -1,0 +1,417 @@
+{
+  "format": "universe/1",
+  "id": "plumb",
+  "name": "Plumb",
+  "version": "1.1.0",
+  "status": "approved",
+  "identity": {
+    "premise": "In a world with no floor, small fired-clay people hang from cords, and nobody can move without tilting somebody else.",
+    "concept": "Nothing stands; everything hangs, and every move is felt at the other end of a cord.",
+    "vision": "A viewer should feel the pull of weight and the relief when it settles. It must never look like puppets on strings: nobody up there is pulling.",
+    "philosophy": "One physical law does the design work. Shape, timing, sound and story all come from hanging, so nothing is decoration.",
+    "audience": "Families and adults who like quiet, precise animation; readable without words from age 6",
+    "genre": "Wordless comedy of balance",
+    "tone": "Patient, dry, tender",
+    "emotion": "The small suspense of a swing, then calm",
+    "distinctive": [
+      "Light comes from below, so shadows climb",
+      "Faces are two pierced holes: feeling is read in tilt and swing",
+      "Every scene is one system in balance: change one weight and the frame changes"
+    ],
+    "constraints": [
+      "No ground, ever: it forces every pose to be about weight",
+      "No mouths and no speech: it makes the swing do the acting",
+      "Rigid clay: nothing stretches, so timing carries all the life"
+    ]
+  },
+  "anchors": {
+    "hanging": {
+      "level": "essential",
+      "domains": [
+        "visual",
+        "character",
+        "environment",
+        "object"
+      ],
+      "rule": "Every person, building and object hangs from a visible cord; nothing stands, floats or rests on a ground.",
+      "check": "Can you follow a cord up from everything in the frame?"
+    },
+    "underlight": {
+      "level": "essential",
+      "domains": [
+        "visual",
+        "environment"
+      ],
+      "rule": "Light comes from far below: the bottom of the frame is the brightest, the top the darkest, and shadows fall upward.",
+      "check": "Is the bottom of the frame brighter than the top, with shadows above things?"
+    },
+    "pierced-faces": {
+      "level": "essential",
+      "domains": [
+        "visual",
+        "character"
+      ],
+      "rule": "A face is two round holes pierced through the clay, showing the light behind; no mouth, brow, nose or pupil.",
+      "check": "Are the eyes holes that you can see through, with nothing else on the face?"
+    },
+    "one-band": {
+      "level": "essential",
+      "domains": [
+        "visual",
+        "character"
+      ],
+      "rule": "Bodies are bare matte clay with exactly one band of colored glaze, a different color for each person.",
+      "check": "Does each person wear one glaze band, and only one?"
+    },
+    "swing-and-settle": {
+      "level": "essential",
+      "domains": [
+        "motion",
+        "narrative"
+      ],
+      "rule": "Every move starts from a push or a pull on a cord, swings as a pendulum, and settles before the next one matters.",
+      "check": "Can you name what pushed or pulled each thing that moves, and does it come to rest?"
+    },
+    "plucked-world": {
+      "level": "supporting",
+      "domains": [
+        "sound"
+      ],
+      "rule": "The world sounds like taut cord and fired clay: plucks, creaks and clinks.",
+      "check": "Could every sound come from cord or clay?"
+    },
+    "entry-from-above": {
+      "level": "supporting",
+      "domains": [
+        "motion",
+        "visual"
+      ],
+      "rule": "People and things enter the frame from the top or on a swing from the side, never from below.",
+      "check": "Does everything enter from the top or on a swing?"
+    }
+  },
+  "variables": {
+    "who-and-why": {
+      "domains": [
+        "narrative",
+        "character"
+      ],
+      "rule": "Any errand, trade, quarrel, kindness or mistake that shifts a weight."
+    },
+    "clutter": {
+      "domains": [
+        "visual",
+        "environment",
+        "object"
+      ],
+      "rule": "How many small things hang in the background, from five to about forty."
+    },
+    "weather-of-the-day": {
+      "domains": [
+        "visual",
+        "environment",
+        "sound"
+      ],
+      "rule": "Still air, drift or fog, within the environment rules."
+    },
+    "swing-size": {
+      "domains": [
+        "motion"
+      ],
+      "rule": "Swings from 3 to 40 degrees, as the push deserves."
+    }
+  },
+  "motifs": {
+    "red-knot": {
+      "meaning": "Something was broken here, and someone cared enough to mend it.",
+      "use": "Every repaired cord has one vermilion knot. It stays for good."
+    },
+    "empty-hook": {
+      "meaning": "Somebody is missing, or expected.",
+      "use": "One bare hook where a person usually hangs; at most one per episode."
+    }
+  },
+  "visual": {
+    "style": "Stop-motion miniature of matte unglazed fired clay and waxed flax cord, lit from far below by a pale warm glow. Soft green-grey air that darkens toward the top. Simple heavy forms, no outlines, shallow depth of field.",
+    "shape": {
+      "forms": "Loom weights, plumb bobs and bells: turned solids, narrow where the cord enters, heavy low down",
+      "silhouettes": "One closed form each, readable at 40 pixels; the cord is part of the silhouette",
+      "proportions": "The widest point is always in the lower half",
+      "curvature": "Long convex curves; the only concave line is the shoulder under the cord",
+      "symmetry": "Turned bodies are symmetrical at rest; imbalance always means a story",
+      "exaggeration": "In weight, never in features",
+      "simplification": "No limbs. A person holds things with a hooked loop of their own cord",
+      "detail": "One area of detail per form: the band",
+      "applied": {
+        "characters": "One turned solid per person",
+        "objects": "Made of cord, clay or both",
+        "architecture": "Shelves, sheds and stairs slung from beams, wider at the bottom",
+        "environment": "Vertical lines dominate; horizontals are beams, and always tilt a little under load"
+      }
+    },
+    "color": {
+      "palette": {
+        "fog": {
+          "hex": "#6F8F86",
+          "role": "background",
+          "use": "The air, in the middle of the frame"
+        },
+        "loft": {
+          "hex": "#1F3A3D",
+          "role": "background",
+          "use": "The dark at the top"
+        },
+        "underlight": {
+          "hex": "#E9DFB8",
+          "role": "background",
+          "use": "The glow at the bottom, and through eye holes"
+        },
+        "slip": {
+          "hex": "#EFE7D8",
+          "role": "primary",
+          "use": "Pale clay bodies"
+        },
+        "bisque": {
+          "hex": "#D9B8A0",
+          "role": "primary",
+          "use": "Pink clay bodies"
+        },
+        "iron": {
+          "hex": "#6A3D2E",
+          "role": "primary",
+          "use": "Dark iron-rich clay bodies"
+        },
+        "ash": {
+          "hex": "#3B4240",
+          "role": "primary",
+          "use": "Smoke-fired clay bodies"
+        },
+        "flax": {
+          "hex": "#B79F74",
+          "role": "neutral",
+          "use": "All cord"
+        },
+        "beam": {
+          "hex": "#54483B",
+          "role": "neutral",
+          "use": "Beams and hooks"
+        },
+        "cobalt": {
+          "hex": "#2B4C9B",
+          "role": "secondary",
+          "use": "A glaze band"
+        },
+        "mustard": {
+          "hex": "#C99A2E",
+          "role": "secondary",
+          "use": "A glaze band"
+        },
+        "oxblood": {
+          "hex": "#8E2F2A",
+          "role": "secondary",
+          "use": "A glaze band"
+        },
+        "copper-green": {
+          "hex": "#3F9C7A",
+          "role": "secondary",
+          "use": "A glaze band"
+        },
+        "vermilion": {
+          "hex": "#D9532F",
+          "role": "accent",
+          "use": "The red knot, and nothing else"
+        },
+        "tar": {
+          "hex": "#23201D",
+          "role": "neutral",
+          "use": "The dipping vats of the Tackle House",
+          "only": [
+            "locations/tackle-house"
+          ]
+        }
+      },
+      "rules": {
+        "characters": "One clay for the body, one glaze for the band. No two regulars share a glaze.",
+        "emotions": "Color never signals mood; height in the light does. Lower is warmer and more exposed, higher is cooler and private",
+        "environment": "Fog, loft, underlight, flax and beam make 80 percent of any frame",
+        "avoid": [
+          "Glaze colors on buildings",
+          "Pure black or white",
+          "Vermilion on anything but a knot"
+        ]
+      },
+      "contrast": [
+        {
+          "a": "slip",
+          "b": "fog",
+          "min": 2.4
+        },
+        {
+          "a": "bisque",
+          "b": "fog",
+          "min": 1.8
+        },
+        {
+          "a": "iron",
+          "b": "fog",
+          "min": 2.4
+        },
+        {
+          "a": "ash",
+          "b": "fog",
+          "min": 2.4
+        }
+      ],
+      "maxSaturation": 72,
+      "tolerance": 12
+    },
+    "materials": {
+      "surface": "Bare fired clay, waxed cord, oiled wood",
+      "texture": "Fine turning rings, visible in close-up only",
+      "roughness": "Matte everywhere except the glaze band",
+      "reflectivity": "One soft highlight on the glaze, at its lower edge",
+      "imperfections": "A thumbprint, a chip or a kiln mark: one per form, always in the same place",
+      "outlines": "None; edges come from light against dark",
+      "shading": "Soft gradients that lighten downward"
+    },
+    "lighting": {
+      "philosophy": "One huge source, far below and never seen",
+      "shadows": "Cast upward, soft, on whatever hangs above",
+      "softness": "As under an overcast sky, upside down",
+      "temperature": "Warm pale light from below, cool green-grey fill from above",
+      "atmosphere": "Thin fog that thickens with distance",
+      "dayNight": "The glow swells and dims; at its lowest the bottom of the frame is still the brightest part"
+    },
+    "composition": {
+      "framing": "Side-on, like a shelf seen from across a room",
+      "placement": "Hang the subject from the upper third; let the body reach the middle",
+      "balance": "Compose as a scale: a heavy form on one side needs length of cord on the other",
+      "depth": "Three planes of cords: near and out of focus, subject, far in fog",
+      "background": "Sparse; repeating verticals",
+      "negativeSpace": "The lower third stays empty: it is the drop",
+      "motifs": "A tilted beam says who has just moved"
+    }
+  },
+  "characterDesign": {
+    "unit": "A height of 1 is Dram's body, without the cord: about 4 cm of miniature",
+    "construction": "One turned clay solid, one pierced pair of eyes, one glaze band, one cord",
+    "faces": "Two holes in the upper half. Their size and spacing are what differs",
+    "population": "Two people differ in at least two of: solid, height, clay. No two share a glaze",
+    "expression": "Tilt, turn, swing size and cord tension. A still body is an opinion",
+    "acting": "One reaction at a time, after the swing",
+    "naming": "Everybody is named after an obsolete unit of weight"
+  },
+  "costume": {
+    "applies": false,
+    "reason": "People are bare clay. What changes is what they carry and the state of their cord"
+  },
+  "environment": {
+    "geography": "The Well: a shaft too wide to see across, crossed by beams. Up is older, down is brighter",
+    "climate": "Mild, damp, slow air",
+    "architecture": "Slung platforms and sheds; every joint is a knot or a hook",
+    "proportions": "Built for the user's weight, not their height: heavy people have thick beams and small rooms",
+    "interiors": "Open to the drop; tools hang in order of weight",
+    "vegetation": "Trailing roots and air plants, grey-green, growing down",
+    "weather": "Drift (everything leans the same way) and fog. No rain, no wind stronger than a swing of 10 degrees",
+    "transport": "People are hooked from cord to cord, or lowered by a counterweight",
+    "technology": "Hooks, pulleys, counterweights, knots. No wheel on a surface, no engine, no electricity",
+    "storytelling": "Wear shows on cords and beams: a groove means a hundred years of the same visitor",
+    "density": "Five to forty small hanging things, never a wall of them"
+  },
+  "objectDesign": {
+    "silhouettes": "Heavier at the bottom, like people, but never with two holes side by side",
+    "scale": "Sized by weight: a thing is as big as it is heavy",
+    "materials": "Clay, flax cord, oiled wood",
+    "technology": "Nothing that a weaver or a sailor could not mend",
+    "mechanics": "One visible moving part",
+    "interfaces": "Knots are writing: position and count carry the information",
+    "nativeTest": "Cut its cord in your mind: if nothing else would move, it does not belong"
+  },
+  "motion": {
+    "technique": "Stop-motion look: rigid bodies, no deformation",
+    "frameRate": "24 fps, animated on twos; the camera on ones",
+    "movement": "Pendulums. Nobody starts moving alone: something is pushed, pulled, hooked or released",
+    "exaggeration": "Only in how long a hold lasts",
+    "timing": "One full swing takes 0.8 s on a short cord, 1.4 s on a medium one, 2.4 s on a long one. Three swings, then rest",
+    "easing": "Sine in and out at each end of the swing; amplitude halves every swing. Never bounce or overshoot from nothing",
+    "squash": "None: clay is rigid. Contact is a clink and a change of tilt",
+    "secondary": "Cords quiver for 6 to 10 frames after a load changes; neighbors on the same beam answer with a tenth of the swing",
+    "environment": "Background weights drift 1 to 3 degrees, all in the same direction",
+    "realism": "Weight and period are true; what people decide to do with them is not"
+  },
+  "camera": {
+    "position": "Level with the subject's eyes, side-on",
+    "movement": "Locked, or a slow vertical move at constant speed, as if the camera were lowered on a cord. It never swings, tilts or orbits",
+    "lens": "Long, 70 to 100 mm equivalent, shallow focus",
+    "transitions": "Cut on the end of a swing, when the body is still. For a change of place, follow a cord up or down"
+  },
+  "sound": {
+    "music": "Sparse, acoustic, in slow three; it stops when somebody makes a decision",
+    "instrumentation": "Plucked double bass, small harp, struck clay pots",
+    "rhythm": "The tempo is the swing of the heaviest person in the scene",
+    "design": "Close and dry; every knot and hook is heard",
+    "ambience": "A low hum of many taut cords, and far clinks",
+    "voices": "No speech. Each person has one clay note when touched: the bigger the body, the lower the note",
+    "motifs": "A new red knot: two quick plucks, a fifth apart",
+    "transitions": "A single cord running through a pulley",
+    "silence": "Before a cord takes a new weight, everything stops for a full second",
+    "emotions": "Trust is a lower, longer note; worry is a cord creaking",
+    "restrictions": "No spoken or sung words, no electronic sounds, no swells under a gag"
+  },
+  "narrative": {
+    "tone": "Observed, never mocked",
+    "scale": "One beam, one morning, one weight out of place",
+    "themes": [
+      "What we owe to whoever hangs on the other side",
+      "Mending as a visible act"
+    ],
+    "humor": "Delay: the consequence arrives one swing later than expected",
+    "emotions": "From fuss to calm. Loneliness is allowed, despair is not",
+    "conflict": "Two people need the same balance in different places. Nobody is a villain and nobody is hurt",
+    "boundaries": [
+      "No falls to the bottom, no broken people",
+      "No chosen one, no war",
+      "The source of the light is never shown or explained"
+    ],
+    "worldRules": [
+      "Any weight that leaves a beam tilts it for everyone else",
+      "A cord can be mended but never replaced",
+      "Nobody can move without a push, a pull or a hook",
+      "People speak only through swing and knots"
+    ],
+    "behavior": "People repair before they apologize",
+    "patterns": "A balance, a shift, a chain of well-meant corrections, a new balance that is not the old one"
+  },
+  "forbidden": {
+    "ground": {
+      "rule": "Never show a floor, a table or any surface that carries weight from below.",
+      "why": "It cancels the concept",
+      "negative": "floor, ground, table, standing"
+    },
+    "mouths": {
+      "rule": "Never give a person a mouth, eyebrows, pupils, arms or legs.",
+      "why": "The swing would stop being the acting",
+      "negative": "mouth, eyebrows, pupils, arms, legs, hands"
+    },
+    "puppeteer": {
+      "rule": "Never suggest a hand or a will above the cords.",
+      "why": "They are not puppets",
+      "negative": "puppeteer, marionette, control bar, human hand"
+    },
+    "outlines": {
+      "rule": "Never draw outlines.",
+      "why": "Form comes from the underlight",
+      "negative": "outlines, line art, cel shading"
+    },
+    "speech": {
+      "rule": "Never use spoken or written words inside the world.",
+      "why": "Knots are its writing",
+      "negative": "text, letters, speech bubbles"
+    }
+  },
+  "locks": [
+    "identity.concept",
+    "visual.color.palette.vermilion",
+    "narrative.worldRules"
+  ]
+}

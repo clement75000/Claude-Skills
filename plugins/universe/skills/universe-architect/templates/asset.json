@@ -1,0 +1,11 @@
+{
+  "id": "id",
+  "name": "TODO",
+  "status": "experimental",
+  "kind": "model-sheet",
+  "of": ["universe"],
+  "shows": "TODO what to take from it, and what to ignore",
+  "brief": "TODO what to ask an image tool for, until there is a file or a url",
+  "source": "TODO who or what made it, and the rights",
+  "locks": []
+}

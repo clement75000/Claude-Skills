@@ -1,0 +1,33 @@
+{
+  "id": "crossbeam",
+  "name": "The Crossbeam",
+  "status": "approved",
+  "purpose": "The market, where one person's place decides everyone's",
+  "canonical": "The Crossbeam is a single long oiled-wood beam slung level across the Well on two thick cords, with market stalls and people hanging under it at different heights.",
+  "visual": {
+    "architecture": "One beam, stalls like open baskets slung below it",
+    "scale": "Twelve Quintals long; the far end fades into fog",
+    "materials": "Oiled wood, flax cord, clay jars",
+    "density": "Fifteen to forty hanging things, thinner toward the bottom"
+  },
+  "colors": { "air": "fog", "top": "loft", "glow": "underlight", "beam": "beam", "cords": "flax" },
+  "lighting": {
+    "morning": "The glow is rising: soft, pale, reaching the undersides of the stalls",
+    "full": "The glow is at its height: long shadows up the cords, thin fog",
+    "low": "The glow is dim and amber; only the lowest third is lit"
+  },
+  "landmarks": {
+    "center-hook": "Quintal's hook, at the exact middle, twice the size of the others",
+    "worn-groove": "A groove in the beam at the left third, worn by the courier line"
+  },
+  "layout": "Center: Quintal. Left third: courier line and worn groove. Right third: Scruple and the tally",
+  "near": { "tackle-house": "One long lowering, straight down from the right end" },
+  "ambience": "Hum of loaded cords, clay jars touching, a creak every few seconds",
+  "variations": {
+    "visual.density": { "note": "Stalls come and go with the hour" }
+  },
+  "forbidden": {
+    "second-beam": { "rule": "Never a second beam in the same shot: there is one balance to watch." }
+  },
+  "locks": ["landmarks", "layout"]
+}

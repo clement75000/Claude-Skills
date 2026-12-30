@@ -36,6 +36,11 @@ the job here and give plain creative direction.
   skill can write or critique the story they start from.
 - `media:art-director` writes the look of a series: give it mood, motifs and what each image must mean.
 - `media:music` scores the cut: give it the emotional turns, not a list of adjectives.
+- `universe:universe-architect` keeps the canon of a recurring world. If the brief names a context package
+  (JSON with `"format": "universe-context/1"`), or the project has a `universes/` folder, read the package for
+  this episode in `universes/<id>/contexts/` before phase 1. Its world rules, characters, continuity and
+  prohibitions bind; everything it leaves open is yours. With no package, that skill can make one; without it,
+  read the universe's `BIBLE.md`. End with the new facts that the episode makes true.
 
 ## Characters, dialogue, and no violence
 

@@ -1,0 +1,16 @@
+{
+  "id": "tally-cord",
+  "name": "The Tally Cord",
+  "status": "approved",
+  "purpose": "Scruple's record of who hangs where: one knot per person, spaced as on the beam",
+  "meaning": "The wish that the world would hold still long enough to be written",
+  "canonical": "The Tally Cord is a long thin waxed flax cord with a row of small irregular knots and a tiny clay bead at its lower end.",
+  "visual": { "silhouette": "A thin vertical line with knots", "scale": "Three times Scruple's height", "materials": "Waxed flax, one bisque bead" },
+  "colors": { "cord": "flax", "bead": "bisque" },
+  "belongsTo": ["characters/scruple"],
+  "behavior": "Knots are only ever added at the bottom; reading it means running a loop down it",
+  "sound": "A row of soft ticks",
+  "variations": { "visual.scale": { "note": "It grows over the series" } },
+  "forbidden": { "untied": { "rule": "No knot on it is ever undone." } },
+  "locks": ["canonical"]
+}

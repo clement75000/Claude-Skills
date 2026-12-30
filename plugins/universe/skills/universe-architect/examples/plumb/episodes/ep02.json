@@ -1,0 +1,17 @@
+{
+  "id": "ep02",
+  "number": 2,
+  "name": "Room for One",
+  "status": "approved",
+  "logline": "A stranger arrives on the Long Line and hooks onto everyone's cord in turn, until Dram, who never waits for anybody, has to hang still.",
+  "scenes": [
+    { "id": "s1", "purpose": "Dram, stuck at the splice, meets Tod coming the other way", "location": "long-line", "time": "full", "characters": { "dram": {}, "tod": {} } },
+    { "id": "s2", "purpose": "Tod hooks onto one cord after another; every welcome tilts the beam", "location": "crossbeam", "time": "full", "characters": { "dram": {}, "tod": {}, "quintal": { "state": "one red knot on her cord, just above the neck; hanging off center" }, "scruple": {} }, "objects": ["tally-cord"] },
+    { "id": "s3", "purpose": "Dram stays still for one full minute so that Tod can fall asleep", "location": "crossbeam", "time": "low", "characters": { "dram": {}, "tod": {} }, "constraints": ["The longest hold of the series: do not fill it"] }
+  ],
+  "facts": {
+    "tod-shares": { "fact": "Tod shares Dram's courier cord at the worn groove.", "about": ["characters/tod", "characters/dram", "locations/crossbeam"], "scene": "s3" },
+    "tod-in-tally": { "fact": "Scruple records Tod with a loop instead of a knot.", "about": ["characters/tod", "characters/scruple", "objects/tally-cord"], "scene": "s2" }
+  },
+  "locks": ["facts"]
+}

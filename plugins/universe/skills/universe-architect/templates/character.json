@@ -1,0 +1,29 @@
+{
+  "id": "id",
+  "name": "TODO",
+  "status": "experimental",
+  "role": "TODO",
+  "canonical": "TODO one paragraph that fits this character and no other, readable as a prompt",
+  "personality": "TODO",
+  "motivation": "TODO something a camera could see them try to get",
+  "relationships": {},
+  "behaviors": ["TODO a habit they repeat"],
+  "traits": ["TODO"],
+  "visual": {
+    "shape": "TODO",
+    "height": 1,
+    "silhouette": "TODO",
+    "proportions": "TODO in ratios",
+    "face": "TODO",
+    "eyes": "TODO",
+    "surface": "TODO",
+    "colors": {},
+    "features": ["TODO"]
+  },
+  "wardrobe": {},
+  "performance": { "expressions": "TODO", "gestures": ["TODO"], "body": "TODO", "movement": "TODO", "exaggeration": "TODO", "limits": "TODO" },
+  "voice": "TODO, or \"none\"",
+  "variations": {},
+  "forbidden": { "first-ban": { "rule": "TODO", "negative": "TODO" } },
+  "locks": ["visual"]
+}

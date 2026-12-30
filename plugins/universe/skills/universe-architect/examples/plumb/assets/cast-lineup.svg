@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 620" role="img" aria-label="Line-up of Dram, Scruple and Quintal hanging from one beam, at the same scale">
+  <defs>
+    <linearGradient id="air" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1F3A3D"/><stop offset=".45" stop-color="#6F8F86"/><stop offset="1" stop-color="#E9DFB8"/></linearGradient>
+    <mask id="dram"><rect width="1000" height="620" fill="#fff"/><circle cx="145.500" cy="286" r="4.500"/><circle cx="163.500" cy="286" r="4.500"/></mask>
+    <mask id="scruple"><rect width="1000" height="620" fill="#fff"/><circle cx="363" cy="342" r="11"/><circle cx="429" cy="342" r="11"/></mask>
+    <mask id="quintal"><rect width="1000" height="620" fill="#fff"/><circle cx="676" cy="360" r="22"/><circle cx="852" cy="360" r="22"/></mask>
+  </defs>
+  <rect width="1000" height="620" fill="url(#air)"/>
+  <rect y="52" width="1000" height="16" fill="#54483B"/>
+  <g stroke="#B79F74"><path d="M154.500 60V264" stroke-width="3"/><path d="M396 60V274" stroke-width="4"/><path d="M764 60V172" stroke-width="12"/><path d="M500 60V500" stroke-width="2"/></g>
+  <g mask="url(#dram)">
+    <path d="M129.500 272.500Q131 262 154.500 260Q178 262 179.500 272.500L156 358L153 360Z" fill="#EFE7D8"/>
+    <path d="M132.700 294H176.300L173.800 303H135.200Z" fill="#2B4C9B"/>
+  </g>
+  <g mask="url(#scruple)">
+    <circle cx="396" cy="350" r="80" fill="#D9B8A0"/><circle cx="396" cy="350" r="74" fill="none" stroke="#C99A2E" stroke-width="12"/>
+    <path d="M352 392l10 8" stroke="#6A3D2E" stroke-width="3" opacity=".5"/>
+  </g>
+  <g fill="#B79F74"><circle cx="500" cy="150" r="5"/><circle cx="500" cy="196" r="5"/><circle cx="500" cy="280" r="5"/><circle cx="500" cy="322" r="5"/><circle cx="500" cy="410" r="5"/><circle cx="500" cy="500" r="8" fill="#D9B8A0"/></g>
+  <g mask="url(#quintal)">
+    <path d="M736 172Q764 158 792 172Q800 196 850 226C904 262 908 400 964 516H564C620 400 624 262 678 226Q728 196 736 172Z" fill="#6A3D2E"/>
+    <path d="M577 484H951L964 516H564Z" fill="#8E2F2A"/><ellipse cx="722" cy="372" rx="8" ry="12" fill="#1F3A3D" opacity=".25"/>
+  </g>
+</svg>

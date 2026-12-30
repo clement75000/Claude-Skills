@@ -1,0 +1,47 @@
+{
+  "screenwriting": {
+    "domains": ["narrative", "character"],
+    "universe": ["narrative", "characterDesign", "environment"],
+    "characters": ["name", "status", "role", "canonical", "personality", "motivation", "relationships", "behaviors", "traits", "performance", "voice", "forbidden"],
+    "locations": ["name", "status", "purpose", "canonical", "lighting", "landmarks", "layout", "near", "forbidden"],
+    "objects": ["name", "status", "purpose", "meaning", "canonical", "behavior", "forbidden"],
+    "assets": []
+  },
+  "motion": {
+    "domains": ["motion", "character"],
+    "universe": ["motion", "camera", "visual.composition", "visual.lighting"],
+    "characters": ["name", "status", "canonical", "visual.shape", "visual.height", "visual.proportions", "performance", "forbidden"],
+    "locations": ["name", "status", "canonical", "visual", "landmarks", "layout", "forbidden"],
+    "objects": ["name", "status", "canonical", "behavior", "forbidden"],
+    "assets": ["animation", "composition", "model-sheet"]
+  },
+  "image": {
+    "domains": ["visual", "character", "environment", "object"],
+    "universe": ["visual", "characterDesign", "costume", "environment", "objectDesign"],
+    "characters": ["name", "status", "canonical", "visual", "wardrobe", "performance.expressions", "performance.gestures", "forbidden"],
+    "locations": ["name", "status", "canonical", "visual", "colors", "lighting", "landmarks", "layout", "forbidden"],
+    "objects": ["name", "status", "canonical", "visual", "colors", "forbidden"],
+    "prompts": true
+  },
+  "video": {
+    "domains": ["visual", "character", "environment", "object", "motion"],
+    "universe": ["visual", "costume", "environment", "motion", "camera", "sound"],
+    "characters": ["name", "status", "canonical", "visual", "wardrobe", "performance", "voice", "forbidden"],
+    "locations": ["name", "status", "canonical", "visual", "colors", "lighting", "landmarks", "layout", "ambience", "forbidden"],
+    "objects": ["name", "status", "canonical", "visual", "colors", "behavior", "sound", "forbidden"],
+    "prompts": true
+  },
+  "sound": {
+    "domains": ["sound"],
+    "universe": ["sound", "visual.materials"],
+    "characters": ["name", "status", "canonical", "visual.height", "visual.surface", "voice", "forbidden"],
+    "locations": ["name", "status", "canonical", "ambience", "forbidden"],
+    "objects": ["name", "status", "canonical", "behavior", "sound", "forbidden"],
+    "assets": ["audio"]
+  },
+  "full": {
+    "domains": ["visual", "character", "environment", "object", "motion", "sound", "narrative"],
+    "universe": ["visual", "characterDesign", "costume", "environment", "objectDesign", "motion", "camera", "sound", "narrative"],
+    "prompts": true
+  }
+}

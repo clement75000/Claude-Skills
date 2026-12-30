@@ -1,0 +1,42 @@
+{
+  "id": "tod",
+  "name": "Tod",
+  "status": "approved",
+  "role": "The new neighbor: a wool-weight from another beam, used to hanging in company",
+  "canonical": "Tod is a thick smoke-black clay ring, like a loom weight, with the cord looped through the middle, two small round holes for eyes in the upper arc and one copper-green glaze band across the lowest part of the ring.",
+  "personality": "Hums along with everyone, and hides being homesick",
+  "motivation": "To find a cord with somebody already on it",
+  "relationships": {
+    "dram": "Takes Dram's visits for friendship before they are"
+  },
+  "behaviors": ["Hooks onto other people's cords without asking", "Rocks instead of swinging when alone"],
+  "traits": ["Always leaves room beside itself"],
+  "visual": {
+    "shape": "ring",
+    "height": 1.9,
+    "silhouette": "A thick ring with a round opening the light comes through",
+    "proportions": "Height to width 1:1; the opening is one third of the width; heavier at the bottom",
+    "face": "In the upper arc, one hole on each side of the cord, no other feature",
+    "eyes": "Two small round holes, four eye-widths apart",
+    "surface": "Matte smoke-fired black clay, cloudy grey on one side",
+    "colors": { "body": "ash", "band": "copper-green" },
+    "features": ["The lit opening in the middle", "The grey smoke cloud on the right side", "The copper-green band at the bottom"]
+  },
+  "wardrobe": {},
+  "performance": {
+    "expressions": "Rocking on the loop is comfort; hanging dead still is homesickness",
+    "gestures": ["Rock", "Lean the ring against a neighbor"],
+    "body": "Always turned toward the nearest person",
+    "movement": "Medium cord: 1.4 s per swing, with a small rock at each end",
+    "exaggeration": "In closeness, not in size",
+    "limits": "Never spins"
+  },
+  "voice": "A hollow, breathy clay note",
+  "variations": {
+    "performance.gestures": { "note": "Any gesture that asks for company" }
+  },
+  "forbidden": {
+    "donut": { "rule": "Tod never reads as food, a tire or a swim ring.", "negative": "donut, bagel, tire, swim ring" }
+  },
+  "locks": ["canonical", "visual"]
+}

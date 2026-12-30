@@ -18,6 +18,12 @@ guide of a video series and scores its look on still pictures. `media:music` com
 `story:screenwriting-storytelling` decides what happens and why, and its scene breakdown is a brief for
 this skill. This skill can advise any of them on motion.
 
+`universe:universe-architect` keeps the canon of a recurring world. If the brief names a context package (JSON
+with `"format": "universe-context/1"`), or the project has a `universes/` folder, read the package for this
+scene in `universes/<id>/contexts/` first. Its motion, camera and performance rules replace the defaults
+here, and its essential anchors and prohibitions bind. With no package, that skill can make one; without it,
+read the universe's `BIBLE.md`.
+
 ## Before anything moves
 
 1. Read the project: `CLAUDE.md`, and **`.claude/skill-notes/motion-video-design.md`** if the repo has one

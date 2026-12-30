@@ -1,0 +1,32 @@
+{
+  "id": "tackle-house",
+  "name": "The Tackle House",
+  "status": "approved",
+  "purpose": "Where cords are mended, and where people admit that something broke",
+  "canonical": "The Tackle House is a small three-sided wooden shed slung low in the Well from one corner cord, so it always leans, full of coiled flax cord and hooks sorted by weight, with round tar vats hanging under its eaves.",
+  "visual": {
+    "architecture": "Three plank walls, open toward the viewer, no floor",
+    "scale": "Two Quintals wide; she would not fit",
+    "materials": "Tarred wood, flax, clay vats",
+    "density": "Crowded walls, empty middle"
+  },
+  "colors": { "air": "fog", "glow": "underlight", "walls": "beam", "cords": "flax", "vats": "tar" },
+  "lighting": {
+    "full": "Strong light from below through the open bottom; hook shadows climb the walls",
+    "low": "Amber light on the lowest coils, the roof lost in the dark"
+  },
+  "landmarks": {
+    "leaning-wall": "The whole shed leans 5 degrees to the left",
+    "knot-board": "On the back wall, one sample of every knot, with a gap in the second row"
+  },
+  "layout": "Back wall: knot board. Left: coils. Right: hooks from light to heavy. Middle: the client",
+  "near": { "crossbeam": "Straight up, one long lowering" },
+  "ambience": "A slow drip of tar, cord drawn through a waxed loop",
+  "variations": {
+    "visual.density": { "note": "Coils run low after a busy day" }
+  },
+  "forbidden": {
+    "level": { "rule": "The Tackle House is never level." }
+  },
+  "locks": ["landmarks"]
+}

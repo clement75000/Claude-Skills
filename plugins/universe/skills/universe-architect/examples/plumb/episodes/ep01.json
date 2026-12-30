@@ -1,0 +1,19 @@
+{
+  "id": "ep01",
+  "number": 1,
+  "name": "The Empty Hook",
+  "status": "approved",
+  "logline": "Quintal leaves her hook for the first time to see the other end of the beam, and the market discovers how much of its order was her patience.",
+  "scenes": [
+    { "id": "s1", "purpose": "Show the balance, and Quintal looking past it", "location": "crossbeam", "time": "morning", "characters": { "quintal": {}, "dram": {}, "scruple": {} }, "objects": ["tally-cord"] },
+    { "id": "s2", "purpose": "She goes; the beam tilts; everyone corrects, and makes it worse", "location": "crossbeam", "time": "full", "characters": { "dram": {}, "scruple": {} }, "objects": ["slack-bell", "tally-cord"], "constraints": ["The empty center hook is visible in every shot"] },
+    { "id": "s3", "purpose": "Her frayed cord is mended, and she is asked where she would like to hang", "location": "tackle-house", "time": "low", "characters": { "quintal": { "state": "hanging outside the open side, too wide for the shed; cord frayed above the neck" }, "dram": {}, "scruple": { "state": "without the Tally Cord" } } }
+  ],
+  "facts": {
+    "quintal-center": { "fact": "Quintal hangs at the center hook and has never left it.", "about": ["characters/quintal", "locations/crossbeam"] },
+    "quintal-red-knot": { "fact": "Quintal's cord has one red knot, just above her neck.", "about": ["characters/quintal"], "scene": "s3" },
+    "quintal-moves": { "fact": "Quintal chooses her hook each morning, and the market hangs around her choice.", "about": ["characters/quintal", "locations/crossbeam"], "scene": "s3", "replaces": "quintal-center" },
+    "tally-gap": { "fact": "The Tally Cord has a gap for the day Quintal moved: Scruple left it blank.", "about": ["characters/scruple", "objects/tally-cord"], "scene": "s3" }
+  },
+  "locks": ["facts"]
+}

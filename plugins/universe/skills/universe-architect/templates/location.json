@@ -1,0 +1,17 @@
+{
+  "id": "id",
+  "name": "TODO",
+  "status": "experimental",
+  "purpose": "TODO what happens here that can't happen elsewhere",
+  "canonical": "TODO one paragraph, readable as a prompt",
+  "visual": { "architecture": "TODO", "scale": "TODO", "materials": "TODO", "density": "TODO" },
+  "colors": {},
+  "lighting": { "day": "TODO" },
+  "landmarks": { "first-landmark": "TODO what it is, and where it is in the space" },
+  "layout": "TODO what is left, right, near and far from the usual camera position",
+  "near": {},
+  "ambience": "TODO, or \"none\"",
+  "variations": {},
+  "forbidden": {},
+  "locks": ["landmarks"]
+}

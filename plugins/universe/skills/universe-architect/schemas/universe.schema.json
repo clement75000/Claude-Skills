@@ -1,0 +1,368 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Universe bundle: the canonical data of one universe (on disk, one file per record)",
+  "type": "object",
+  "required": ["format", "universe", "characters", "locations", "objects", "episodes", "assets", "changelog"],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": "universe-bundle/1" },
+    "digest": { "type": "string" },
+    "universe": { "$ref": "#/$defs/universe" },
+    "characters": { "type": "object", "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" }, "additionalProperties": { "$ref": "#/$defs/character" } },
+    "locations": { "type": "object", "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" }, "additionalProperties": { "$ref": "#/$defs/location" } },
+    "objects": { "type": "object", "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" }, "additionalProperties": { "$ref": "#/$defs/object" } },
+    "episodes": { "type": "object", "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" }, "additionalProperties": { "$ref": "#/$defs/episode" } },
+    "assets": { "type": "object", "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" }, "additionalProperties": { "$ref": "#/$defs/asset" } },
+    "changelog": { "type": "array", "items": { "$ref": "#/$defs/release" } }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "text": { "type": "string", "minLength": 1 },
+    "prose": {
+      "anyOf": [
+        { "type": "string", "minLength": 1 },
+        { "type": "number" },
+        { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        { "type": "object", "additionalProperties": { "anyOf": [{ "type": "string", "minLength": 1 }, { "type": "number" }] } }
+      ]
+    },
+    "status": { "enum": ["experimental", "approved", "frozen", "deprecated"] },
+    "locks": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "domain": { "enum": ["visual", "character", "environment", "object", "motion", "sound", "narrative"] },
+    "domains": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/domain" } },
+    "recordRef": { "type": "string", "pattern": "^(universe|(characters|locations|objects|episodes)/[a-z][a-z0-9-]*)$" },
+    "notUsed": {
+      "description": "Says on purpose that this universe has no such section.",
+      "type": "object",
+      "required": ["applies", "reason"],
+      "additionalProperties": false,
+      "properties": { "applies": { "const": false }, "reason": { "$ref": "#/$defs/text" } }
+    },
+    "section": { "type": "object", "minProperties": 1, "additionalProperties": { "$ref": "#/$defs/prose" } },
+    "optionalSection": { "anyOf": [{ "$ref": "#/$defs/notUsed" }, { "$ref": "#/$defs/section" }] },
+    "forbidden": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["rule"],
+        "additionalProperties": false,
+        "properties": {
+          "rule": { "$ref": "#/$defs/text" },
+          "why": { "$ref": "#/$defs/text" },
+          "negative": { "description": "Keywords for a generator's negative prompt.", "$ref": "#/$defs/text" }
+        }
+      }
+    },
+    "variations": {
+      "description": "Keys are paths in the record. A value may be free (note only), one of a list, or in a range.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["note"],
+        "additionalProperties": false,
+        "properties": {
+          "note": { "$ref": "#/$defs/text" },
+          "allowed": { "type": "array", "minItems": 1 },
+          "min": { "type": "number" },
+          "max": { "type": "number" }
+        }
+      }
+    },
+    "tokens": { "type": "object", "additionalProperties": { "$ref": "#/$defs/id" } },
+    "universe": {
+      "type": "object",
+      "required": ["format", "id", "name", "version", "status", "identity", "anchors", "variables", "visual", "characterDesign", "costume", "environment", "objectDesign", "motion", "camera", "sound", "narrative", "forbidden", "locks"],
+      "additionalProperties": false,
+      "properties": {
+        "format": { "const": "universe/1" },
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "$ref": "#/$defs/text" },
+        "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+        "status": { "$ref": "#/$defs/status" },
+        "identity": {
+          "type": "object",
+          "required": ["premise", "concept", "vision", "philosophy", "audience", "genre", "tone", "emotion", "distinctive", "constraints"],
+          "additionalProperties": { "$ref": "#/$defs/prose" }
+        },
+        "anchors": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["level", "domains", "rule", "check"],
+            "additionalProperties": false,
+            "properties": {
+              "level": { "enum": ["essential", "supporting"] },
+              "domains": { "$ref": "#/$defs/domains" },
+              "rule": { "$ref": "#/$defs/text" },
+              "check": { "description": "A yes/no question about a finished picture, clip or script.", "$ref": "#/$defs/text" }
+            }
+          }
+        },
+        "variables": {
+          "description": "What each production may change freely.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["domains", "rule"],
+            "additionalProperties": false,
+            "properties": { "domains": { "$ref": "#/$defs/domains" }, "rule": { "$ref": "#/$defs/text" } }
+          }
+        },
+        "motifs": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["meaning", "use"],
+            "additionalProperties": false,
+            "properties": { "meaning": { "$ref": "#/$defs/text" }, "use": { "$ref": "#/$defs/text" } }
+          }
+        },
+        "visual": {
+          "type": "object",
+          "required": ["style", "shape", "color", "materials", "lighting", "composition"],
+          "additionalProperties": false,
+          "properties": {
+            "style": { "description": "Two or three prompt-ready sentences: medium, finish, light. Opens every image prompt.", "$ref": "#/$defs/text" },
+            "shape": { "$ref": "#/$defs/section" },
+            "color": {
+              "type": "object",
+              "required": ["palette", "rules"],
+              "additionalProperties": false,
+              "properties": {
+                "palette": {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": {
+                    "type": "object",
+                    "required": ["hex", "role", "use"],
+                    "additionalProperties": false,
+                    "properties": {
+                      "hex": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+                      "role": { "enum": ["primary", "secondary", "accent", "neutral", "background"] },
+                      "use": { "$ref": "#/$defs/text" },
+                      "only": { "description": "Records that alone may use this color. Absent: everyone.", "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/recordRef" } }
+                    }
+                  }
+                },
+                "rules": { "$ref": "#/$defs/section" },
+                "contrast": {
+                  "description": "Pairs that must stay apart, as WCAG contrast ratios.",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": ["a", "b", "min"],
+                    "additionalProperties": false,
+                    "properties": { "a": { "$ref": "#/$defs/id" }, "b": { "$ref": "#/$defs/id" }, "min": { "type": "number", "minimum": 1, "maximum": 21 } }
+                  }
+                },
+                "maxSaturation": { "description": "HSL saturation, 0 to 100, that no palette color may pass.", "type": "number", "minimum": 0, "maximum": 100 },
+                "tolerance": { "description": "CIE76 distance under which a measured color counts as the canonical one (default 10).", "type": "number", "minimum": 0 }
+              }
+            },
+            "materials": { "$ref": "#/$defs/section" },
+            "lighting": { "$ref": "#/$defs/section" },
+            "composition": { "$ref": "#/$defs/section" },
+            "typography": { "$ref": "#/$defs/section" }
+          }
+        },
+        "characterDesign": { "$ref": "#/$defs/optionalSection" },
+        "costume": { "$ref": "#/$defs/optionalSection" },
+        "environment": { "$ref": "#/$defs/optionalSection" },
+        "objectDesign": { "$ref": "#/$defs/optionalSection" },
+        "motion": { "$ref": "#/$defs/optionalSection" },
+        "camera": { "$ref": "#/$defs/optionalSection" },
+        "sound": { "$ref": "#/$defs/optionalSection" },
+        "narrative": { "$ref": "#/$defs/optionalSection" },
+        "forbidden": { "$ref": "#/$defs/forbidden" },
+        "locks": { "$ref": "#/$defs/locks" }
+      }
+    },
+    "character": {
+      "type": "object",
+      "required": ["id", "name", "status", "role", "canonical", "personality", "motivation", "visual", "wardrobe", "performance", "variations", "forbidden", "locks"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "$ref": "#/$defs/text" },
+        "status": { "$ref": "#/$defs/status" },
+        "role": { "$ref": "#/$defs/text" },
+        "canonical": { "description": "One paragraph that identifies this character and no other.", "$ref": "#/$defs/text" },
+        "personality": { "$ref": "#/$defs/prose" },
+        "motivation": { "$ref": "#/$defs/text" },
+        "relationships": { "type": "object", "additionalProperties": { "$ref": "#/$defs/text" } },
+        "behaviors": { "$ref": "#/$defs/prose" },
+        "traits": { "$ref": "#/$defs/prose" },
+        "visual": {
+          "type": "object",
+          "required": ["shape", "height", "silhouette", "proportions", "face", "eyes", "surface", "colors", "features"],
+          "additionalProperties": false,
+          "properties": {
+            "shape": { "description": "The one form it reduces to, in one or two words.", "$ref": "#/$defs/text" },
+            "height": { "description": "In the universe's own unit (characterDesign.unit).", "type": "number", "minimum": 0 },
+            "silhouette": { "$ref": "#/$defs/text" },
+            "proportions": { "$ref": "#/$defs/text" },
+            "face": { "$ref": "#/$defs/text" },
+            "eyes": { "$ref": "#/$defs/text" },
+            "hair": { "$ref": "#/$defs/text" },
+            "surface": { "$ref": "#/$defs/text" },
+            "colors": { "description": "Part to palette token. The first is the lead color.", "$ref": "#/$defs/tokens" },
+            "features": { "$ref": "#/$defs/prose" }
+          }
+        },
+        "wardrobe": {
+          "description": "Outfits by id. `default` is the usual one. Empty when the universe has no costume.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["when", "description"],
+            "additionalProperties": false,
+            "properties": {
+              "when": { "$ref": "#/$defs/text" },
+              "description": { "$ref": "#/$defs/text" },
+              "materials": { "$ref": "#/$defs/text" },
+              "accessories": { "$ref": "#/$defs/prose" },
+              "colors": { "$ref": "#/$defs/tokens" }
+            }
+          }
+        },
+        "performance": {
+          "description": "expressions, gestures, body, movement, exaggeration, limits…",
+          "$ref": "#/$defs/section"
+        },
+        "voice": { "$ref": "#/$defs/prose" },
+        "variations": { "$ref": "#/$defs/variations" },
+        "forbidden": { "$ref": "#/$defs/forbidden" },
+        "locks": { "$ref": "#/$defs/locks" }
+      }
+    },
+    "location": {
+      "type": "object",
+      "required": ["id", "name", "status", "purpose", "canonical", "visual", "colors", "lighting", "landmarks", "variations", "forbidden", "locks"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "$ref": "#/$defs/text" },
+        "status": { "$ref": "#/$defs/status" },
+        "purpose": { "$ref": "#/$defs/text" },
+        "canonical": { "$ref": "#/$defs/text" },
+        "visual": { "$ref": "#/$defs/section" },
+        "colors": { "$ref": "#/$defs/tokens" },
+        "lighting": { "description": "Light by time of day. The keys are the only times a scene here may use.", "type": "object", "minProperties": 1, "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" }, "additionalProperties": { "$ref": "#/$defs/text" } },
+        "landmarks": { "$ref": "#/$defs/section" },
+        "layout": { "$ref": "#/$defs/prose" },
+        "near": { "description": "Other locations by id, and how they connect.", "type": "object", "additionalProperties": { "$ref": "#/$defs/text" } },
+        "ambience": { "$ref": "#/$defs/text" },
+        "variations": { "$ref": "#/$defs/variations" },
+        "forbidden": { "$ref": "#/$defs/forbidden" },
+        "locks": { "$ref": "#/$defs/locks" }
+      }
+    },
+    "object": {
+      "type": "object",
+      "required": ["id", "name", "status", "purpose", "canonical", "visual", "colors", "variations", "forbidden", "locks"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "$ref": "#/$defs/text" },
+        "status": { "$ref": "#/$defs/status" },
+        "purpose": { "$ref": "#/$defs/text" },
+        "meaning": { "$ref": "#/$defs/text" },
+        "canonical": { "$ref": "#/$defs/text" },
+        "visual": { "$ref": "#/$defs/section" },
+        "colors": { "$ref": "#/$defs/tokens" },
+        "belongsTo": { "description": "Characters or locations it comes with: it joins their context packages.", "type": "array", "items": { "$ref": "#/$defs/recordRef" } },
+        "behavior": { "$ref": "#/$defs/text" },
+        "sound": { "$ref": "#/$defs/text" },
+        "variations": { "$ref": "#/$defs/variations" },
+        "forbidden": { "$ref": "#/$defs/forbidden" },
+        "locks": { "$ref": "#/$defs/locks" }
+      }
+    },
+    "episode": {
+      "type": "object",
+      "required": ["id", "number", "name", "status", "logline", "scenes", "facts", "locks"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "number": { "description": "Order in the story, not of release.", "type": "number" },
+        "name": { "$ref": "#/$defs/text" },
+        "status": { "$ref": "#/$defs/status" },
+        "logline": { "$ref": "#/$defs/text" },
+        "constraints": { "$ref": "#/$defs/prose" },
+        "scenes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "purpose", "characters"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "purpose": { "$ref": "#/$defs/text" },
+              "location": { "$ref": "#/$defs/id" },
+              "time": { "$ref": "#/$defs/id" },
+              "characters": {
+                "description": "Who is there: outfit id and state (\"cord frayed\"). Empty object when both are the usual ones.",
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": { "outfit": { "$ref": "#/$defs/id" }, "state": { "$ref": "#/$defs/text" } }
+                }
+              },
+              "objects": { "type": "array", "items": { "$ref": "#/$defs/id" } },
+              "constraints": { "$ref": "#/$defs/prose" }
+            }
+          }
+        },
+        "facts": {
+          "description": "What this episode makes true for later ones. Ids are unique in the universe.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["fact", "about"],
+            "additionalProperties": false,
+            "properties": {
+              "fact": { "$ref": "#/$defs/text" },
+              "about": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/recordRef" } },
+              "scene": { "description": "The scene that establishes it. Absent: true from the start of the episode.", "$ref": "#/$defs/id" },
+              "replaces": { "description": "An earlier fact that this one ends.", "$ref": "#/$defs/id" }
+            }
+          }
+        },
+        "locks": { "$ref": "#/$defs/locks" }
+      }
+    },
+    "asset": {
+      "type": "object",
+      "required": ["id", "name", "status", "kind", "of", "shows", "locks"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "$ref": "#/$defs/text" },
+        "status": { "$ref": "#/$defs/status" },
+        "kind": { "enum": ["model-sheet", "expression-sheet", "costume-sheet", "palette", "concept-art", "location", "prop-sheet", "lighting", "animation", "composition", "audio", "other"] },
+        "of": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/recordRef" } },
+        "shows": { "description": "What to take from it, and what to ignore.", "$ref": "#/$defs/text" },
+        "file": { "description": "Path inside the universe folder. Absent, with no url: still to be made.", "type": "string", "pattern": "^[A-Za-z0-9_-][A-Za-z0-9_. -]*(/[A-Za-z0-9_-][A-Za-z0-9_. -]*)*$" },
+        "url": { "type": "string", "pattern": "^https://" },
+        "brief": { "description": "What to ask an image tool for, when the asset is still to be made.", "$ref": "#/$defs/text" },
+        "source": { "description": "Who or what made it, and the rights.", "$ref": "#/$defs/text" },
+        "locks": { "$ref": "#/$defs/locks" }
+      }
+    },
+    "release": {
+      "type": "object",
+      "required": ["version", "date", "summary", "bump", "digest", "changes"],
+      "additionalProperties": false,
+      "properties": {
+        "version": { "type": "string" },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "summary": { "$ref": "#/$defs/text" },
+        "bump": { "enum": ["first", "major", "minor", "patch"] },
+        "digest": { "type": "string" },
+        "changes": { "type": "array", "items": { "type": "string" } },
+        "unlocked": { "type": "array", "items": { "type": "object" } }
+      }
+    }
+  }
+}

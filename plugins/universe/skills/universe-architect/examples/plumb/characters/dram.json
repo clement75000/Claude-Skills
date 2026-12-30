@@ -1,0 +1,44 @@
+{
+  "id": "dram",
+  "name": "Dram",
+  "status": "approved",
+  "role": "Courier: the only one light enough to be hooked across without tilting a beam",
+  "canonical": "Dram is a small pale clay plumb bob, a cone hanging point down, with two close-set round holes for eyes and one cobalt glaze band just under the eyes.",
+  "personality": "Quick to say yes, slow to notice what it costs others",
+  "motivation": "To be carried less and to carry more: Dram wants to move a beam, once",
+  "relationships": {
+    "quintal": "Hangs close to her when worried; she never mentions it",
+    "scruple": "Is always one knot short in Scruple's records, and argues about it"
+  },
+  "behaviors": ["Spins half a turn before leaving", "Arrives too fast and has to wait out the swing"],
+  "traits": ["Counts swings", "Never visits without bringing something"],
+  "visual": {
+    "shape": "cone",
+    "height": 1,
+    "silhouette": "A sharp cone, point down, twice as tall as it is wide",
+    "proportions": "Height to width 2:1; shoulder at one eighth of the height from the top",
+    "face": "In the upper third of the cone, no other feature",
+    "eyes": "Two small round holes, one eye-width apart",
+    "surface": "Matte pale slip clay with fine turning rings",
+    "colors": { "body": "slip", "band": "cobalt" },
+    "features": ["A chip at the very tip", "The cobalt band is one eye-hole high"]
+  },
+  "wardrobe": {},
+  "performance": {
+    "expressions": "Fast small swings for eagerness; a slow spin for doubt; still and tilted for shame",
+    "gestures": ["Spin before leaving", "Tap a neighbor with the tip"],
+    "body": "Leans in before being invited",
+    "movement": "Short cord: 0.8 s per swing. The first to move and the last to settle",
+    "exaggeration": "The largest swings in the cast, up to 40 degrees",
+    "limits": "Too light to tilt a beam alone"
+  },
+  "voice": "One high, dry clay note, like the rim of an espresso cup",
+  "variations": {
+    "performance.expressions": { "note": "New moods are welcome if they are made of swing, spin and tilt" }
+  },
+  "forbidden": {
+    "point-up": { "rule": "Dram never hangs or rests point up.", "negative": "upright cone, traffic cone, party hat" },
+    "heavier": { "rule": "Dram never tilts a beam alone." }
+  },
+  "locks": ["canonical", "visual"]
+}

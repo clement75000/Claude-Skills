@@ -1,0 +1,56 @@
+{
+  "format": "universe/1",
+  "id": "id",
+  "name": "TODO",
+  "version": "0.1.0",
+  "status": "approved",
+  "identity": {
+    "premise": "TODO one sentence that makes someone ask to see it",
+    "concept": "TODO the one rule everything else follows from",
+    "vision": "TODO what a viewer should feel, and what this must never look like",
+    "philosophy": "TODO how the art serves the concept",
+    "audience": "TODO",
+    "genre": "TODO",
+    "tone": "TODO",
+    "emotion": "TODO",
+    "distinctive": ["TODO"],
+    "constraints": ["TODO what you gave up, and what it buys"]
+  },
+  "anchors": {
+    "first-anchor": { "level": "essential", "domains": ["visual"], "rule": "TODO", "check": "TODO a yes/no question about a finished frame" },
+    "first-convention": { "level": "supporting", "domains": ["motion"], "rule": "TODO", "check": "TODO" }
+  },
+  "variables": {
+    "first-freedom": { "domains": ["narrative"], "rule": "TODO what every episode may change" }
+  },
+  "motifs": {},
+  "visual": {
+    "style": "TODO two or three prompt-ready sentences: medium, finish, light",
+    "shape": {
+      "forms": "TODO", "silhouettes": "TODO", "proportions": "TODO", "curvature": "TODO", "symmetry": "TODO",
+      "exaggeration": "TODO", "simplification": "TODO", "detail": "TODO",
+      "applied": { "characters": "TODO", "objects": "TODO", "architecture": "TODO", "environment": "TODO" }
+    },
+    "color": {
+      "palette": { "ground": { "hex": "#808080", "role": "background", "use": "TODO" } },
+      "rules": { "characters": "TODO", "emotions": "TODO", "avoid": ["TODO"] },
+      "contrast": [],
+      "maxSaturation": 100
+    },
+    "materials": { "surface": "TODO", "texture": "TODO", "roughness": "TODO", "reflectivity": "TODO", "imperfections": "TODO", "outlines": "TODO", "shading": "TODO" },
+    "lighting": { "philosophy": "TODO", "shadows": "TODO", "softness": "TODO", "temperature": "TODO", "atmosphere": "TODO", "dayNight": "TODO" },
+    "composition": { "framing": "TODO", "placement": "TODO", "balance": "TODO", "depth": "TODO", "background": "TODO", "negativeSpace": "TODO", "motifs": "TODO" }
+  },
+  "characterDesign": { "unit": "TODO what a height of 1 is", "construction": "TODO", "faces": "TODO", "population": "TODO how two characters differ", "expression": "TODO", "acting": "TODO", "naming": "TODO" },
+  "costume": { "logic": "TODO", "silhouettes": "TODO", "materials": "TODO", "accessories": "TODO", "seasons": "TODO" },
+  "environment": { "geography": "TODO", "climate": "TODO", "architecture": "TODO", "proportions": "TODO", "interiors": "TODO", "vegetation": "TODO", "weather": "TODO", "transport": "TODO", "technology": "TODO", "storytelling": "TODO", "density": "TODO" },
+  "objectDesign": { "silhouettes": "TODO", "scale": "TODO", "materials": "TODO", "technology": "TODO", "mechanics": "TODO", "interfaces": "TODO", "nativeTest": "TODO how to tell that an object belongs" },
+  "motion": { "technique": "TODO", "frameRate": "TODO", "movement": "TODO", "exaggeration": "TODO", "timing": "TODO", "easing": "TODO", "squash": "TODO", "secondary": "TODO", "environment": "TODO", "realism": "TODO" },
+  "camera": { "position": "TODO", "movement": "TODO", "lens": "TODO", "transitions": "TODO" },
+  "sound": { "applies": false, "reason": "TODO, or replace with music, instrumentation, rhythm, design, ambience, voices, motifs, transitions, silence, emotions, restrictions" },
+  "narrative": { "tone": "TODO", "scale": "TODO", "themes": ["TODO"], "humor": "TODO", "emotions": "TODO", "conflict": "TODO", "boundaries": ["TODO"], "worldRules": ["TODO"], "behavior": "TODO", "patterns": "TODO" },
+  "forbidden": {
+    "first-ban": { "rule": "TODO", "why": "TODO", "negative": "TODO keywords" }
+  },
+  "locks": ["identity.concept"]
+}

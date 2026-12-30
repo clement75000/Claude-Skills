@@ -1,0 +1,11 @@
+{
+  "id": "dram-turnaround",
+  "name": "Dram turnaround",
+  "status": "experimental",
+  "kind": "model-sheet",
+  "of": ["characters/dram"],
+  "shows": "Front, three-quarter and side, at rest",
+  "brief": "Three views in a row of the same character, same height, same cord, plain fog background: front, three-quarter, side. Use the generation prompt of characters/dram, after the universe's style sentence.",
+  "source": "To be made",
+  "locks": []
+}
