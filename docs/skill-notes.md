@@ -47,3 +47,8 @@ project keeps its lessons.
 The motion tokens (durations, curves, staggers) and where they live, the animation library or renderer,
 the frame rate and formats of the videos, brand rules for motion, what the target renderer can't do, and
 the command that renders or previews a change.
+
+## `screenwriting-storytelling.md` (read by `story:screenwriting-storytelling`)
+
+The audience, the voice and tone, the formats and lengths the project makes, recurring characters and
+rules of the world, names and facts that must not change, subjects to avoid, and where scripts are kept.

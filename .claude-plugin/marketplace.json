@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
   "name": "claude-skills",
-  "description": "Claude Code skills shared by clement75000's repositories: GitHub issue processing with an independent reviewer, media production for MSFS add-ons, UI design review, and motion and video design.",
+  "description": "Claude Code skills shared by clement75000's repositories: GitHub issue processing with an independent reviewer, media production for MSFS add-ons, UI design review, motion and video design, and screenwriting.",
   "owner": { "name": "clement75000", "url": "https://github.com/clement75000" },
   "plugins": [
     {
@@ -31,6 +31,13 @@
       "description": "Motion and video design direction for any project and any tool: animation, timing and easing, choreography, camera, editing and transitions, interface motion, and motion critique (motion-video-design).",
       "category": "design",
       "tags": ["motion-design", "animation", "easing", "cinematography", "video"]
+    },
+    {
+      "name": "story",
+      "source": "./plugins/story",
+      "description": "Screenwriting and storytelling for any audiovisual format: concept, structure, characters, scenes, dialogue, cinematic videos with or without words, shorts, trailers, script coverage and rewrites (screenwriting-storytelling).",
+      "category": "design",
+      "tags": ["screenwriting", "storytelling", "screenplay", "narrative-design", "video"]
     }
   ]
 }
