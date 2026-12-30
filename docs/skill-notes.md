@@ -41,3 +41,9 @@ ports, the viewport projects, the routes, and the gotchas.
 
 Where the style guides are, how to get pictures of a video, what may never be shown, and where the
 project keeps its lessons.
+
+## `motion-video-design.md` (read by `motion:motion-video-design`)
+
+The motion tokens (durations, curves, staggers) and where they live, the animation library or renderer,
+the frame rate and formats of the videos, brand rules for motion, what the target renderer can't do, and
+the command that renders or previews a change.
