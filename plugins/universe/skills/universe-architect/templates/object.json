@@ -1,0 +1,15 @@
+{
+  "id": "id",
+  "name": "TODO",
+  "status": "experimental",
+  "purpose": "TODO",
+  "meaning": "TODO, or \"none\"",
+  "canonical": "TODO one paragraph, readable as a prompt",
+  "visual": { "silhouette": "TODO", "scale": "TODO", "materials": "TODO" },
+  "colors": {},
+  "belongsTo": [],
+  "behavior": "TODO how it moves or works",
+  "variations": {},
+  "forbidden": {},
+  "locks": []
+}

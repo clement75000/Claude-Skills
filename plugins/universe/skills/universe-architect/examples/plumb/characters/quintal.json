@@ -1,0 +1,43 @@
+{
+  "id": "quintal",
+  "name": "Quintal",
+  "status": "approved",
+  "role": "The anchor: the whole Crossbeam is balanced on her not moving",
+  "canonical": "Quintal is a very large dark iron-clay bell, wider than she is tall, with two big wide-set round holes for eyes and one oxblood glaze band along her lower rim.",
+  "personality": "Calm that others take for contentment",
+  "motivation": "To see the other side of the beam without anyone paying for it",
+  "relationships": {
+    "dram": "Lets Dram hide behind her, and enjoys the company more than she shows",
+    "scruple": "Knows that Scruple's sums depend on her, and finds it a heavy compliment"
+  },
+  "behaviors": ["Answers one full swing late", "Turns to face the light when alone"],
+  "traits": ["Remembers every cord that was ever mended near her"],
+  "visual": {
+    "shape": "bell",
+    "height": 3.5,
+    "silhouette": "A wide bell with a flared rim and a short neck",
+    "proportions": "Height to width 7:8; the rim is the widest point",
+    "face": "In the middle of the bell, no other feature",
+    "eyes": "Two large round holes, three eye-widths apart",
+    "surface": "Matte dark iron-rich clay, a thumbprint beside the left eye",
+    "colors": { "body": "iron", "band": "oxblood" },
+    "features": ["The thumbprint beside the left eye", "The oxblood band sits on the rim", "A cord three times as thick as anyone's"]
+  },
+  "wardrobe": {},
+  "performance": {
+    "expressions": "A turn of a few degrees is a whole sentence; a creak of the cord is worry",
+    "gestures": ["Turn toward the light", "Lean until somebody notices"],
+    "body": "Vertical. When she leaves the vertical, everyone looks up",
+    "movement": "Long cord: 2.4 s per swing, never more than 6 degrees",
+    "exaggeration": "In the length of her holds: up to 3 s",
+    "limits": "Every move of hers tilts the beam she hangs from"
+  },
+  "voice": "One very low clay note with a long tail",
+  "variations": {
+    "performance.gestures": { "note": "Any gesture under 6 degrees" }
+  },
+  "forbidden": {
+    "clapper": { "rule": "Quintal is not a ringing bell: no clapper, no bronze.", "negative": "clapper, church bell, metal, bronze" }
+  },
+  "locks": ["canonical", "visual"]
+}

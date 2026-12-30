@@ -1,0 +1,31 @@
+{
+  "id": "long-line",
+  "name": "The Long Line",
+  "status": "approved",
+  "purpose": "The place between places: the only way to another beam, and nobody to hang on to",
+  "canonical": "The Long Line is a single very long flax cord sagging across the open Well between two beams lost in fog, with a wooden pulley on it and trailing roots hanging far behind.",
+  "visual": {
+    "architecture": "One cord, one pulley, nothing else",
+    "scale": "So long that both ends are always in fog",
+    "materials": "Flax cord grey with age, an oiled wood pulley",
+    "density": "Almost empty: roots far behind, no more than five"
+  },
+  "colors": { "air": "fog", "top": "loft", "glow": "underlight", "line": "flax", "pulley": "beam" },
+  "lighting": {
+    "full": "Glow through moving fog, no hard shadow",
+    "low": "The line is a dark thread against an amber glow"
+  },
+  "landmarks": {
+    "the-splice": "A thick old splice at the lowest point of the sag, where the pulley sticks"
+  },
+  "layout": "Left: the way to the Crossbeam. Right: unknown. The splice is at the center",
+  "near": { "crossbeam": "It is tied to the left end of the beam, at the worn groove" },
+  "ambience": "One low hum that rises when someone rides the line",
+  "variations": {
+    "visual.density": { "note": "Zero to five roots" }
+  },
+  "forbidden": {
+    "destination": { "rule": "Never show what the right end is tied to." }
+  },
+  "locks": ["landmarks"]
+}

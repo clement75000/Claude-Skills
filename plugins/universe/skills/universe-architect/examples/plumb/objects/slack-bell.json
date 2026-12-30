@@ -1,0 +1,16 @@
+{
+  "id": "slack-bell",
+  "name": "The Slack Bell",
+  "status": "approved",
+  "purpose": "Warns that a cord has lost its load",
+  "meaning": "Being missed",
+  "canonical": "The Slack Bell is a row of three small clay chips on a loose flax loop that touch and clink only when the main cord goes slack.",
+  "visual": { "silhouette": "Three thin leaves in a row", "scale": "Half a Dram", "materials": "Fired clay chips, flax loop" },
+  "colors": { "chips": "slip", "loop": "flax" },
+  "belongsTo": ["locations/crossbeam"],
+  "behavior": "Silent under tension; clinks when somebody leaves",
+  "sound": "Three uneven clinks, falling",
+  "variations": {},
+  "forbidden": {},
+  "locks": ["behavior"]
+}

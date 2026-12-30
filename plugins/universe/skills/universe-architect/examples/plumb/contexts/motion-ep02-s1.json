@@ -1,0 +1,383 @@
+{
+  "format": "universe-context/1",
+  "howToUse": [
+    "This package is the authority on the universe for this piece of work. Do not reinterpret or restyle it.",
+    "Keep every essential anchor and every forbidden rule, universe-wide and per entity, even when a brief suggests otherwise: report the conflict instead.",
+    "Supporting anchors are the default; leave one only for a reason you can state. `variables` and `guidance.variations` are free within their notes.",
+    "Do not invent canon. If a needed character, place or fact is missing, see `omitted`, or ask the universe's owner to add it.",
+    "Paths in `guidance.references` are relative to the universe folder (universes/<universe.id>/ by default). Look at the pictures: they outrank the words on what an entity looks like.",
+    "Before you deliver, answer `guidance.criteria` on the finished work, and quote `universe.id` and `universe.version`."
+  ],
+  "client": "motion",
+  "universe": {
+    "id": "plumb",
+    "name": "Plumb",
+    "version": "1.1.0",
+    "released": true,
+    "digest": "60a6775f47034543"
+  },
+  "request": {
+    "for": "motion",
+    "episode": "ep02",
+    "scene": "s1"
+  },
+  "global": {
+    "identity": {
+      "premise": "In a world with no floor, small fired-clay people hang from cords, and nobody can move without tilting somebody else.",
+      "concept": "Nothing stands; everything hangs, and every move is felt at the other end of a cord.",
+      "vision": "A viewer should feel the pull of weight and the relief when it settles. It must never look like puppets on strings: nobody up there is pulling.",
+      "philosophy": "One physical law does the design work. Shape, timing, sound and story all come from hanging, so nothing is decoration.",
+      "audience": "Families and adults who like quiet, precise animation; readable without words from age 6",
+      "genre": "Wordless comedy of balance",
+      "tone": "Patient, dry, tender",
+      "emotion": "The small suspense of a swing, then calm",
+      "distinctive": [
+        "Light comes from below, so shadows climb",
+        "Faces are two pierced holes: feeling is read in tilt and swing",
+        "Every scene is one system in balance: change one weight and the frame changes"
+      ],
+      "constraints": [
+        "No ground, ever: it forces every pose to be about weight",
+        "No mouths and no speech: it makes the swing do the acting",
+        "Rigid clay: nothing stretches, so timing carries all the life"
+      ]
+    },
+    "anchors": {
+      "hanging": {
+        "level": "essential",
+        "domains": [
+          "visual",
+          "character",
+          "environment",
+          "object"
+        ],
+        "rule": "Every person, building and object hangs from a visible cord; nothing stands, floats or rests on a ground.",
+        "check": "Can you follow a cord up from everything in the frame?"
+      },
+      "underlight": {
+        "level": "essential",
+        "domains": [
+          "visual",
+          "environment"
+        ],
+        "rule": "Light comes from far below: the bottom of the frame is the brightest, the top the darkest, and shadows fall upward.",
+        "check": "Is the bottom of the frame brighter than the top, with shadows above things?"
+      },
+      "pierced-faces": {
+        "level": "essential",
+        "domains": [
+          "visual",
+          "character"
+        ],
+        "rule": "A face is two round holes pierced through the clay, showing the light behind; no mouth, brow, nose or pupil.",
+        "check": "Are the eyes holes that you can see through, with nothing else on the face?"
+      },
+      "one-band": {
+        "level": "essential",
+        "domains": [
+          "visual",
+          "character"
+        ],
+        "rule": "Bodies are bare matte clay with exactly one band of colored glaze, a different color for each person.",
+        "check": "Does each person wear one glaze band, and only one?"
+      },
+      "swing-and-settle": {
+        "level": "essential",
+        "domains": [
+          "motion",
+          "narrative"
+        ],
+        "rule": "Every move starts from a push or a pull on a cord, swings as a pendulum, and settles before the next one matters.",
+        "check": "Can you name what pushed or pulled each thing that moves, and does it come to rest?"
+      },
+      "entry-from-above": {
+        "level": "supporting",
+        "domains": [
+          "motion",
+          "visual"
+        ],
+        "rule": "People and things enter the frame from the top or on a swing from the side, never from below.",
+        "check": "Does everything enter from the top or on a swing?"
+      }
+    },
+    "forbidden": {
+      "ground": {
+        "rule": "Never show a floor, a table or any surface that carries weight from below.",
+        "why": "It cancels the concept",
+        "negative": "floor, ground, table, standing"
+      },
+      "mouths": {
+        "rule": "Never give a person a mouth, eyebrows, pupils, arms or legs.",
+        "why": "The swing would stop being the acting",
+        "negative": "mouth, eyebrows, pupils, arms, legs, hands"
+      },
+      "puppeteer": {
+        "rule": "Never suggest a hand or a will above the cords.",
+        "why": "They are not puppets",
+        "negative": "puppeteer, marionette, control bar, human hand"
+      },
+      "outlines": {
+        "rule": "Never draw outlines.",
+        "why": "Form comes from the underlight",
+        "negative": "outlines, line art, cel shading"
+      },
+      "speech": {
+        "rule": "Never use spoken or written words inside the world.",
+        "why": "Knots are its writing",
+        "negative": "text, letters, speech bubbles"
+      }
+    },
+    "variables": {
+      "who-and-why": {
+        "domains": [
+          "narrative",
+          "character"
+        ],
+        "rule": "Any errand, trade, quarrel, kindness or mistake that shifts a weight."
+      },
+      "swing-size": {
+        "domains": [
+          "motion"
+        ],
+        "rule": "Swings from 3 to 40 degrees, as the push deserves."
+      }
+    },
+    "motifs": {
+      "red-knot": {
+        "meaning": "Something was broken here, and someone cared enough to mend it.",
+        "use": "Every repaired cord has one vermilion knot. It stays for good."
+      },
+      "empty-hook": {
+        "meaning": "Somebody is missing, or expected.",
+        "use": "One bare hook where a person usually hangs; at most one per episode."
+      }
+    },
+    "rules": {
+      "motion": {
+        "technique": "Stop-motion look: rigid bodies, no deformation",
+        "frameRate": "24 fps, animated on twos; the camera on ones",
+        "movement": "Pendulums. Nobody starts moving alone: something is pushed, pulled, hooked or released",
+        "exaggeration": "Only in how long a hold lasts",
+        "timing": "One full swing takes 0.8 s on a short cord, 1.4 s on a medium one, 2.4 s on a long one. Three swings, then rest",
+        "easing": "Sine in and out at each end of the swing; amplitude halves every swing. Never bounce or overshoot from nothing",
+        "squash": "None: clay is rigid. Contact is a clink and a change of tilt",
+        "secondary": "Cords quiver for 6 to 10 frames after a load changes; neighbors on the same beam answer with a tenth of the swing",
+        "environment": "Background weights drift 1 to 3 degrees, all in the same direction",
+        "realism": "Weight and period are true; what people decide to do with them is not"
+      },
+      "camera": {
+        "position": "Level with the subject's eyes, side-on",
+        "movement": "Locked, or a slow vertical move at constant speed, as if the camera were lowered on a cord. It never swings, tilts or orbits",
+        "lens": "Long, 70 to 100 mm equivalent, shallow focus",
+        "transitions": "Cut on the end of a swing, when the body is still. For a change of place, follow a cord up or down"
+      },
+      "visual": {
+        "composition": {
+          "framing": "Side-on, like a shelf seen from across a room",
+          "placement": "Hang the subject from the upper third; let the body reach the middle",
+          "balance": "Compose as a scale: a heavy form on one side needs length of cord on the other",
+          "depth": "Three planes of cords: near and out of focus, subject, far in fog",
+          "background": "Sparse; repeating verticals",
+          "negativeSpace": "The lower third stays empty: it is the drop",
+          "motifs": "A tilted beam says who has just moved"
+        },
+        "lighting": {
+          "philosophy": "One huge source, far below and never seen",
+          "shadows": "Cast upward, soft, on whatever hangs above",
+          "softness": "As under an overcast sky, upside down",
+          "temperature": "Warm pale light from below, cool green-grey fill from above",
+          "atmosphere": "Thin fog that thickens with distance",
+          "dayNight": "The glow swells and dims; at its lowest the bottom of the frame is still the brightest part"
+        }
+      }
+    }
+  },
+  "entities": {
+    "characters": {
+      "dram": {
+        "name": "Dram",
+        "status": "approved",
+        "canonical": "Dram is a small pale clay plumb bob, a cone hanging point down, with two close-set round holes for eyes and one cobalt glaze band just under the eyes.",
+        "visual": {
+          "shape": "cone",
+          "height": 1,
+          "proportions": "Height to width 2:1; shoulder at one eighth of the height from the top"
+        },
+        "performance": {
+          "expressions": "Fast small swings for eagerness; a slow spin for doubt; still and tilted for shame",
+          "gestures": [
+            "Spin before leaving",
+            "Tap a neighbor with the tip"
+          ],
+          "body": "Leans in before being invited",
+          "movement": "Short cord: 0.8 s per swing. The first to move and the last to settle",
+          "exaggeration": "The largest swings in the cast, up to 40 degrees",
+          "limits": "Too light to tilt a beam alone"
+        },
+        "forbidden": {
+          "point-up": {
+            "rule": "Dram never hangs or rests point up.",
+            "negative": "upright cone, traffic cone, party hat"
+          },
+          "heavier": {
+            "rule": "Dram never tilts a beam alone."
+          }
+        }
+      },
+      "tod": {
+        "name": "Tod",
+        "status": "approved",
+        "canonical": "Tod is a thick smoke-black clay ring, like a loom weight, with the cord looped through the middle, two small round holes for eyes in the upper arc and one copper-green glaze band across the lowest part of the ring.",
+        "visual": {
+          "shape": "ring",
+          "height": 1.9,
+          "proportions": "Height to width 1:1; the opening is one third of the width; heavier at the bottom"
+        },
+        "performance": {
+          "expressions": "Rocking on the loop is comfort; hanging dead still is homesickness",
+          "gestures": [
+            "Rock",
+            "Lean the ring against a neighbor"
+          ],
+          "body": "Always turned toward the nearest person",
+          "movement": "Medium cord: 1.4 s per swing, with a small rock at each end",
+          "exaggeration": "In closeness, not in size",
+          "limits": "Never spins"
+        },
+        "forbidden": {
+          "donut": {
+            "rule": "Tod never reads as food, a tire or a swim ring.",
+            "negative": "donut, bagel, tire, swim ring"
+          }
+        }
+      }
+    },
+    "locations": {
+      "long-line": {
+        "name": "The Long Line",
+        "status": "approved",
+        "canonical": "The Long Line is a single very long flax cord sagging across the open Well between two beams lost in fog, with a wooden pulley on it and trailing roots hanging far behind.",
+        "visual": {
+          "architecture": "One cord, one pulley, nothing else",
+          "scale": "So long that both ends are always in fog",
+          "materials": "Flax cord grey with age, an oiled wood pulley",
+          "density": "Almost empty: roots far behind, no more than five"
+        },
+        "landmarks": {
+          "the-splice": "A thick old splice at the lowest point of the sag, where the pulley sticks"
+        },
+        "layout": "Left: the way to the Crossbeam. Right: unknown. The splice is at the center",
+        "forbidden": {
+          "destination": {
+            "rule": "Never show what the right end is tied to."
+          }
+        }
+      }
+    },
+    "objects": {}
+  },
+  "production": {
+    "continuity": {},
+    "episode": {
+      "id": "ep02",
+      "number": 2,
+      "name": "Room for One",
+      "status": "approved",
+      "logline": "A stranger arrives on the Long Line and hooks onto everyone's cord in turn, until Dram, who never waits for anybody, has to hang still."
+    },
+    "scene": {
+      "id": "s1",
+      "purpose": "Dram, stuck at the splice, meets Tod coming the other way",
+      "location": "long-line",
+      "time": "full",
+      "characters": {
+        "dram": {},
+        "tod": {}
+      }
+    },
+    "lighting": "Glow through moving fog, no hard shadow"
+  },
+  "guidance": {
+    "positive": [
+      "Every person, building and object hangs from a visible cord; nothing stands, floats or rests on a ground.",
+      "Light comes from far below: the bottom of the frame is the brightest, the top the darkest, and shadows fall upward.",
+      "A face is two round holes pierced through the clay, showing the light behind; no mouth, brow, nose or pupil.",
+      "Bodies are bare matte clay with exactly one band of colored glaze, a different color for each person.",
+      "Every move starts from a push or a pull on a cord, swings as a pendulum, and settles before the next one matters.",
+      "People and things enter the frame from the top or on a swing from the side, never from below."
+    ],
+    "negative": [
+      "Never show a floor, a table or any surface that carries weight from below.",
+      "Never give a person a mouth, eyebrows, pupils, arms or legs.",
+      "Never suggest a hand or a will above the cords.",
+      "Never draw outlines.",
+      "Never use spoken or written words inside the world.",
+      "Dram never hangs or rests point up.",
+      "Dram never tilts a beam alone.",
+      "Tod never reads as food, a tire or a swim ring.",
+      "Never show what the right end is tied to."
+    ],
+    "references": [
+      {
+        "id": "cast-lineup",
+        "kind": "model-sheet",
+        "of": [
+          "characters/dram",
+          "characters/quintal",
+          "characters/scruple"
+        ],
+        "shows": "Relative sizes, silhouettes, eye spacing, band position and colors. It is a flat diagram: take the clay surface and the light from the words.",
+        "file": "assets/cast-lineup.svg"
+      }
+    ],
+    "variations": {
+      "characters/dram": {
+        "performance.expressions": {
+          "note": "New moods are welcome if they are made of swing, spin and tilt"
+        }
+      },
+      "characters/tod": {
+        "performance.gestures": {
+          "note": "Any gesture that asks for company"
+        }
+      },
+      "locations/long-line": {
+        "visual.density": {
+          "note": "Zero to five roots"
+        }
+      }
+    },
+    "criteria": [
+      "Can you follow a cord up from everything in the frame?",
+      "Is the bottom of the frame brighter than the top, with shadows above things?",
+      "Are the eyes holes that you can see through, with nothing else on the face?",
+      "Does each person wear one glaze band, and only one?",
+      "Can you name what pushed or pulled each thing that moves, and does it come to rest?",
+      "Does everything enter from the top or on a swing?",
+      "Is this respected: Never show a floor, a table or any surface that carries weight from below.",
+      "Is this respected: Never give a person a mouth, eyebrows, pupils, arms or legs.",
+      "Is this respected: Never suggest a hand or a will above the cords.",
+      "Is this respected: Never draw outlines.",
+      "Is this respected: Never use spoken or written words inside the world.",
+      "Is this respected (characters/dram): Dram never hangs or rests point up.",
+      "Is this respected (characters/dram): Dram never tilts a beam alone.",
+      "Is this respected (characters/tod): Tod never reads as food, a tire or a swim ring.",
+      "Is this respected (locations/long-line): Never show what the right end is tied to."
+    ]
+  },
+  "omitted": {
+    "characters": [
+      "quintal",
+      "scruple"
+    ],
+    "locations": [
+      "crossbeam",
+      "tackle-house"
+    ],
+    "objects": [
+      "slack-bell",
+      "tally-cord"
+    ]
+  },
+  "warnings": []
+}

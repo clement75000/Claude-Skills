@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
   "name": "claude-skills",
-  "description": "Claude Code skills shared by clement75000's repositories: GitHub issue processing with an independent reviewer, media production for MSFS add-ons, UI design review, motion and video design, and screenwriting.",
+  "description": "Claude Code skills shared by clement75000's repositories: GitHub issue processing with an independent reviewer, media production for MSFS add-ons, UI design review, motion and video design, screenwriting, and creative universes for video series.",
   "owner": { "name": "clement75000", "url": "https://github.com/clement75000" },
   "plugins": [
     {
@@ -38,6 +38,13 @@
       "description": "Screenwriting and storytelling for any audiovisual format: concept, structure, characters, scenes, dialogue, cinematic videos with or without words, shorts, trailers, script coverage and rewrites (screenwriting-storytelling).",
       "category": "design",
       "tags": ["screenwriting", "storytelling", "screenplay", "narrative-design", "video"]
+    },
+    {
+      "name": "universe",
+      "source": "./plugins/universe",
+      "description": "Original creative universes for recurring video series: identity, visual language, characters, places, motion, sound and story rules as versioned data, a generated Universe Bible, and scoped context packages for other skills and tools (universe-architect).",
+      "category": "design",
+      "tags": ["worldbuilding", "character-design", "art-direction", "continuity", "video"]
     }
   ]
 }

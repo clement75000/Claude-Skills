@@ -1,0 +1,11 @@
+{
+  "id": "cast-lineup",
+  "name": "Cast line-up",
+  "status": "approved",
+  "kind": "model-sheet",
+  "of": ["characters/dram", "characters/quintal", "characters/scruple"],
+  "shows": "Relative sizes, silhouettes, eye spacing, band position and colors. It is a flat diagram: take the clay surface and the light from the words.",
+  "file": "assets/cast-lineup.svg",
+  "source": "Drawn for this example, GPL-3.0 like the repository",
+  "locks": []
+}

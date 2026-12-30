@@ -1,0 +1,747 @@
+{
+  "format": "universe-context/1",
+  "howToUse": [
+    "This package is the authority on the universe for this piece of work. Do not reinterpret or restyle it.",
+    "Keep every essential anchor and every forbidden rule, universe-wide and per entity, even when a brief suggests otherwise: report the conflict instead.",
+    "Supporting anchors are the default; leave one only for a reason you can state. `variables` and `guidance.variations` are free within their notes.",
+    "Do not invent canon. If a needed character, place or fact is missing, see `omitted`, or ask the universe's owner to add it.",
+    "Paths in `guidance.references` are relative to the universe folder (universes/<universe.id>/ by default). Look at the pictures: they outrank the words on what an entity looks like.",
+    "Before you deliver, answer `guidance.criteria` on the finished work, and quote `universe.id` and `universe.version`."
+  ],
+  "client": "image",
+  "universe": {
+    "id": "plumb",
+    "name": "Plumb",
+    "version": "1.1.0",
+    "released": true,
+    "digest": "60a6775f47034543"
+  },
+  "request": {
+    "for": "image",
+    "episode": "ep02",
+    "scene": "s2"
+  },
+  "global": {
+    "identity": {
+      "premise": "In a world with no floor, small fired-clay people hang from cords, and nobody can move without tilting somebody else.",
+      "concept": "Nothing stands; everything hangs, and every move is felt at the other end of a cord.",
+      "vision": "A viewer should feel the pull of weight and the relief when it settles. It must never look like puppets on strings: nobody up there is pulling.",
+      "philosophy": "One physical law does the design work. Shape, timing, sound and story all come from hanging, so nothing is decoration.",
+      "audience": "Families and adults who like quiet, precise animation; readable without words from age 6",
+      "genre": "Wordless comedy of balance",
+      "tone": "Patient, dry, tender",
+      "emotion": "The small suspense of a swing, then calm",
+      "distinctive": [
+        "Light comes from below, so shadows climb",
+        "Faces are two pierced holes: feeling is read in tilt and swing",
+        "Every scene is one system in balance: change one weight and the frame changes"
+      ],
+      "constraints": [
+        "No ground, ever: it forces every pose to be about weight",
+        "No mouths and no speech: it makes the swing do the acting",
+        "Rigid clay: nothing stretches, so timing carries all the life"
+      ]
+    },
+    "anchors": {
+      "hanging": {
+        "level": "essential",
+        "domains": [
+          "visual",
+          "character",
+          "environment",
+          "object"
+        ],
+        "rule": "Every person, building and object hangs from a visible cord; nothing stands, floats or rests on a ground.",
+        "check": "Can you follow a cord up from everything in the frame?"
+      },
+      "underlight": {
+        "level": "essential",
+        "domains": [
+          "visual",
+          "environment"
+        ],
+        "rule": "Light comes from far below: the bottom of the frame is the brightest, the top the darkest, and shadows fall upward.",
+        "check": "Is the bottom of the frame brighter than the top, with shadows above things?"
+      },
+      "pierced-faces": {
+        "level": "essential",
+        "domains": [
+          "visual",
+          "character"
+        ],
+        "rule": "A face is two round holes pierced through the clay, showing the light behind; no mouth, brow, nose or pupil.",
+        "check": "Are the eyes holes that you can see through, with nothing else on the face?"
+      },
+      "one-band": {
+        "level": "essential",
+        "domains": [
+          "visual",
+          "character"
+        ],
+        "rule": "Bodies are bare matte clay with exactly one band of colored glaze, a different color for each person.",
+        "check": "Does each person wear one glaze band, and only one?"
+      },
+      "swing-and-settle": {
+        "level": "essential",
+        "domains": [
+          "motion",
+          "narrative"
+        ],
+        "rule": "Every move starts from a push or a pull on a cord, swings as a pendulum, and settles before the next one matters.",
+        "check": "Can you name what pushed or pulled each thing that moves, and does it come to rest?"
+      },
+      "entry-from-above": {
+        "level": "supporting",
+        "domains": [
+          "motion",
+          "visual"
+        ],
+        "rule": "People and things enter the frame from the top or on a swing from the side, never from below.",
+        "check": "Does everything enter from the top or on a swing?"
+      }
+    },
+    "forbidden": {
+      "ground": {
+        "rule": "Never show a floor, a table or any surface that carries weight from below.",
+        "why": "It cancels the concept",
+        "negative": "floor, ground, table, standing"
+      },
+      "mouths": {
+        "rule": "Never give a person a mouth, eyebrows, pupils, arms or legs.",
+        "why": "The swing would stop being the acting",
+        "negative": "mouth, eyebrows, pupils, arms, legs, hands"
+      },
+      "puppeteer": {
+        "rule": "Never suggest a hand or a will above the cords.",
+        "why": "They are not puppets",
+        "negative": "puppeteer, marionette, control bar, human hand"
+      },
+      "outlines": {
+        "rule": "Never draw outlines.",
+        "why": "Form comes from the underlight",
+        "negative": "outlines, line art, cel shading"
+      },
+      "speech": {
+        "rule": "Never use spoken or written words inside the world.",
+        "why": "Knots are its writing",
+        "negative": "text, letters, speech bubbles"
+      }
+    },
+    "variables": {
+      "who-and-why": {
+        "domains": [
+          "narrative",
+          "character"
+        ],
+        "rule": "Any errand, trade, quarrel, kindness or mistake that shifts a weight."
+      },
+      "clutter": {
+        "domains": [
+          "visual",
+          "environment",
+          "object"
+        ],
+        "rule": "How many small things hang in the background, from five to about forty."
+      },
+      "weather-of-the-day": {
+        "domains": [
+          "visual",
+          "environment",
+          "sound"
+        ],
+        "rule": "Still air, drift or fog, within the environment rules."
+      }
+    },
+    "motifs": {
+      "red-knot": {
+        "meaning": "Something was broken here, and someone cared enough to mend it.",
+        "use": "Every repaired cord has one vermilion knot. It stays for good."
+      },
+      "empty-hook": {
+        "meaning": "Somebody is missing, or expected.",
+        "use": "One bare hook where a person usually hangs; at most one per episode."
+      }
+    },
+    "rules": {
+      "visual": {
+        "style": "Stop-motion miniature of matte unglazed fired clay and waxed flax cord, lit from far below by a pale warm glow. Soft green-grey air that darkens toward the top. Simple heavy forms, no outlines, shallow depth of field.",
+        "shape": {
+          "forms": "Loom weights, plumb bobs and bells: turned solids, narrow where the cord enters, heavy low down",
+          "silhouettes": "One closed form each, readable at 40 pixels; the cord is part of the silhouette",
+          "proportions": "The widest point is always in the lower half",
+          "curvature": "Long convex curves; the only concave line is the shoulder under the cord",
+          "symmetry": "Turned bodies are symmetrical at rest; imbalance always means a story",
+          "exaggeration": "In weight, never in features",
+          "simplification": "No limbs. A person holds things with a hooked loop of their own cord",
+          "detail": "One area of detail per form: the band",
+          "applied": {
+            "characters": "One turned solid per person",
+            "objects": "Made of cord, clay or both",
+            "architecture": "Shelves, sheds and stairs slung from beams, wider at the bottom",
+            "environment": "Vertical lines dominate; horizontals are beams, and always tilt a little under load"
+          }
+        },
+        "color": {
+          "palette": {
+            "fog": {
+              "hex": "#6F8F86",
+              "role": "background",
+              "use": "The air, in the middle of the frame"
+            },
+            "loft": {
+              "hex": "#1F3A3D",
+              "role": "background",
+              "use": "The dark at the top"
+            },
+            "underlight": {
+              "hex": "#E9DFB8",
+              "role": "background",
+              "use": "The glow at the bottom, and through eye holes"
+            },
+            "slip": {
+              "hex": "#EFE7D8",
+              "role": "primary",
+              "use": "Pale clay bodies"
+            },
+            "bisque": {
+              "hex": "#D9B8A0",
+              "role": "primary",
+              "use": "Pink clay bodies"
+            },
+            "iron": {
+              "hex": "#6A3D2E",
+              "role": "primary",
+              "use": "Dark iron-rich clay bodies"
+            },
+            "ash": {
+              "hex": "#3B4240",
+              "role": "primary",
+              "use": "Smoke-fired clay bodies"
+            },
+            "flax": {
+              "hex": "#B79F74",
+              "role": "neutral",
+              "use": "All cord"
+            },
+            "beam": {
+              "hex": "#54483B",
+              "role": "neutral",
+              "use": "Beams and hooks"
+            },
+            "cobalt": {
+              "hex": "#2B4C9B",
+              "role": "secondary",
+              "use": "A glaze band"
+            },
+            "mustard": {
+              "hex": "#C99A2E",
+              "role": "secondary",
+              "use": "A glaze band"
+            },
+            "oxblood": {
+              "hex": "#8E2F2A",
+              "role": "secondary",
+              "use": "A glaze band"
+            },
+            "copper-green": {
+              "hex": "#3F9C7A",
+              "role": "secondary",
+              "use": "A glaze band"
+            },
+            "vermilion": {
+              "hex": "#D9532F",
+              "role": "accent",
+              "use": "The red knot, and nothing else"
+            }
+          },
+          "rules": {
+            "characters": "One clay for the body, one glaze for the band. No two regulars share a glaze.",
+            "emotions": "Color never signals mood; height in the light does. Lower is warmer and more exposed, higher is cooler and private",
+            "environment": "Fog, loft, underlight, flax and beam make 80 percent of any frame",
+            "avoid": [
+              "Glaze colors on buildings",
+              "Pure black or white",
+              "Vermilion on anything but a knot"
+            ]
+          },
+          "contrast": [
+            {
+              "a": "slip",
+              "b": "fog",
+              "min": 2.4
+            },
+            {
+              "a": "bisque",
+              "b": "fog",
+              "min": 1.8
+            },
+            {
+              "a": "iron",
+              "b": "fog",
+              "min": 2.4
+            },
+            {
+              "a": "ash",
+              "b": "fog",
+              "min": 2.4
+            }
+          ],
+          "maxSaturation": 72,
+          "tolerance": 12
+        },
+        "materials": {
+          "surface": "Bare fired clay, waxed cord, oiled wood",
+          "texture": "Fine turning rings, visible in close-up only",
+          "roughness": "Matte everywhere except the glaze band",
+          "reflectivity": "One soft highlight on the glaze, at its lower edge",
+          "imperfections": "A thumbprint, a chip or a kiln mark: one per form, always in the same place",
+          "outlines": "None; edges come from light against dark",
+          "shading": "Soft gradients that lighten downward"
+        },
+        "lighting": {
+          "philosophy": "One huge source, far below and never seen",
+          "shadows": "Cast upward, soft, on whatever hangs above",
+          "softness": "As under an overcast sky, upside down",
+          "temperature": "Warm pale light from below, cool green-grey fill from above",
+          "atmosphere": "Thin fog that thickens with distance",
+          "dayNight": "The glow swells and dims; at its lowest the bottom of the frame is still the brightest part"
+        },
+        "composition": {
+          "framing": "Side-on, like a shelf seen from across a room",
+          "placement": "Hang the subject from the upper third; let the body reach the middle",
+          "balance": "Compose as a scale: a heavy form on one side needs length of cord on the other",
+          "depth": "Three planes of cords: near and out of focus, subject, far in fog",
+          "background": "Sparse; repeating verticals",
+          "negativeSpace": "The lower third stays empty: it is the drop",
+          "motifs": "A tilted beam says who has just moved"
+        }
+      },
+      "characterDesign": {
+        "unit": "A height of 1 is Dram's body, without the cord: about 4 cm of miniature",
+        "construction": "One turned clay solid, one pierced pair of eyes, one glaze band, one cord",
+        "faces": "Two holes in the upper half. Their size and spacing are what differs",
+        "population": "Two people differ in at least two of: solid, height, clay. No two share a glaze",
+        "expression": "Tilt, turn, swing size and cord tension. A still body is an opinion",
+        "acting": "One reaction at a time, after the swing",
+        "naming": "Everybody is named after an obsolete unit of weight"
+      },
+      "costume": {
+        "applies": false,
+        "reason": "People are bare clay. What changes is what they carry and the state of their cord"
+      },
+      "environment": {
+        "geography": "The Well: a shaft too wide to see across, crossed by beams. Up is older, down is brighter",
+        "climate": "Mild, damp, slow air",
+        "architecture": "Slung platforms and sheds; every joint is a knot or a hook",
+        "proportions": "Built for the user's weight, not their height: heavy people have thick beams and small rooms",
+        "interiors": "Open to the drop; tools hang in order of weight",
+        "vegetation": "Trailing roots and air plants, grey-green, growing down",
+        "weather": "Drift (everything leans the same way) and fog. No rain, no wind stronger than a swing of 10 degrees",
+        "transport": "People are hooked from cord to cord, or lowered by a counterweight",
+        "technology": "Hooks, pulleys, counterweights, knots. No wheel on a surface, no engine, no electricity",
+        "storytelling": "Wear shows on cords and beams: a groove means a hundred years of the same visitor",
+        "density": "Five to forty small hanging things, never a wall of them"
+      },
+      "objectDesign": {
+        "silhouettes": "Heavier at the bottom, like people, but never with two holes side by side",
+        "scale": "Sized by weight: a thing is as big as it is heavy",
+        "materials": "Clay, flax cord, oiled wood",
+        "technology": "Nothing that a weaver or a sailor could not mend",
+        "mechanics": "One visible moving part",
+        "interfaces": "Knots are writing: position and count carry the information",
+        "nativeTest": "Cut its cord in your mind: if nothing else would move, it does not belong"
+      }
+    }
+  },
+  "entities": {
+    "characters": {
+      "dram": {
+        "name": "Dram",
+        "status": "approved",
+        "canonical": "Dram is a small pale clay plumb bob, a cone hanging point down, with two close-set round holes for eyes and one cobalt glaze band just under the eyes.",
+        "visual": {
+          "shape": "cone",
+          "height": 1,
+          "silhouette": "A sharp cone, point down, twice as tall as it is wide",
+          "proportions": "Height to width 2:1; shoulder at one eighth of the height from the top",
+          "face": "In the upper third of the cone, no other feature",
+          "eyes": "Two small round holes, one eye-width apart",
+          "surface": "Matte pale slip clay with fine turning rings",
+          "colors": {
+            "body": "slip",
+            "band": "cobalt"
+          },
+          "features": [
+            "A chip at the very tip",
+            "The cobalt band is one eye-hole high"
+          ]
+        },
+        "wardrobe": {},
+        "performance": {
+          "expressions": "Fast small swings for eagerness; a slow spin for doubt; still and tilted for shame",
+          "gestures": [
+            "Spin before leaving",
+            "Tap a neighbor with the tip"
+          ]
+        },
+        "forbidden": {
+          "point-up": {
+            "rule": "Dram never hangs or rests point up.",
+            "negative": "upright cone, traffic cone, party hat"
+          },
+          "heavier": {
+            "rule": "Dram never tilts a beam alone."
+          }
+        }
+      },
+      "quintal": {
+        "name": "Quintal",
+        "status": "approved",
+        "canonical": "Quintal is a very large dark iron-clay bell, wider than she is tall, with two big wide-set round holes for eyes and one oxblood glaze band along her lower rim.",
+        "visual": {
+          "shape": "bell",
+          "height": 3.5,
+          "silhouette": "A wide bell with a flared rim and a short neck",
+          "proportions": "Height to width 7:8; the rim is the widest point",
+          "face": "In the middle of the bell, no other feature",
+          "eyes": "Two large round holes, three eye-widths apart",
+          "surface": "Matte dark iron-rich clay, a thumbprint beside the left eye",
+          "colors": {
+            "body": "iron",
+            "band": "oxblood"
+          },
+          "features": [
+            "The thumbprint beside the left eye",
+            "The oxblood band sits on the rim",
+            "A cord three times as thick as anyone's"
+          ]
+        },
+        "wardrobe": {},
+        "performance": {
+          "expressions": "A turn of a few degrees is a whole sentence; a creak of the cord is worry",
+          "gestures": [
+            "Turn toward the light",
+            "Lean until somebody notices"
+          ]
+        },
+        "forbidden": {
+          "clapper": {
+            "rule": "Quintal is not a ringing bell: no clapper, no bronze.",
+            "negative": "clapper, church bell, metal, bronze"
+          }
+        }
+      },
+      "scruple": {
+        "name": "Scruple",
+        "status": "approved",
+        "canonical": "Scruple is a flat round disc of pink bisque clay seen face on, with two medium round holes at eye level like a button, and one mustard glaze band around the edge.",
+        "visual": {
+          "shape": "disc",
+          "height": 1.6,
+          "silhouette": "A thick coin face on, a thin line edge on",
+          "proportions": "Height to width 1:1; thickness one sixth of the width",
+          "face": "Slightly above the center of the disc, no other feature",
+          "eyes": "Two medium round holes, two eye-widths apart",
+          "surface": "Matte pink bisque clay, a kiln mark at the lower left",
+          "colors": {
+            "body": "bisque",
+            "band": "mustard"
+          },
+          "features": [
+            "The kiln mark at the lower left",
+            "The mustard band follows the whole edge",
+            "The Tally Cord hangs beside the disc"
+          ]
+        },
+        "wardrobe": {},
+        "performance": {
+          "expressions": "Face on is attention; three-quarter is suspicion; edge-on is refusal",
+          "gestures": [
+            "Turn edge-on",
+            "Run the loop down the tally"
+          ]
+        },
+        "forbidden": {
+          "four-holes": {
+            "rule": "Scruple has two holes, never four: not a shirt button.",
+            "negative": "four-hole button, sewing button, plastic"
+          }
+        }
+      },
+      "tod": {
+        "name": "Tod",
+        "status": "approved",
+        "canonical": "Tod is a thick smoke-black clay ring, like a loom weight, with the cord looped through the middle, two small round holes for eyes in the upper arc and one copper-green glaze band across the lowest part of the ring.",
+        "visual": {
+          "shape": "ring",
+          "height": 1.9,
+          "silhouette": "A thick ring with a round opening the light comes through",
+          "proportions": "Height to width 1:1; the opening is one third of the width; heavier at the bottom",
+          "face": "In the upper arc, one hole on each side of the cord, no other feature",
+          "eyes": "Two small round holes, four eye-widths apart",
+          "surface": "Matte smoke-fired black clay, cloudy grey on one side",
+          "colors": {
+            "body": "ash",
+            "band": "copper-green"
+          },
+          "features": [
+            "The lit opening in the middle",
+            "The grey smoke cloud on the right side",
+            "The copper-green band at the bottom"
+          ]
+        },
+        "wardrobe": {},
+        "performance": {
+          "expressions": "Rocking on the loop is comfort; hanging dead still is homesickness",
+          "gestures": [
+            "Rock",
+            "Lean the ring against a neighbor"
+          ]
+        },
+        "forbidden": {
+          "donut": {
+            "rule": "Tod never reads as food, a tire or a swim ring.",
+            "negative": "donut, bagel, tire, swim ring"
+          }
+        }
+      }
+    },
+    "locations": {
+      "crossbeam": {
+        "name": "The Crossbeam",
+        "status": "approved",
+        "canonical": "The Crossbeam is a single long oiled-wood beam slung level across the Well on two thick cords, with market stalls and people hanging under it at different heights.",
+        "visual": {
+          "architecture": "One beam, stalls like open baskets slung below it",
+          "scale": "Twelve Quintals long; the far end fades into fog",
+          "materials": "Oiled wood, flax cord, clay jars",
+          "density": "Fifteen to forty hanging things, thinner toward the bottom"
+        },
+        "colors": {
+          "air": "fog",
+          "top": "loft",
+          "glow": "underlight",
+          "beam": "beam",
+          "cords": "flax"
+        },
+        "lighting": {
+          "morning": "The glow is rising: soft, pale, reaching the undersides of the stalls",
+          "full": "The glow is at its height: long shadows up the cords, thin fog",
+          "low": "The glow is dim and amber; only the lowest third is lit"
+        },
+        "landmarks": {
+          "center-hook": "Quintal's hook, at the exact middle, twice the size of the others",
+          "worn-groove": "A groove in the beam at the left third, worn by the courier line"
+        },
+        "layout": "Center: Quintal. Left third: courier line and worn groove. Right third: Scruple and the tally",
+        "forbidden": {
+          "second-beam": {
+            "rule": "Never a second beam in the same shot: there is one balance to watch."
+          }
+        }
+      }
+    },
+    "objects": {
+      "slack-bell": {
+        "name": "The Slack Bell",
+        "status": "approved",
+        "canonical": "The Slack Bell is a row of three small clay chips on a loose flax loop that touch and clink only when the main cord goes slack.",
+        "visual": {
+          "silhouette": "Three thin leaves in a row",
+          "scale": "Half a Dram",
+          "materials": "Fired clay chips, flax loop"
+        },
+        "colors": {
+          "chips": "slip",
+          "loop": "flax"
+        },
+        "forbidden": {}
+      },
+      "tally-cord": {
+        "name": "The Tally Cord",
+        "status": "approved",
+        "canonical": "The Tally Cord is a long thin waxed flax cord with a row of small irregular knots and a tiny clay bead at its lower end.",
+        "visual": {
+          "silhouette": "A thin vertical line with knots",
+          "scale": "Three times Scruple's height",
+          "materials": "Waxed flax, one bisque bead"
+        },
+        "colors": {
+          "cord": "flax",
+          "bead": "bisque"
+        },
+        "forbidden": {
+          "untied": {
+            "rule": "No knot on it is ever undone."
+          }
+        }
+      }
+    }
+  },
+  "production": {
+    "continuity": {
+      "quintal-red-knot": {
+        "fact": "Quintal's cord has one red knot, just above her neck.",
+        "about": [
+          "characters/quintal"
+        ],
+        "since": "ep01/s3"
+      },
+      "quintal-moves": {
+        "fact": "Quintal chooses her hook each morning, and the market hangs around her choice.",
+        "about": [
+          "characters/quintal",
+          "locations/crossbeam"
+        ],
+        "since": "ep01/s3"
+      },
+      "tally-gap": {
+        "fact": "The Tally Cord has a gap for the day Quintal moved: Scruple left it blank.",
+        "about": [
+          "characters/scruple",
+          "objects/tally-cord"
+        ],
+        "since": "ep01/s3"
+      },
+      "tod-in-tally": {
+        "fact": "Scruple records Tod with a loop instead of a knot.",
+        "about": [
+          "characters/tod",
+          "characters/scruple",
+          "objects/tally-cord"
+        ],
+        "since": "ep02/s2"
+      }
+    },
+    "episode": {
+      "id": "ep02",
+      "number": 2,
+      "name": "Room for One",
+      "status": "approved",
+      "logline": "A stranger arrives on the Long Line and hooks onto everyone's cord in turn, until Dram, who never waits for anybody, has to hang still."
+    },
+    "scene": {
+      "id": "s2",
+      "purpose": "Tod hooks onto one cord after another; every welcome tilts the beam",
+      "location": "crossbeam",
+      "time": "full",
+      "characters": {
+        "dram": {},
+        "tod": {},
+        "quintal": {
+          "state": "one red knot on her cord, just above the neck; hanging off center"
+        },
+        "scruple": {}
+      },
+      "objects": [
+        "tally-cord"
+      ]
+    },
+    "lighting": "The glow is at its height: long shadows up the cords, thin fog"
+  },
+  "guidance": {
+    "style": "Stop-motion miniature of matte unglazed fired clay and waxed flax cord, lit from far below by a pale warm glow. Soft green-grey air that darkens toward the top. Simple heavy forms, no outlines, shallow depth of field.",
+    "positive": [
+      "Every person, building and object hangs from a visible cord; nothing stands, floats or rests on a ground.",
+      "Light comes from far below: the bottom of the frame is the brightest, the top the darkest, and shadows fall upward.",
+      "A face is two round holes pierced through the clay, showing the light behind; no mouth, brow, nose or pupil.",
+      "Bodies are bare matte clay with exactly one band of colored glaze, a different color for each person.",
+      "Every move starts from a push or a pull on a cord, swings as a pendulum, and settles before the next one matters.",
+      "People and things enter the frame from the top or on a swing from the side, never from below."
+    ],
+    "prompts": {
+      "characters/dram": "Dram is a small pale clay plumb bob, a cone hanging point down, with two close-set round holes for eyes and one cobalt glaze band just under the eyes. Silhouette: A sharp cone, point down, twice as tall as it is wide. Proportions: Height to width 2:1; shoulder at one eighth of the height from the top. Face: In the upper third of the cone, no other feature. Eyes: Two small round holes, one eye-width apart. Surface: Matte pale slip clay with fine turning rings. Always visible: A chip at the very tip; The cobalt band is one eye-hole high. Colors: body slip #EFE7D8, band cobalt #2B4C9B.",
+      "characters/quintal": "Quintal is a very large dark iron-clay bell, wider than she is tall, with two big wide-set round holes for eyes and one oxblood glaze band along her lower rim. Silhouette: A wide bell with a flared rim and a short neck. Proportions: Height to width 7:8; the rim is the widest point. Face: In the middle of the bell, no other feature. Eyes: Two large round holes, three eye-widths apart. Surface: Matte dark iron-rich clay, a thumbprint beside the left eye. Always visible: The thumbprint beside the left eye; The oxblood band sits on the rim; A cord three times as thick as anyone's. Colors: body iron #6A3D2E, band oxblood #8E2F2A. State: one red knot on her cord, just above the neck; hanging off center.",
+      "characters/scruple": "Scruple is a flat round disc of pink bisque clay seen face on, with two medium round holes at eye level like a button, and one mustard glaze band around the edge. Silhouette: A thick coin face on, a thin line edge on. Proportions: Height to width 1:1; thickness one sixth of the width. Face: Slightly above the center of the disc, no other feature. Eyes: Two medium round holes, two eye-widths apart. Surface: Matte pink bisque clay, a kiln mark at the lower left. Always visible: The kiln mark at the lower left; The mustard band follows the whole edge; The Tally Cord hangs beside the disc. Colors: body bisque #D9B8A0, band mustard #C99A2E.",
+      "characters/tod": "Tod is a thick smoke-black clay ring, like a loom weight, with the cord looped through the middle, two small round holes for eyes in the upper arc and one copper-green glaze band across the lowest part of the ring. Silhouette: A thick ring with a round opening the light comes through. Proportions: Height to width 1:1; the opening is one third of the width; heavier at the bottom. Face: In the upper arc, one hole on each side of the cord, no other feature. Eyes: Two small round holes, four eye-widths apart. Surface: Matte smoke-fired black clay, cloudy grey on one side. Always visible: The lit opening in the middle; The grey smoke cloud on the right side; The copper-green band at the bottom. Colors: body ash #3B4240, band copper-green #3F9C7A.",
+      "locations/crossbeam": "The Crossbeam is a single long oiled-wood beam slung level across the Well on two thick cords, with market stalls and people hanging under it at different heights. Architecture: One beam, stalls like open baskets slung below it. Scale: Twelve Quintals long; the far end fades into fog. Materials: Oiled wood, flax cord, clay jars. Density: Fifteen to forty hanging things, thinner toward the bottom. Landmarks: Quintal's hook, at the exact middle, twice the size of the others; A groove in the beam at the left third, worn by the courier line. Colors: air fog #6F8F86, top loft #1F3A3D, glow underlight #E9DFB8, beam beam #54483B, cords flax #B79F74. Light: The glow is at its height: long shadows up the cords, thin fog.",
+      "objects/slack-bell": "The Slack Bell is a row of three small clay chips on a loose flax loop that touch and clink only when the main cord goes slack. Silhouette: Three thin leaves in a row. Scale: Half a Dram. Materials: Fired clay chips, flax loop. Colors: chips slip #EFE7D8, loop flax #B79F74.",
+      "objects/tally-cord": "The Tally Cord is a long thin waxed flax cord with a row of small irregular knots and a tiny clay bead at its lower end. Silhouette: A thin vertical line with knots. Scale: Three times Scruple's height. Materials: Waxed flax, one bisque bead. Colors: cord flax #B79F74, bead bisque #D9B8A0."
+    },
+    "negative": [
+      "floor, ground, table, standing",
+      "mouth, eyebrows, pupils, arms, legs, hands",
+      "puppeteer, marionette, control bar, human hand",
+      "outlines, line art, cel shading",
+      "text, letters, speech bubbles",
+      "upright cone, traffic cone, party hat",
+      "clapper, church bell, metal, bronze",
+      "four-hole button, sewing button, plastic",
+      "donut, bagel, tire, swim ring"
+    ],
+    "references": [
+      {
+        "id": "cast-lineup",
+        "kind": "model-sheet",
+        "of": [
+          "characters/dram",
+          "characters/quintal",
+          "characters/scruple"
+        ],
+        "shows": "Relative sizes, silhouettes, eye spacing, band position and colors. It is a flat diagram: take the clay surface and the light from the words.",
+        "file": "assets/cast-lineup.svg"
+      }
+    ],
+    "variations": {
+      "characters/dram": {
+        "performance.expressions": {
+          "note": "New moods are welcome if they are made of swing, spin and tilt"
+        }
+      },
+      "characters/quintal": {
+        "performance.gestures": {
+          "note": "Any gesture under 6 degrees"
+        }
+      },
+      "characters/scruple": {
+        "visual.features": {
+          "note": "The Tally Cord can be left out when Scruple is off duty"
+        }
+      },
+      "characters/tod": {
+        "performance.gestures": {
+          "note": "Any gesture that asks for company"
+        }
+      },
+      "locations/crossbeam": {
+        "visual.density": {
+          "note": "Stalls come and go with the hour"
+        }
+      },
+      "objects/tally-cord": {
+        "visual.scale": {
+          "note": "It grows over the series"
+        }
+      }
+    },
+    "criteria": [
+      "Can you follow a cord up from everything in the frame?",
+      "Is the bottom of the frame brighter than the top, with shadows above things?",
+      "Are the eyes holes that you can see through, with nothing else on the face?",
+      "Does each person wear one glaze band, and only one?",
+      "Can you name what pushed or pulled each thing that moves, and does it come to rest?",
+      "Does everything enter from the top or on a swing?",
+      "Is this respected: Never show a floor, a table or any surface that carries weight from below.",
+      "Is this respected: Never give a person a mouth, eyebrows, pupils, arms or legs.",
+      "Is this respected: Never suggest a hand or a will above the cords.",
+      "Is this respected: Never draw outlines.",
+      "Is this respected: Never use spoken or written words inside the world.",
+      "Is this respected (characters/dram): Dram never hangs or rests point up.",
+      "Is this respected (characters/dram): Dram never tilts a beam alone.",
+      "Is this respected (characters/quintal): Quintal is not a ringing bell: no clapper, no bronze.",
+      "Is this respected (characters/scruple): Scruple has two holes, never four: not a shirt button.",
+      "Is this respected (characters/tod): Tod never reads as food, a tire or a swim ring.",
+      "Is this respected (locations/crossbeam): Never a second beam in the same shot: there is one balance to watch.",
+      "Is this respected (objects/tally-cord): No knot on it is ever undone."
+    ]
+  },
+  "omitted": {
+    "characters": [],
+    "locations": [
+      "long-line",
+      "tackle-house"
+    ],
+    "objects": []
+  },
+  "warnings": []
+}

@@ -1,0 +1,9 @@
+{
+  "name": "universe",
+  "description": "Creative universes for recurring video series: invent an original world, define its visual, motion, sound and narrative rules as versioned data, keep characters and places consistent from episode to episode, and hand scoped context packages to other skills and tools.",
+  "author": { "name": "clement75000", "url": "https://github.com/clement75000" },
+  "homepage": "https://github.com/clement75000/Claude-Skills",
+  "repository": "https://github.com/clement75000/Claude-Skills",
+  "license": "GPL-3.0-only",
+  "keywords": ["worldbuilding", "universe-bible", "character-design", "art-direction", "visual-identity", "continuity"]
+}

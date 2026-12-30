@@ -52,3 +52,9 @@ the command that renders or previews a change.
 
 The audience, the voice and tone, the formats and lengths the project makes, recurring characters and
 rules of the world, names and facts that must not change, subjects to avoid, and where scripts are kept.
+
+## `universe-architect.md` (read by `universe:universe-architect`)
+
+Where the universes are if not in `universes/` (`UNIVERSES_DIR`), the image, video and sound tools the project
+uses and their limits, who approves canon, and universes that must not be changed. The canon itself goes in the
+universe's records, not here.
