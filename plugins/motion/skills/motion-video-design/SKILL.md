@@ -13,8 +13,9 @@ The references are in `${CLAUDE_SKILL_DIR}/references/`.
 
 **Neighbours**, when their plugin is enabled: `media:studio` runs MSFS product videos from filming to
 publish kit, and holds the user's own editing rules, which win over the defaults here. `ui:design` leads
-when the problem is layout or UX rather than movement. `media:music` composes a score. This skill can advise
-any of them on motion.
+when the problem is layout or UX rather than movement. `media:art-director` writes the style
+guide of a video series and scores its look on still pictures. `media:music` composes a score. This skill
+can advise any of them on motion.
 
 ## Before anything moves
 
