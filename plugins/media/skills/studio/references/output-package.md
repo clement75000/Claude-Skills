@@ -6,6 +6,8 @@ One file per item. Items 01–08 and 12's plan go in `<project>/package/`, the m
 - 12's per-platform copy goes in `short-<slug>.md`;
 - 13 goes in `social.md`.
 
+For a video, write the `.json` of the same name: `publish.mjs --write` makes the `.md` from it.
+
 Keep each one short: the readers are the user deciding and you editing. Facts come from the footage, the logs and the repo, never invented.
 
 ## 01-concept.md

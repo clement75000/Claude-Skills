@@ -1,7 +1,7 @@
 # Publishing templates
 
 Fill every `<…>` from the project's facts (logs, OFP, the cut's chapters). Write each file into
-`<project>/publish/`, one copy file per media (`references/publish-layout.md`). Facts only: never claim something the video does not show.
+`<project>/publish/`, one copy file per media (`references/publish-layout.md`). For a video the words go in its `.json`, and the `.md` is made from it. Facts only: never claim something the video does not show.
 
 Common to every post:
 

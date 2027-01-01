@@ -5,7 +5,8 @@ as in `publish-layout.md`:
 - miniatures in `publish/miniatures/`, under the slug of the piece they belong to;
 - stills in `publish/screenshots/`;
 - the final cut, highlight and short in `publish/videos/`;
-- one copy file per media in `publish/`.
+- one copy file per media in `publish/`. For a video, write `<id>.json`; `publish.mjs --write` makes the `.md`
+  named in the table below.
 
 Specs and `-check.png` files stay in `package/thumbnails/`. Render there, then copy the finals.
 The names in the table below are the ones to give the files in `publish/`.

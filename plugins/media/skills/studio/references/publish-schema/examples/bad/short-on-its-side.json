@@ -1,0 +1,54 @@
+{
+  "schema": "publish/1",
+  "id": "short-2-madeira-wind",
+  "source": {
+    "app": "flight-studio",
+    "project": "2026-12-29-madeira"
+  },
+  "kind": "short",
+  "language": "en",
+  "video": {
+    "file": "videos/short-2-madeira-wind.mp4",
+    "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "seconds": 28.4,
+    "width": 1920,
+    "height": 1080
+  },
+  "pictures": {
+    "pick": "miniatures/short-2-madeira-wind-cover-1-runway.png",
+    "all": [
+      "miniatures/short-2-madeira-wind-cover-1-runway.png",
+      "miniatures/short-2-madeira-wind-cover-2-sea.png"
+    ]
+  },
+  "youtube": {
+    "title": "This Runway Gives You One Chance",
+    "titles": [
+      "This Runway Gives You One Chance"
+    ],
+    "description": "A crosswind landing at Madeira.\n\nWatch the full flight: [LINK TO THE FULL FLIGHT]\n\nFilmed in Microsoft Flight Simulator.\n\n#msfs #a32nx #madeira",
+    "tags": [
+      "msfs",
+      "a32nx",
+      "madeira airport",
+      "LPMA"
+    ],
+    "category": "GAMING",
+    "madeForKids": false,
+    "isAiGeneratedContent": false
+  },
+  "tiktok": {
+    "caption": "One chance at Madeira #msfs #aviation"
+  },
+  "instagram": {
+    "caption": "One chance at Madeira #msfs #aviation"
+  },
+  "rights": {
+    "platforms": [
+      "youtube",
+      "tiktok",
+      "instagram"
+    ],
+    "credits": []
+  }
+}

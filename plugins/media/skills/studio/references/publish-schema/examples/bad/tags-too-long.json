@@ -1,0 +1,90 @@
+{
+  "schema": "publish/1",
+  "id": "short-2-madeira-wind",
+  "source": {
+    "app": "flight-studio",
+    "project": "2026-12-29-madeira"
+  },
+  "kind": "short",
+  "language": "en",
+  "video": {
+    "file": "videos/short-2-madeira-wind.mp4",
+    "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "seconds": 28.4,
+    "width": 1080,
+    "height": 1920
+  },
+  "pictures": {
+    "pick": "miniatures/short-2-madeira-wind-cover-1-runway.png",
+    "all": [
+      "miniatures/short-2-madeira-wind-cover-1-runway.png",
+      "miniatures/short-2-madeira-wind-cover-2-sea.png"
+    ]
+  },
+  "youtube": {
+    "title": "This Runway Gives You One Chance",
+    "titles": [
+      "This Runway Gives You One Chance"
+    ],
+    "description": "A crosswind landing at Madeira.\n\nWatch the full flight: [LINK TO THE FULL FLIGHT]\n\nFilmed in Microsoft Flight Simulator.\n\n#msfs #a32nx #madeira",
+    "tags": [
+      "two words 000",
+      "two words 001",
+      "two words 002",
+      "two words 003",
+      "two words 004",
+      "two words 005",
+      "two words 006",
+      "two words 007",
+      "two words 008",
+      "two words 009",
+      "two words 010",
+      "two words 011",
+      "two words 012",
+      "two words 013",
+      "two words 014",
+      "two words 015",
+      "two words 016",
+      "two words 017",
+      "two words 018",
+      "two words 019",
+      "two words 020",
+      "two words 021",
+      "two words 022",
+      "two words 023",
+      "two words 024",
+      "two words 025",
+      "two words 026",
+      "two words 027",
+      "two words 028",
+      "two words 029",
+      "two words 030",
+      "two words 031",
+      "two words 032",
+      "two words 033",
+      "two words 034",
+      "two words 035",
+      "two words 036",
+      "two words 037",
+      "two words 038",
+      "two words 039"
+    ],
+    "category": "GAMING",
+    "madeForKids": false,
+    "isAiGeneratedContent": false
+  },
+  "tiktok": {
+    "caption": "One chance at Madeira #msfs #aviation"
+  },
+  "instagram": {
+    "caption": "One chance at Madeira #msfs #aviation"
+  },
+  "rights": {
+    "platforms": [
+      "youtube",
+      "tiktok",
+      "instagram"
+    ],
+    "credits": []
+  }
+}
