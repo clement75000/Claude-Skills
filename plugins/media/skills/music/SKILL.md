@@ -32,6 +32,11 @@ conversation. Never pick or approve a sample for them, not even "the best one", 
 time. If they want changes, render new samples (another style, seed, key or override) and ask
 again.
 
+**The one exception** is an app that runs these scripts by itself, when its user decided that the app
+chooses the music, and its own instructions say so (Shorts Studio, decided on 1 January 2027). It may
+approve a short sample itself, must let the user change the music afterwards, and never says that it
+judged a sample by ear. In a conversation, the rule above always holds.
+
 ## The sound: natural first
 
 The user wants music that sounds **natural, easy and pleasant to listen to, and carries the
