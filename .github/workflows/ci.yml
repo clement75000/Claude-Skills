@@ -29,6 +29,8 @@ jobs:
           node-version: 24
       - name: Skills, manifests and scripts
         run: node scripts/validate.mjs
+      - name: The publish/ standard
+        run: node --test plugins/media/skills/studio/scripts/publish.test.mjs
       - name: Claude Code's own plugin validator
         # Pinned: bump it by hand after reading the release notes.
         run: npx --yes @anthropic-ai/claude-code@2.1.349 plugin validate .

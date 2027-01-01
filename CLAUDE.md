@@ -23,6 +23,9 @@ A Claude Code plugin marketplace: the skills shared by clement75000's repositori
 - A description says what the skill does and when to use it, in ≤ 1024 characters.
 - `node scripts/validate.mjs` must pass. Also run `npx @anthropic-ai/claude-code plugin validate .`
   after changing a manifest.
+- `publish/1`, what the apps hand over to post, is `plugins/media/skills/studio/references/publish-schema/`. It is the
+  standard for Flight-Studio, Sim-Pilot and Shorts-Studio: a breaking change is a new version. After changing it, run
+  `node --test plugins/media/skills/studio/scripts/publish.test.mjs`.
 - Never commit secrets, tokens, email addresses or local paths. Dependencies of scripts must be
   GPL-3.0-compatible.
 - **Commits and branches**: Conventional Commits with a scope (`feat(issues): …`,

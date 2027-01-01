@@ -36,7 +36,8 @@ In the references, "the panel" or "the app" means the product's own UI on screen
 Every project has the same tree (`references/publish-layout.md`). **`publish/` holds only what the
 user posts**:
 - `videos/`, `miniatures/` and `screenshots/`;
-- one copy file per media (`youtube-<slug>.md`, `short-<slug>.md`, `social.md`, `flightsim-to.md`);
+- one `.json` per video (`youtube-<slug>`, `highlight-<slug>`, `short-<slug>`), and the `.md` to paste made from it;
+- `social.md` and `flightsim-to.md`;
 - `README.md`, the index.
 
 `package/` is the making-of: the plans, the scoring and the miniatures' sources. Start a project with
@@ -57,7 +58,7 @@ and copy it again after a rebuild.
 | Animated graphics and stills from HTML (lower thirds, cards, logo)      | `node $K/scripts/graphic.mjs <page.html> <out.mov \| out.png>`                  |
 | sim-session takes → segments + preview                                  | `node $K/scripts/compose.mjs <session dir> [--skip a,b]`                        |
 | Any other video → a segment (+ the app inset layer)                     | `node $K/scripts/import.mjs <project> <video> [--app app.mp4 --app-offset s]`   |
-| The publish tree: make it, check it before hand-over                    | `node $K/scripts/publish.mjs <project> [--init]`                                |
+| The publish tree: make it, check it before hand-over                    | `node $K/scripts/publish.mjs <project> [--init \| --write]`                     |
 | Contact sheets / full-size stills                                       | `node $K/scripts/sheet.mjs <video> [--every 30]` · `frames.mjs <video> <t> …`   |
 | Sound dropouts per take (compose fixes them)                            | `node $K/scripts/dropouts.mjs <session dir \| game.wav> [--fix]`                |
 | Join beats with a soft transition at every join, timeline kept exact    | `python -I $K/scripts/xfade_join.py <joins.json> <out.mkv>`                      |
@@ -207,8 +208,8 @@ five** distinct, scored thumbnails, each a different concept. Use `thumbnail.htm
 and framing rules in `references/flight-publish-kit.md`). Every miniature must pass `thumb.mjs`'s pixel check (each row on centre or on the margin to
 ±1 px, inside the safe area); Read each one and its `-check.png` at feed size. Then read
 `references/output-package.md` (items 8–13, with the limits: title ≤ 100, description ≤ 5000, tags ≤
-500 characters) and the product's `publish.md` and copy rules. Write the copy straight into
-`publish/`, one file per media (`references/publish-layout.md`). Copy the chosen miniatures (the
+500 characters) and the product's `publish.md` and copy rules. Write each video's copy into
+`publish/<id>.json` and run `publish.mjs <project> --write`, which makes its `.md` (`references/publish-layout.md`). Copy the chosen miniatures (the
 thumbnails as `.jpg`) into `publish/miniatures/` under their slug names.
 
 ### 7. Hand-over

@@ -1,0 +1,38 @@
+{
+  "schema": "publish/1",
+  "id": "short-pompeii",
+  "source": {
+    "app": "shorts-studio",
+    "project": "12"
+  },
+  "kind": "short",
+  "language": "en",
+  "video": {
+    "file": "videos/short-pompeii.mp4",
+    "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "seconds": 28.4,
+    "width": 1080,
+    "height": 1920
+  },
+  "pictures": {
+    "pick": null,
+    "all": []
+  },
+  "youtube": {
+    "title": "The Last Minute of Pompeii",
+    "titles": [
+      "The Last Minute of Pompeii"
+    ],
+    "description": "The narration uses a synthetic voice.\n\n#history #pompeii",
+    "tags": [],
+    "category": "EDUCATION",
+    "madeForKids": false,
+    "isAiGeneratedContent": true
+  },
+  "rights": {
+    "platforms": [
+      "youtube"
+    ],
+    "credits": []
+  }
+}

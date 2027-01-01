@@ -13,8 +13,10 @@ intermediates, logs or sources.
     miniatures/                <slug>-thumb-N-<concept>.jpg, <slug>-cover[-N-<concept>].png,
                                card-1200x630.(png|jpg), square-1080.png
     screenshots/               stills for store pages and galleries (flightsim.to), N-<what>.png
-    youtube-<slug>.md          one copy file per media (below)
-    short-<slug>.md
+    youtube-<slug>.json        one file per video: everything needed to post it (below)
+    youtube-<slug>.md          the same to read and paste, made from the .json
+    short-<slug>.json, .md     highlight-<slug>.json, .md
+    posted.json                what was posted, where and when: the app's, never yours to write
     social.md
     flightsim-to.md            when the piece feeds the add-on page
   package/                     the making-of: 01–08 plans and scoring, the miniatures' sources
@@ -36,22 +38,47 @@ its copy file:
 
 Number the thumbnails as in `package/08-thumbnails.md`, so the scores can be found.
 
-## One copy file per media
+## One JSON file per video
 
-Each file holds everything needed to post that one piece. Write the copy straight into these
-files; `package/` keeps only the plans and the scoring.
+Flight-Studio, Sim-Pilot and Shorts-Studio share this format. Write `<id>.json` for each video, where the id
+is `youtube-<slug>`, `highlight-<slug>` or `short-<slug>`, then run `publish.mjs --write`. It measures the
+video and makes `<id>.md`. Never write or change that `.md` by hand: change the `.json` and run it again.
 
-- **`youtube-<slug>.md`**, a long-form video:
+The fields are in `publish-schema/video.schema.json`, and whole files in `publish-schema/examples/good/`:
+start from one of those. Leave `sha256`, `seconds`, `width` and `height` out: `--write` fills them in.
+
+- `source`: the app (`studio` when none asked for the kit) and the project's folder name.
+- `youtube.title` is the one to post. `youtube.titles` is the choice, the best first.
+- `youtube.description` is whole, with chapters, credits and hashtags. Captions have their hashtags too.
+- `rights.platforms`: where the licences of all music, sounds and pictures in it let it be posted. Give no words for
+  any other platform.
+- `rights.credits`: what a licence asks for, word for word. The check looks for it in the description.
+- `posts`: Reddit, Discord, X and the like, when they are about this one video.
+- `notes`: the Test & compare set, when to post, licences, what you could not check.
+
+`sha256` says which render the words were written for. When the check says the video is another one, read the words
+against the new video, correct them, take `sha256` out and run `--write`.
+
+A kit from before these files has only `.md` files, and stays valid. Don't convert it unless asked: its
+texts may be posted already. `posted.json` (`publish-schema/posted.schema.json`) is kept apart, so that a kit made again
+never loses it. A breaking change gets a new name, `publish/2`; fields nobody knows are kept.
+
+## What each piece has
+
+`package/` keeps only the plans and the scoring. `social.md` and `flightsim-to.md` are not about one video: write
+those two by hand.
+
+- **`youtube-<slug>`**, a long-form video:
   - the video and subtitle files;
   - the thumbnail pick and the Test & compare set;
   - YouTube settings (category, made for kids, altered or synthetic content);
   - licences;
   - the titles (10, the pick first);
-  - the description, with chapters, between `---` lines to paste;
+  - the description, with chapters;
   - the tags and hashtags.
 
   These are items 9–11 of `output-package.md`.
-- **`short-<slug>.md`**, a vertical short:
+- **`short-<slug>`**, a vertical short:
   - the video and the cover pick;
   - when to post it;
   - the YouTube Shorts title and description;
@@ -65,14 +92,14 @@ files; `package/` keeps only the plans and the scoring.
   gallery screenshots in upload order, the search keywords), then the page text to paste, whole.
   It's the only copy of that text: don't point to a file in the product repo. A later piece copies
   the newest one forward and updates it.
-- A flight cut also has **`highlight-<slug>.md`** (see `flight-publish-kit.md`).
+- A flight cut also has **`highlight-<slug>`** (see `flight-publish-kit.md`).
 
 Placeholders the user fills in are written `[FLIGHTSIM.TO LINK]`, `[LIVERY CREDITS]` and so on, in
 capitals between brackets. The check lists them, and README.md repeats them in "Before posting".
 
 A video with a sound under the YouTube Audio Library's `standard` licence is for YouTube only: say so in
-"Before posting" in README.md, naming the video and the sounds, and in the notes at the top of its copy file,
-above the text to paste.
+"Before posting" in README.md, naming the video and the sounds, in its `notes`, and
+give it only `youtube` in `rights.platforms`.
 
 ## Building into it
 
@@ -83,12 +110,14 @@ silently replace a file the user may already have uploaded. After any rebuild, c
 
 ```sh
 node $K/scripts/publish.mjs <project> --init   # the tree (once, at the start of the project)
+node $K/scripts/publish.mjs <project> --write  # each <id>.md from its <id>.json
 node $K/scripts/publish.mjs <project>          # the gate before hand-over
 ```
 
 The check fails on any of these:
 - a missing folder or README;
 - a stray file in `publish/`;
+- a `.json` that breaks the schema, is about another render, or whose `.md` is not made from it;
 - a copy file the README doesn't name;
 - a path named in the copy that doesn't exist;
 - a media file no copy file names;

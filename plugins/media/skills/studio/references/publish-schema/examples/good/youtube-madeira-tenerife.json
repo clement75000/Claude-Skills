@@ -1,0 +1,60 @@
+{
+  "schema": "publish/1",
+  "id": "youtube-madeira-tenerife",
+  "source": {
+    "app": "sim-pilot",
+    "project": "madeira"
+  },
+  "kind": "video",
+  "language": "en",
+  "video": {
+    "file": "videos/madeira-tenerife.mp4",
+    "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "seconds": 765.0,
+    "width": 1920,
+    "height": 1080,
+    "subtitles": [
+      {
+        "language": "en",
+        "file": "videos/madeira-tenerife.en.srt"
+      }
+    ]
+  },
+  "pictures": {
+    "pick": "miniatures/madeira-tenerife-thumb-1-runway.jpg",
+    "all": [
+      "miniatures/madeira-tenerife-thumb-1-runway.jpg"
+    ]
+  },
+  "youtube": {
+    "title": "Madeira to Tenerife | MSFS",
+    "titles": [
+      "Madeira to Tenerife | MSFS",
+      "One Island in the Ocean"
+    ],
+    "description": "From one island to the next.\n\n0:00 Gate\n1:10 Takeoff\n9:30 Landing\n\nMusic: Example Song by Example Artist\n\n#msfs",
+    "tags": [
+      "msfs",
+      "madeira"
+    ],
+    "category": "GAMING",
+    "madeForKids": false,
+    "isAiGeneratedContent": false
+  },
+  "posts": [
+    {
+      "where": "Reddit",
+      "title": "I flew Madeira to Tenerife",
+      "text": "A full flight, with its sound."
+    }
+  ],
+  "rights": {
+    "platforms": [
+      "youtube"
+    ],
+    "credits": [
+      "Music: Example Song by Example Artist"
+    ]
+  },
+  "notes": "The music is for YouTube only."
+}

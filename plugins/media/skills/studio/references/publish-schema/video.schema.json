@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "publish/1: one finished video and everything needed to post it",
+  "type": "object",
+  "required": ["schema", "id", "source", "kind", "language", "video", "pictures", "youtube", "rights"],
+  "properties": {
+    "schema": { "const": "publish/1" },
+    "id": {
+      "description": "The name of this file without .json, and of its .md. It begins with youtube- (a video), highlight- or short-.",
+      "type": "string",
+      "pattern": "^(youtube|highlight|short)-[a-z0-9_-]+$"
+    },
+    "source": {
+      "description": "Who made it, and the name of the project's folder there.",
+      "type": "object",
+      "required": ["app", "project"],
+      "properties": {
+        "app": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+        "project": { "type": "string", "minLength": 1 }
+      }
+    },
+    "kind": { "enum": ["video", "highlight", "short"] },
+    "language": { "type": "string", "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]+)*$" },
+    "video": {
+      "description": "publish.mjs --write measures all but the file's name. The sha256 says which render the words are for.",
+      "type": "object",
+      "required": ["file", "sha256", "seconds", "width", "height"],
+      "properties": {
+        "file": { "type": "string", "pattern": "^videos/[A-Za-z0-9_.-]+\\.(mp4|mov)$" },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "seconds": { "type": "number", "exclusiveMinimum": 0 },
+        "width": { "type": "integer", "minimum": 1 },
+        "height": { "type": "integer", "minimum": 1 },
+        "subtitles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["language", "file"],
+            "properties": {
+              "language": { "type": "string", "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]+)*$" },
+              "file": { "type": "string", "pattern": "^videos/[A-Za-z0-9_.-]+\\.(srt|vtt)$" }
+            }
+          }
+        }
+      }
+    },
+    "pictures": {
+      "description": "Thumbnails or covers. pick is the one to post, null when there is none; all has it too.",
+      "type": "object",
+      "required": ["pick", "all"],
+      "properties": {
+        "pick": { "type": ["string", "null"], "pattern": "^miniatures/[A-Za-z0-9_.-]+\\.(jpg|png)$" },
+        "all": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^miniatures/[A-Za-z0-9_.-]+\\.(jpg|png)$" }
+        }
+      }
+    },
+    "youtube": {
+      "type": "object",
+      "required": ["title", "titles", "description", "tags", "category", "madeForKids", "isAiGeneratedContent"],
+      "properties": {
+        "title": {
+          "description": "The title to post.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "^[^<>\\r\\n]+$"
+        },
+        "titles": {
+          "description": "What there is to choose from, the best first.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1, "maxLength": 100, "pattern": "^[^<>\\r\\n]+$" }
+        },
+        "description": {
+          "description": "Whole: chapters, credits and hashtags too.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 5000,
+          "pattern": "^[^<>]+$"
+        },
+        "tags": {
+          "description": "At most 500 characters in all, as YouTube counts them.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1, "pattern": "^[^<>,\\r\\n]+$" }
+        },
+        "category": {
+          "enum": [
+            "FILM_ANIMATION", "AUTOS_VEHICLES", "MUSIC", "PETS_ANIMALS", "SPORTS", "TRAVEL_EVENTS", "GAMING",
+            "PEOPLE_BLOGS", "COMEDY", "ENTERTAINMENT", "NEWS_POLITICS", "HOWTO_STYLE", "EDUCATION",
+            "SCIENCE_TECHNOLOGY", "NONPROFITS_ACTIVISM"
+          ]
+        },
+        "madeForKids": { "type": "boolean" },
+        "isAiGeneratedContent": {
+          "description": "YouTube's question about realistic content that is altered or synthetic.",
+          "type": "boolean"
+        }
+      }
+    },
+    "tiktok": { "$ref": "#/$defs/post" },
+    "instagram": { "$ref": "#/$defs/post" },
+    "facebook": { "$ref": "#/$defs/post" },
+    "posts": {
+      "description": "Words that go elsewhere about this video, such as on Reddit or Discord.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["where", "text"],
+        "properties": {
+          "where": { "type": "string", "pattern": "^[^#\\r\\n]+$" },
+          "title": { "type": "string", "minLength": 1, "maxLength": 300, "pattern": "^[^\\r\\n]+$" },
+          "text": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "rights": {
+      "type": "object",
+      "required": ["platforms", "credits"],
+      "properties": {
+        "platforms": {
+          "description": "Where the licences of everything in the video let it be posted.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "enum": ["youtube", "tiktok", "instagram", "facebook"] }
+        },
+        "credits": {
+          "description": "What a licence asks for, word for word. Each must be in YouTube's description.",
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "notes": {
+      "description": "Markdown: what to know before posting, and what could not be checked.",
+      "type": "string"
+    }
+  },
+  "$defs": {
+    "post": {
+      "type": "object",
+      "required": ["caption"],
+      "properties": {
+        "caption": { "description": "With its hashtags.", "type": "string", "minLength": 1, "maxLength": 2200 }
+      }
+    }
+  }
+}
