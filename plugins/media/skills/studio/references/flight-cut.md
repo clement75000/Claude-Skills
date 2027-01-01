@@ -308,8 +308,13 @@ user's rules after two rounds:
 - `"layout": "split"` where the app is used: a yellow `label` (phase · key fact) and one or two
   white `text` lines, the game at 1080×640, the full `app.mkv` below it at 920 px, the logo
   under it.
+- **Words on a `full` clip**: the opening shot has a `title` with its `sub` at the top. Every other
+  shot has a caption at the lower left: a small `label` in the accent colour (where, when, or a key
+  fact: "MADEIRA TO TENERIFE") and a `text` of one or two lines of about 16 letters ("One runway,\n
+  somewhere ahead"). `short-caption.mjs` draws it over a dark gradient that hides the edge of the
+  band; a longer one is set smaller. `"accent"` in the spec sets its colour.
 - Text stays out of the platform overlays (top 130 px, bottom ~330 px, right-hand buttons):
-  captions sit at y ~1300–1500.
+  captions end 350 px above the bottom.
 - Its copy goes in `publish/short-<slug>.md`: title ≤ 100, caption with credits, then a **Tags**
   section: the YouTube tags field (≤ 500 characters, multi-word tags count their quotes), 5
   TikTok hashtags plus optional ones, up to 30 for Instagram Reels.

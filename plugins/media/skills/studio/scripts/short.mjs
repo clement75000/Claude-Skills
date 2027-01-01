@@ -10,8 +10,10 @@
 //   "split" (default): a header (yellow label + one or two white lines), the game cropped to
 //            1080×640, and the app below it at full width (from video/<take>/app.mkv, aligned with
 //            marks.jsonl). For moments where the app is in use.
-//   "full":  the game filling the screen, with a big title. For exterior shots: the hook and the
-//            closing shot. Framed by its subject, so the aircraft is always whole:
+//   "full":  the game filling the screen. The opening shot has a big "title" at the top with "sub"
+//            under it; every other shot a caption at the lower left: "label", a small line in the
+//            accent colour, and "text", one or two large lines (short-caption.mjs; "\n" breaks a
+//            line, else it wraps by itself). Framed by its subject, so the aircraft is always whole:
 //            "subject": [x0, y0, x1, y1], the aircraft's box in source pixels (wingtip to wingtip,
 //            fin to wheels) over the whole clip, read on the grid sheet. If it fits in a 9:16
 //            column with a margin, the column is centred on it and scaled to fill the screen;
@@ -27,16 +29,21 @@
 //
 // spec: { "out": "short.mp4",
 //         "transition": 0.3,   // the dissolve at each join, seconds; clips overlap by that much
+//         "accent": "0xFFC21A",  // the captions' bar and small line; default: the product's accent
 //         "clips": [
 //           { "seg": "91-full-flight", "in": 31, "out": 33, "layout": "full",
 //             "subject": [690, 380, 1240, 640],
 //             "title": "MUNICH → LYON", "sub": "A320NEO · NIGHT FLIGHT" },
+//           { "seg": "91-full-flight", "in": 420, "out": 425, "layout": "full",
+//             "subject": [400, 380, 1130, 650],
+//             "label": "MUNICH TO LYON", "text": "One runway,\nsomewhere ahead" },
 //           { "seg": "91-full-flight", "in": 503, "out": 509, "label": "PUSHBACK",
 //             "text": "Brakes off, tug speed\nset from the tablet" } ] }
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { BRAND, FONTS, esc, keepShots, opt, run, sceneCuts, splitAtCuts } from './ff.mjs';
 import { FPS, joinFrames, joinSoft, timeline } from './join.mjs';
+import { drawCaptions } from './short-caption.mjs';
 
 const gridMode = process.argv[2] === 'grid';
 const argv = gridMode ? process.argv.slice(1) : process.argv;
@@ -200,6 +207,17 @@ if (gridMode) {
 
 // Refuse an unframed "full" clip before encoding anything.
 const frames = clips.map((c, i) => (c.layout === 'full' ? framing({ ...c }, i) : null));
+const captions = clips.map((c, i) =>
+  c.layout === 'full' && (c.label || c.text)
+    ? {
+        file: join(work, `caption-${String(i).padStart(2, '0')}.png`),
+        label: c.label,
+        text: c.text,
+        accent: spec.accent ?? BRAND.yellow,
+      }
+    : null,
+);
+await drawCaptions(captions.filter(Boolean));
 const parts = [];
 clips.forEach((c, i) => {
   const dur = c.n / FPS;
@@ -218,7 +236,6 @@ clips.forEach((c, i) => {
     const draws = [];
     if (c.title) draws.push(draw(FONTS.black, c.title.toUpperCase(), 112, 'white', 230));
     if (c.sub) draws.push(draw(FONTS.bold, c.sub.toUpperCase(), 44, BRAND.yellow, 375));
-    if (c.text) draws.push(draw(FONTS.bold, c.text, 46, 'white', c.textY ?? 1420));
     // Darken the top so the title reads over a bright sky or apron.
     // column: the window itself fills the screen. band: the wider window across the middle,
     // over the column blurred and dimmed, so the aircraft is whole and the screen still full.
@@ -232,7 +249,15 @@ clips.forEach((c, i) => {
     graph =
       pic +
       `;gradients=s=${W}x${H}:c0=0x000000B0:c1=0x00000000:x0=0:y0=0:x1=0:y1=760:d=${dur}:r=30,format=rgba[gr]` +
-      `;[bg][gr]overlay=0:0:shortest=1${draws.length ? ',' + draws.join(',') : ''}[v]`;
+      `;[bg][gr]overlay=0:0:shortest=1${draws.length ? ',' + draws.join(',') : ''}`;
+    if (captions[i]) {
+      // It comes in once the dissolve is mostly over; on the first shot it is there from frame 0.
+      inputs.push('-loop', '1', '-framerate', '30', '-t', String(dur), '-i', captions[i].file);
+      graph +=
+        `[pic];[1:v]format=rgba${i ? ',fade=in:st=0.2:d=0.25:alpha=1' : ''}[cap]` +
+        `;[pic][cap]overlay=0:0:eof_action=repeat`;
+    }
+    graph += '[v]';
   } else {
     const app = join(project, 'video', c.seg, 'app.mkv');
     inputs.push('-ss', String(c.in - appOffset(c.seg)), '-t', String(dur), '-i', app);
